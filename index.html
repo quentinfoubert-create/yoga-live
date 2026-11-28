@@ -156,6 +156,10 @@
   .camstat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--brd);font-size:13px}
   .camstat.ok{border-color:rgba(52,211,153,.45)}.camstat.bad{border-color:rgba(251,113,133,.5)}
   .camstat button{padding:6px 10px;font-size:12.5px;font-weight:700;border-radius:10px;flex:none}
+  .vidwrap{position:relative;width:100%}
+  .vidwrap .vid{display:block;width:100%;height:auto;border-radius:14px;background:#d9dcdf}
+  .vtag{position:absolute;left:8px;bottom:8px;font-size:11px;font-weight:600;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:999px}
+  .figbox .vidwrap{max-width:360px;margin:0 auto}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -778,6 +782,14 @@ function lerpFig(k,t){
   for(const j in B){const a=A[j],b=B[j];if(a)o[j]=[Math.round((a[0]+(b[0]-a[0])*t)*10)/10,Math.round((a[1]+(b[1]-a[1])*t)*10)/10]}
   return o;
 }
+// Vidéos IA validées (videos/manifest.json) : remplacent la silhouette quand elles existent
+let VIDS={};
+fetch("videos/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(m=>{VIDS=m||{};cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(()=>{});
+function mediaHTML(k,side){
+  const v=VIDS[k];if(!v)return figSVG(k,side,"anim");
+  return `<div class="vidwrap"><video class="vid" src="${v.v}" poster="${v.poster}" autoplay muted loop playsinline preload="auto"${side==="R"?' style="transform:scaleX(-1)"':""}></video><span class="vtag">Vidéo IA</span></div>`;
+}
+function kick(el){const v=el&&el.querySelector("video");if(v){v.muted=true;v.play().catch(()=>{})}}
 // Anime les grandes illustrations au rythme de l'exercice (phase « in » : vers la position A)
 let lastAnim=0;
 function animFigs(now){
@@ -917,7 +929,7 @@ for(const [k,p] of Object.entries(POSES)) if(p.rules) $("fPose").add(new Option(
 $("fPose").add(new Option("Mode libre (angles seuls)","__free"),0);
 $("fPose").value=store.get("fPose","warrior2"); $("fSide").value=store.get("fSide","L");
 const fUpd=()=>{const p=POSES[$("fPose").value];$("fSideL").hidden=!(p&&p.sided);
-  $("fFig").innerHTML=p?figSVG($("fPose").value,p.sided?$("fSide").value:null,"anim"):"";$("fFig").hidden=!p;
+  $("fFig").innerHTML=p?mediaHTML($("fPose").value,p.sided?$("fSide").value:null):"";kick($("fFig"));$("fFig").hidden=!p;
   $("fTip").textContent=p?`${p.view==="face"?"Place-toi de face.":"Place-toi de profil."} ${txt(p.entry,S($("fSide").value))}`:"Affiche les angles des principales articulations.";
   store.set("fPose",$("fPose").value);store.set("fSide",$("fSide").value);fHold=null;fBest=0;resetSmooth()};
 $("fPose").onchange=fUpd;$("fSide").onchange=fUpd;
@@ -1160,7 +1172,7 @@ function card(o){
   const cls=o.banner?"banner":"center";if(c.className!==cls)c.className=cls;c.style.display="";
   if(!c.querySelector(".body")){c.innerHTML='<div class="cfig"></div><div class="body"><div class="k"></div><div class="n"></div><div class="t"></div><div class="c"></div></div>';cardFigKey=""}
   const fk=o.fig?o.fig+"|"+(o.side||""):"";
-  if(fk!==cardFigKey){c.querySelector(".cfig").innerHTML=o.fig?figSVG(o.fig,o.side,"anim"):"";cardFigKey=fk}
+  if(fk!==cardFigKey){c.querySelector(".cfig").innerHTML=o.fig?mediaHTML(o.fig,o.side):"";kick(c.querySelector(".cfig"));cardFigKey=fk}
   c.querySelector(".cfig").hidden=!o.fig;
   for(const f of ["k","n","t","c"]){const e=c.querySelector("."+f),v=o[f]==null?"":String(o[f]);if(e.textContent!==v)e.textContent=v;e.hidden=v===""}
 }
@@ -1280,7 +1292,7 @@ function tickSession(now,ev,lm){
   $("rName").textContent=stepLabel(st);
   $("rTime").textContent=Math.ceil(rem)+" s";
   $("rArc").style.strokeDashoffset=(326.7*(1-rem/Math.max(1,SES.dur))).toFixed(1);
-  const fk=st.k+"|"+st.side;if(SES.figKey!==fk){$("rFig").innerHTML=figSVG(st.k,st.side,"anim");SES.figKey=fk}
+  const fk=st.k+"|"+st.side;if(SES.figKey!==fk){$("rFig").innerHTML=mediaHTML(st.k,st.side);kick($("rFig"));SES.figKey=fk}
   const doneT=SES.steps.slice(0,SES.i).reduce((a,b)=>a+b.hold,0)+(SES.phase==="hold"?el:0);
   $("rBar").style.width=Math.min(100,100*doneT/SES.steps.reduce((a,b)=>a+b.hold,0))+"%";
   if(SES.paused){card({k:"Pause",n:stepLabel(st),t:"Appuie sur « Reprendre » quand tu es prêt.",fig:st.k,side:st.side});return}

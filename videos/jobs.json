@@ -1,0 +1,110 @@
+{
+  "_note": "File d'attente des vidéos IA, par ordre de priorité. view = angle de caméra. image = position de départ (photo FLUX). motion = mouvement demandé à la vidéo (LTX).",
+  "queue": [
+    {
+      "k": "airSquat",
+      "view": "exact side profile view",
+      "image": "standing upright at the top of a bodyweight squat, feet shoulder-width apart, arms extended straight forward at shoulder height",
+      "motion": "she performs slow controlled bodyweight squats: she sits back and down until her thighs are parallel to the floor with heels flat and back straight, then stands back up"
+    },
+    {
+      "k": "warrior2",
+      "view": "front view",
+      "image": "holding the yoga pose Warrior II: feet wide apart, left knee bent at 90 degrees above the left ankle, right leg straight, arms extended horizontally to the sides at shoulder height, torso upright",
+      "motion": "she holds the Warrior II pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "mountain",
+      "view": "front view",
+      "image": "standing tall in yoga mountain pose, feet hip-width apart, arms relaxed along the body, shoulders down",
+      "motion": "she stands still in mountain pose and breathes slowly and deeply, chest gently rising, very subtle movement"
+    },
+    {
+      "k": "altLunge",
+      "view": "exact side profile view",
+      "image": "standing upright, hands on her hips",
+      "motion": "she performs slow alternating forward lunges: one big step forward, back knee lowers toward the floor with torso upright, then she pushes back to standing and switches legs"
+    },
+    {
+      "k": "chair",
+      "view": "exact side profile view",
+      "image": "holding the yoga chair pose: knees bent as if sitting on a chair, hips back, heels flat, arms raised overhead in line with the torso",
+      "motion": "she holds the chair pose steadily and breathes calmly, subtle natural movement, the pose stays the same"
+    },
+    {
+      "k": "jacks",
+      "view": "front view",
+      "image": "standing upright with feet together and arms along the body",
+      "motion": "she does jumping jacks at a moderate pace: jumps feet apart while raising the arms overhead, then jumps back to feet together and arms down"
+    },
+    {
+      "k": "press",
+      "view": "front view",
+      "image": "standing upright holding a dumbbell in each hand at shoulder height, elbows bent",
+      "motion": "she performs slow overhead dumbbell presses: pushes both dumbbells straight up until the arms are fully extended, then lowers them back to the shoulders"
+    },
+    {
+      "k": "revlunge",
+      "view": "exact side profile view",
+      "image": "standing upright holding a dumbbell in each hand along the body",
+      "motion": "she performs slow reverse lunges: steps one foot back and lowers the back knee toward the floor with torso upright, then returns to standing"
+    },
+    {
+      "k": "calfRaise",
+      "view": "exact side profile view",
+      "image": "standing on the edge of a low step, one hand on a wall, heels hanging off the step",
+      "motion": "she slowly rises up onto her toes, then slowly lowers her heels below the step, repeating with control"
+    },
+    {
+      "k": "slBalance",
+      "view": "front view",
+      "image": "standing on her left leg with the knee slightly bent, right foot lifted off the floor, arms slightly away from the body",
+      "motion": "she balances steadily on one leg with tiny natural balance corrections, calm breathing"
+    },
+    {
+      "k": "tree",
+      "view": "front view",
+      "image": "in the yoga tree pose: standing on her left leg, right foot sole placed on the inner left thigh, hands joined in front of the chest",
+      "motion": "she holds the tree pose steadily with calm breathing and tiny balance corrections"
+    },
+    {
+      "k": "triangle",
+      "view": "front view",
+      "image": "in the yoga triangle pose: legs wide and straight, torso extended sideways over the left leg, left hand on the left shin, right arm pointing straight up to the ceiling",
+      "motion": "she holds the triangle pose steadily and breathes calmly, subtle natural movement"
+    },
+    {
+      "k": "goblet",
+      "view": "exact side profile view",
+      "image": "standing upright holding one dumbbell vertically against her chest with both hands, feet slightly wider than the hips",
+      "motion": "she performs slow goblet squats: sits down until the thighs are parallel to the floor with heels flat and chest up, then stands back up"
+    },
+    {
+      "k": "legSwings",
+      "view": "exact side profile view",
+      "image": "standing upright on her right leg, left hand resting on a wall",
+      "motion": "she swings her free leg forward and backward like a pendulum in a relaxed controlled way, torso upright"
+    },
+    {
+      "k": "pushup",
+      "view": "exact side profile view",
+      "image": "in a high plank position on the mat, hands under the shoulders, body straight from head to heels",
+      "motion": "she performs slow push-ups: lowers her straight body until the chest is close to the floor, then pushes back up, body stays in a straight line"
+    },
+    {
+      "k": "plank",
+      "view": "exact side profile view",
+      "image": "holding a high plank on the mat, hands under the shoulders, body perfectly straight from head to heels",
+      "motion": "she holds the plank steadily and breathes calmly, the body stays perfectly straight"
+    }
+  ],
+  "status": {
+    "airSquat": {
+      "tries": 1,
+      "notes": [
+        "2026-11-28 essai dos arrondi et mains sur les genoux"
+      ],
+      "accepted": "2026-11-28"
+    }
+  }
+}
