@@ -159,6 +159,9 @@ const EQUIP={
   bande:{name:"Bande longue / sangle",icon:"🎗️",take:"la bande"},
   corde:{name:"Corde à sauter",icon:"🪢",take:"la corde à sauter"},
   brique:{name:"Brique",icon:"🧱",take:"la brique"},
+  rouleau:{name:"Rouleau",icon:"🪵",take:"le rouleau"},
+  balle:{name:"Balle vibrante",icon:"🟠",take:"la balle"},
+  pistolet:{name:"Pistolet de massage",icon:"💆",take:"le pistolet"},
 };
 const POSES={
   breath:{name:"Respiration consciente",view:"sol",
@@ -299,6 +302,34 @@ const POSES={
   fish:{name:"Poisson soutenu",view:"sol",need:"brique",
     entry:"Allonge-toi sur le dos avec la brique sous les omoplates, sur sa hauteur la plus basse. Bras ouverts, paumes vers le ciel.",
     cues:["Laisse la poitrine s'ouvrir","Si la nuque tire, glisse un coussin sous la tête","Respire dans le haut de la poitrine"]},
+  // ---- auto-massage ----
+  rollCalves:{name:"Rouleau : mollets",view:"sol",sided:true,need:"rouleau",
+    entry:s=>`Assis, place le rouleau sous le mollet ${s.fn}, mains au sol derrière toi. Soulève les fesses et roule lentement de la cheville jusque sous le genou.`,
+    cues:["Roule lentement, environ un centimètre par seconde","Arrête-toi quelques respirations sur un point sensible","Croise l'autre jambe par-dessus pour plus de pression","Tourne légèrement la jambe pour masser l'intérieur puis l'extérieur"]},
+  rollQuads:{name:"Rouleau : quadriceps",view:"sol",need:"rouleau",
+    entry:"Sur le ventre, en appui sur les avant-bras, rouleau sous les cuisses. Roule doucement de la hanche jusqu'au-dessus du genou.",
+    cues:["Évite de rouler sur la rotule","Gainage léger, le bas du dos ne se creuse pas","Respire lentement sur les zones tendues"]},
+  rollGlute:{name:"Rouleau : fessier",view:"sol",sided:true,need:"rouleau",
+    entry:s=>`Assis sur le rouleau, croise la cheville ${s.fe} sur le genou opposé et penche-toi du côté ${s.fn}. Roule par petits mouvements.`,
+    cues:["Petits mouvements, sans te presser","Si ça fourmille dans la jambe, déplace-toi un peu","Laisse le poids du corps faire le travail"]},
+  rollBack:{name:"Rouleau : haut du dos",view:"sol",need:"rouleau",
+    entry:"Allonge-toi sur le dos, rouleau sous les omoplates, mains derrière la tête. Roule doucement entre le bas des omoplates et le haut des épaules.",
+    cues:["Reste sur le haut du dos, pas de rouleau sous les lombaires","Soutiens la tête avec les mains, coudes vers le ciel","Laisse la poitrine s'ouvrir à l'expiration"]},
+  ballFoot:{name:"Balle vibrante : voûte plantaire",view:"sol",sided:true,need:"balle",
+    entry:s=>`Debout ou assis, pose le pied ${s.fn} sur la balle vibrante et fais-la rouler lentement du talon jusque sous les orteils.`,
+    cues:["Dose la pression avec le poids du corps","Fais de petits cercles sous le talon","Écarte les orteils en fin de passage"]},
+  ballGlute:{name:"Balle vibrante : fessier",view:"sol",sided:true,need:"balle",
+    entry:s=>`Allongé sur le dos, genoux pliés, glisse la balle vibrante sous le fessier ${s.fn} et laisse le poids du corps se déposer.`,
+    cues:["Bouge par petits mouvements pour trouver les zones tendues","Si ça fourmille dans la jambe, déplace la balle","Respire et laisse fondre la tension"]},
+  ballBack:{name:"Balle vibrante : entre les omoplates",view:"sol",need:"balle",
+    entry:"Dos contre un mur, place la balle entre une omoplate et la colonne. Fléchis doucement les genoux pour la faire rouler, puis change de côté à mi-temps.",
+    cues:["Jamais directement sur la colonne","Change de côté à mi-temps","Croise le bras devant la poitrine pour mieux dégager l'omoplate"]},
+  gunLegs:{name:"Pistolet : jambes",view:"sol",sided:true,need:"pistolet",
+    entry:s=>`Assis, vitesse basse. Passe le pistolet sur le mollet ${s.fn}, puis sur l'avant et l'arrière de la cuisse, environ trente secondes par muscle.`,
+    cues:["Laisse glisser le pistolet, sans appuyer","Évite les os, l'arrière du genou et les zones douloureuses","Suis le sens des fibres, de bas en haut"]},
+  gunUpper:{name:"Pistolet : épaules et haut du dos",view:"sol",need:"pistolet",
+    entry:"Vitesse basse. Passe le pistolet sur le trapèze et l'arrière de l'épaule, d'un côté puis de l'autre.",
+    cues:["Jamais sur le devant ni les côtés du cou","Laisse glisser, sans appuyer","Change de côté à mi-temps"]},
 };
 // Variantes avec matériel des postures existantes (première disponible)
 const NOTES={
@@ -340,7 +371,7 @@ const FLOW={
 // Types de séances : hold = tenue de base (s) ; core = bloc répétable ; opt = retiré si peu de temps ; rest = absorbe le temps restant
 const TYPES={
   mobilite:{name:"Mobilité douce : hanches et dos",desc:"Délier le dos et ouvrir les hanches, sans effort intense.",items:[
-    {k:"breath",hold:60,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"child",hold:45},{k:"dog",hold:45,core:1},{k:"lowlunge",hold:45,core:1},
+    {k:"breath",hold:60,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:45},{k:"dog",hold:45,core:1},{k:"lowlunge",hold:45,core:1},
     {k:"pigeon",hold:60},{k:"twist",hold:45,opt:1},{k:"hamstring",hold:45,opt:1},{k:"fish",hold:60,eq:"brique",opt:1},{k:"savasana",hold:120,rest:1}]},
   renfo:{name:"Renforcement et gainage",desc:"Jambes, haut du corps et gainage, en circuit avec des temps de récupération.",items:[
     {k:"mountain",hold:30},
@@ -352,11 +383,16 @@ const TYPES={
     {k:"mountain",hold:40},{k:"tree",hold:40,core:1},{k:"warrior2",hold:40,core:1},{k:"triangle",hold:40,core:1},
     {k:"mountain",hold:30,opt:1},{k:"fold",hold:40,opt:1},{k:"breath",hold:45,opt:1},{k:"savasana",hold:90,rest:1}]},
   recup:{name:"Récupération course / ski de rando",desc:"Fléchisseurs de hanche, fessiers, ischios et mollets après l'effort.",items:[
-    {k:"breath",hold:45,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"dog",hold:45},{k:"lowlunge",hold:50,core:1},{k:"pigeon",hold:60,core:1},
+    {k:"breath",hold:45,opt:1},{k:"rollCalves",hold:60,eq:"rouleau",opt:1},{k:"gunLegs",hold:90,eq:"pistolet",opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"dog",hold:45},{k:"lowlunge",hold:50,core:1},{k:"pigeon",hold:60,core:1},
     {k:"hamstring",hold:50,core:1},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"butterfly",hold:60,opt:1},{k:"twist",hold:45},{k:"savasana",hold:120,rest:1}]},
   soir:{name:"Détente du soir",desc:"Postures au sol, respiration lente, pour bien dormir.",items:[
-    {k:"breath",hold:90},{k:"catcow",hold:60},{k:"child",hold:60,core:1},{k:"butterfly",hold:60,core:1},{k:"twist",hold:60,opt:1},
+    {k:"breath",hold:90},{k:"ballFoot",hold:60,eq:"balle",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:60,core:1},{k:"butterfly",hold:60,core:1},{k:"twist",hold:60,opt:1},
     {k:"hamstring",hold:50,opt:1},{k:"fish",hold:90,eq:"brique",opt:1},{k:"savasana",hold:180,rest:1},{k:"breath",hold:60,opt:1}]},
+  massage:{name:"Auto-massage et relâchement",desc:"Rouleau, balle vibrante et pistolet pour récupérer, avec une respiration lente.",needAny:["rouleau","balle","pistolet"],items:[
+    {k:"breath",hold:45,opt:1},{k:"ballFoot",hold:60,eq:"balle"},{k:"rollCalves",hold:75,eq:"rouleau"},{k:"gunLegs",hold:90,eq:"pistolet"},
+    {k:"rollQuads",hold:75,eq:"rouleau"},{k:"rollGlute",hold:60,eq:"rouleau"},{k:"ballGlute",hold:60,eq:"balle"},
+    {k:"rollBack",hold:75,eq:"rouleau"},{k:"ballBack",hold:60,eq:"balle"},{k:"gunUpper",hold:75,eq:"pistolet"},
+    {k:"catcow",hold:45,opt:1},{k:"child",hold:60,opt:1},{k:"savasana",hold:120,rest:1}]},
   reveil:{name:"Réveil en douceur",desc:"Mobiliser tout le corps et s'activer progressivement.",items:[
     {k:"breath",hold:30,opt:1},{k:"catcow",hold:40},{k:"dog",hold:40,core:1},{k:"lowlunge",hold:30,core:1},{k:"plank",hold:20,opt:1},
     {k:"cobra",hold:30},{k:"child",hold:30},{k:"mountain",hold:30},{k:"bandshoulder",hold:40,eq:"bande",opt:1},{k:"jump",hold:40,eq:"corde",opt:1},
@@ -370,7 +406,8 @@ const expand=its=>its.flatMap(it=>POSES[it.k].sided?[{...it,side:"L"},{...it,sid
 const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+(i===0?Math.max(TR,15):(steps[i-1].k===st.k?Math.round(TR*0.7):TR)),0);
 // durée maximale de tenue selon la posture (s)
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
-  jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90};
+  jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
+  rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
@@ -444,7 +481,8 @@ function planPreview(){
   const tot=sessTotal(steps,TR);
   const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
   $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
-  $("sDesc").textContent=TYPES[type].desc+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
+  const missing=TYPES[type].needAny&&!TYPES[type].needAny.some(x=>myEq.includes(x));
+  $("sDesc").textContent=TYPES[type].desc+(missing?" ⚠️ Coche au moins un rouleau, une balle ou un pistolet dans le matériel.":"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
   fillPlan($("sPlan"),steps,-1);
   return {type,min,TR,steps};
 }
