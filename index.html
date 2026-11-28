@@ -56,13 +56,22 @@
   .eq label{margin:0;border:1px solid #333a48;border-radius:20px;padding:5px 11px;font-size:13px;justify-content:flex-start;gap:6px;cursor:pointer;user-select:none}
   .eq label.on{border-color:var(--acc);color:var(--acc);background:rgba(143,176,255,.08)}
   .eq input{display:none}
+  .reco{background:#202533;border-radius:10px;padding:12px;margin-top:10px}
+  .reco .when{color:var(--warm);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .reco .what{font-size:18px;font-weight:700;margin:2px 0}
+  .reco .coros{font-size:13px;color:#cfd5e4;margin:4px 0}
+  .reco .why{font-size:13px;color:var(--mut)}
+  .reco button{margin-top:8px}
+  .week li{flex-direction:column;align-items:stretch;gap:2px;cursor:pointer}
+  .week li:hover{background:#1e2230}
+  .week .d{font-weight:600}.week .c{font-size:12px;color:var(--mut)}.week .r{font-size:13px;color:var(--acc)}
   [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
   <h1>🧘 Coach Yoga Live</h1>
-  <div class="tabs"><button id="tabS" class="on">Séance guidée</button><button id="tabF">Posture libre</button></div>
+  <div class="tabs"><button id="tabP">Pour moi</button><button id="tabS" class="on">Séance guidée</button><button id="tabF">Posture libre</button></div>
   <span class="sp"></span>
   <button id="mirror" class="on">Miroir</button>
   <button id="voice" class="on">🔊 Voix</button>
@@ -76,6 +85,17 @@
     <div id="overlay"></div>
   </div>
   <aside>
+    <!-- Recommandations -->
+    <section id="plan" hidden>
+      <h2>Pour moi</h2>
+      <div id="pData" class="desc mut"></div>
+      <div class="mut" style="margin-top:8px">Mes objectifs</div>
+      <div id="pObj" class="eq"></div>
+      <div id="pToday" class="reco"></div>
+      <h3>Les 7 prochains jours</h3>
+      <ul id="pWeek" class="week"></ul>
+      <p class="desc mut" style="margin-top:10px">Les suggestions tiennent compte de tes séances Coros, de ta récupération, de tes objectifs et du matériel coché dans « Séance guidée ».</p>
+    </section>
     <!-- Préparation de séance -->
     <section id="setup">
       <h2>Construis ta séance</h2>
@@ -330,6 +350,49 @@ const POSES={
   gunUpper:{name:"Pistolet : épaules et haut du dos",view:"sol",need:"pistolet",
     entry:"Vitesse basse. Passe le pistolet sur le trapèze et l'arrière de l'épaule, d'un côté puis de l'autre.",
     cues:["Jamais sur le devant ni les côtés du cou","Laisse glisser, sans appuyer","Change de côté à mi-temps"]},
+  // ---- course / trail / triathlon / ski ----
+  legSwings:{name:"Balancements de jambe",view:"face",sided:true,
+    entry:s=>`Debout, une main contre un mur. Balance la jambe ${s.fn} d'avant en arrière, puis de gauche à droite à mi-temps.`,
+    cues:["Amplitude progressive, sans forcer","Bassin stable, buste droit","À mi-temps, balance la jambe de gauche à droite devant toi"]},
+  ankleMob:{name:"Mobilité de cheville au mur",view:"sol",sided:true,
+    entry:s=>`En fente, genou arrière au sol, pied ${s.fn} à une main du mur. Avance le genou vers le mur sans décoller le talon, puis reviens.`,
+    rhythm:{inn:2,out:2,inTxt:"Genou vers le mur",outTxt:"Reviens"}},
+  calfRaise:{name:"Mollets excentriques",view:"profil",sided:true,
+    entry:s=>`Debout au bord d'une marche, une main au mur. Monte sur la pointe des deux pieds, puis descends lentement sur le pied ${s.fn} seul.`,
+    rhythm:{inn:1,out:3,inTxt:"Monte sur deux pieds",outTxt:"Descends lentement sur un pied"}},
+  slBridge:{name:"Pont sur une jambe",view:"profil",sided:true,
+    entry:s=>`Allongé sur le dos, pied ${s.fn} à plat, l'autre jambe tendue vers le plafond. Monte et descends le bassin.`,
+    rhythm:{inn:2,out:2,inTxt:"Monte le bassin",outTxt:"Redescends doucement"}},
+  sideplank:{name:"Gainage latéral",view:"face",sided:true,
+    entry:s=>`Allonge-toi sur le côté ${s.fn}, coude sous l'épaule, et soulève le bassin. Genoux au sol si besoin.`,
+    cues:["Bassin haut, corps aligné","Pousse le sol avec l'avant-bras","Respire, ne bloque pas"],
+    rules:s=>[ang("Alignement du corps",s.fS,s.fH,s.fA,155,200,"Monte un peu le bassin","")]},
+  deadbug:{name:"Dead bug",view:"sol",
+    entry:"Allongé sur le dos, bras vers le plafond, genoux pliés à 90 degrés au-dessus des hanches. Bas du dos plaqué au sol.",
+    rhythm:{inn:2,out:2,inTxt:"Allonge le bras et la jambe opposés",outTxt:"Reviens au centre"}},
+  birddog:{name:"Bird dog",view:"sol",
+    entry:"À quatre pattes, dos plat, mains sous les épaules, genoux sous les hanches.",
+    rhythm:{inn:2,out:2,inTxt:"Allonge le bras et la jambe opposés",outTxt:"Reviens, puis change de côté"}},
+  wallsit:{name:"Chaise au mur",view:"profil",best:true,
+    entry:"Dos contre un mur, descends jusqu'à avoir les cuisses parallèles au sol, genoux au-dessus des chevilles.",
+    cues:["Pousse dans les talons","Les mains ne s'appuient pas sur les cuisses","Respire calmement, tu tiens"],
+    rules:s=>[ang("Genou",s.fH,s.fK,s.fA,80,110,"Remonte un peu","Descends un peu, cuisses parallèles au sol")]},
+  pogo:{name:"Sauts pogo",view:"face",
+    entry:"Petits sauts rebondis sur l'avant des pieds, jambes presque tendues, contact au sol le plus court possible.",
+    cues:["Rebondis comme un ressort","Chevilles toniques, genoux souples","Arrête-toi si les mollets ou les tendons d'Achille tirent"]},
+  slBalance:{name:"Équilibre sur une jambe",view:"face",sided:true,
+    entry:s=>`Tiens-toi sur le pied ${s.fn}, genou légèrement fléchi, l'autre pied décollé. Si c'est facile, ferme les yeux.`,
+    cues:["Fixe un point devant toi","Le pied d'appui s'enracine","Bassin horizontal"],
+    rules:s=>[ang(`Jambe d'appui (${s.fn})`,s.fH,s.fK,s.fA,145,190,"Tends un peu la jambe d'appui",""),level("Bassin horizontal",P.LH,P.RH,0.04,"Garde le bassin à l'horizontale")]},
+  slRDL:{name:"Soulevé de terre sur une jambe",view:"profil",sided:true,
+    entry:s=>`En appui sur la jambe ${s.fn}, genou souple. Bascule le buste en avant en tendant l'autre jambe derrière toi, dos long.`,
+    rhythm:{inn:3,out:2,inTxt:"Bascule en avant, dos long",outTxt:"Remonte en poussant dans le talon"}},
+  ytw:{name:"Y-T-W au sol",view:"sol",
+    entry:"Allongé sur le ventre, front posé sur une serviette. Lève les bras en Y, puis en T, puis en W, pouces vers le ciel.",
+    rhythm:{inn:2,out:2,inTxt:"Lève les bras, omoplates serrées",outTxt:"Repose doucement"}},
+  extRot:{name:"Rotation externe à la bande",view:"face",sided:true,need:"bande",
+    entry:s=>`Coude ${s.fn} collé au corps, plié à 90 degrés, la bande fixée devant toi. Ouvre l'avant-bras vers l'extérieur.`,
+    rhythm:{inn:2,out:2,inTxt:"Ouvre vers l'extérieur",outTxt:"Reviens lentement"}},
 };
 // Variantes avec matériel des postures existantes (première disponible)
 const NOTES={
@@ -342,6 +405,10 @@ const NOTES={
   triangle:{brique:"Pose la main basse sur la brique, à l'extérieur du pied avant."},
   fold:{brique:"Pose les mains sur les briques si le sol est loin."},
   chair:{elastique:"Mini-bande au-dessus des genoux : garde les genoux ouverts contre l'élastique."},
+  slRDL:{halteres:"Tiens un haltère dans la main opposée à la jambe d'appui."},
+  calfRaise:{halteres:"Tiens un haltère du côté travaillé pour charger un peu plus."},
+  wallsit:{halteres:"Tiens un haltère contre la poitrine pour plus de difficulté."},
+  slBridge:{elastique:"Mini-bande au-dessus des genoux, pousse doucement vers l'extérieur."},
 };
 // Transitions spécifiques (sinon : transition générique)
 const FLOW={
@@ -388,6 +455,24 @@ const TYPES={
   soir:{name:"Détente du soir",desc:"Postures au sol, respiration lente, pour bien dormir.",items:[
     {k:"breath",hold:90},{k:"ballFoot",hold:60,eq:"balle",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:60,core:1},{k:"butterfly",hold:60,core:1},{k:"twist",hold:60,opt:1},
     {k:"hamstring",hold:50,opt:1},{k:"fish",hold:90,eq:"brique",opt:1},{k:"savasana",hold:180,rest:1},{k:"breath",hold:60,opt:1}]},
+  activation:{name:"Activation avant course",desc:"Réveiller hanches, chevilles et gainage sans fatiguer : veille ou matin de course.",items:[
+    {k:"legSwings",hold:30},{k:"ankleMob",hold:30,opt:1},{k:"clam",hold:30,eq:"elastique",opt:1},{k:"monster",hold:30,eq:"elastique",opt:1},
+    {k:"deadbug",hold:30,core:1},{k:"slBalance",hold:30,core:1},{k:"pogo",hold:20,opt:1},{k:"breath",hold:30,rest:1}]},
+  renfoRun:{name:"Renfo coureur et trail",desc:"Mollets, fessiers, ischios et gainage : prévention des blessures et économie de course.",items:[
+    {k:"legSwings",hold:30},{k:"calfRaise",hold:45,core:1},{k:"slBridge",hold:40,core:1},{k:"slRDL",hold:40,core:1},{k:"sideplank",hold:30,core:1},
+    {k:"wallsit",hold:40,core:1},{k:"pogo",hold:20,opt:1},{k:"deadbug",hold:40,opt:1},{k:"monster",hold:40,eq:"elastique",opt:1},
+    {k:"lowlunge",hold:40},{k:"hamstring",hold:40,opt:1},{k:"savasana",hold:60,rest:1}]},
+  renfoTri:{name:"Renfo triathlète",desc:"Épaules et dos pour la nage, gainage pour le vélo, hanches et mollets pour la course.",items:[
+    {k:"catcow",hold:40},{k:"ytw",hold:40,core:1},{k:"extRot",hold:40,core:1,eq:"bande",opt:1},{k:"bandpull",hold:40,core:1,eq:"bande",opt:1},
+    {k:"plank",hold:30,core:1},{k:"sideplank",hold:30,core:1},{k:"slBridge",hold:40,core:1},{k:"calfRaise",hold:40,opt:1},{k:"deadbug",hold:40,opt:1},
+    {k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
+  gainage:{name:"Gainage express",desc:"Un tronc solide en peu de temps, sans fatiguer les jambes.",items:[
+    {k:"catcow",hold:30,opt:1},{k:"plank",hold:30,core:1},{k:"sideplank",hold:25,core:1},{k:"deadbug",hold:40,core:1},{k:"birddog",hold:40,core:1},
+    {k:"bridge",hold:30,core:1},{k:"child",hold:40},{k:"breath",hold:30,rest:1}]},
+  ski:{name:"Prépa ski de rando",desc:"Cuisses, équilibre et mollets pour les montées et les descentes.",items:[
+    {k:"legSwings",hold:30},{k:"wallsit",hold:45,core:1},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},
+    {k:"slBalance",hold:30,core:1},{k:"calfRaise",hold:40,core:1},{k:"sideplank",hold:30,core:1},{k:"pogo",hold:20,opt:1},
+    {k:"lowlunge",hold:40},{k:"pigeon",hold:45,opt:1},{k:"savasana",hold:60,rest:1}]},
   massage:{name:"Auto-massage et relâchement",desc:"Rouleau, balle vibrante et pistolet pour récupérer, avec une respiration lente.",needAny:["rouleau","balle","pistolet"],items:[
     {k:"breath",hold:45,opt:1},{k:"ballFoot",hold:60,eq:"balle"},{k:"rollCalves",hold:75,eq:"rouleau"},{k:"gunLegs",hold:90,eq:"pistolet"},
     {k:"rollQuads",hold:75,eq:"rouleau"},{k:"rollGlute",hold:60,eq:"rouleau"},{k:"ballGlute",hold:60,eq:"balle"},
@@ -407,7 +492,8 @@ const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+(i===0?Math.max(TR,15):(steps[i
 // durée maximale de tenue selon la posture (s)
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
-  rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120};
+  rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120,
+  legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
@@ -502,9 +588,16 @@ const fUpd=()=>{const p=POSES[$("fPose").value];$("fSideL").hidden=!(p&&p.sided)
   store.set("fPose",$("fPose").value);store.set("fSide",$("fSide").value);fHold=null;fBest=0;resetSmooth()};
 $("fPose").onchange=fUpd;$("fSide").onchange=fUpd;
 
-function showSection(id){for(const s of ["setup","run","done","free"]) $(s).hidden=s!==id}
-$("tabS").onclick=()=>{if(SES&&!confirm("Arrêter la séance en cours ?"))return;stopSession();mode="session";$("tabS").classList.add("on");$("tabF").classList.remove("on");showSection("setup");idleStage()};
-$("tabF").onclick=()=>{if(SES&&!confirm("Arrêter la séance en cours ?"))return;stopSession();mode="free";$("tabF").classList.add("on");$("tabS").classList.remove("on");showSection("free");fUpd();idleStage()};
+function showSection(id){for(const s of ["plan","setup","run","done","free"]) $(s).hidden=s!==id}
+function setTab(t){
+  if(SES&&!confirm("Arrêter la séance en cours ?"))return false;
+  stopSession();mode=t==="free"?"free":"session";
+  for(const [id,n] of [["tabP","plan"],["tabS","session"],["tabF","free"]])$(id).classList.toggle("on",n===t);
+  showSection(t==="plan"?"plan":t==="free"?"free":"setup");$("stage").hidden=t==="plan";
+  if(t==="free")fUpd(); if(t==="plan")renderCoach();
+  idleStage();store.set("tab",t);return true;
+}
+$("tabP").onclick=()=>setTab("plan");$("tabS").onclick=()=>setTab("session");$("tabF").onclick=()=>setTab("free");
 function idleStage(){
   card(null);
   if(camOn){$("overlay").style.display="none";return}
@@ -513,6 +606,92 @@ function idleStage(){
     :"Choisis ta séance, puis « Commencer la séance ».<span style='font-size:13px'>Caméra facultative : sans elle, tu es guidé à la voix.</span>";
 }
 idleStage();
+
+// ======================================================================
+// Pour moi : recommandations selon Coros, récupération et objectifs
+// ======================================================================
+const OBJ={route:{name:"Course sur route",type:"renfoRun"},trail:{name:"Trail",type:"renfoRun"},tri:{name:"Triathlon",type:"renfoTri"},ski:{name:"Ski de rando",type:"ski"}};
+let COACH=null;try{COACH=JSON.parse(store.get("coach","null"))}catch{}
+function importHash(){ // import des données via le lien #coach=... (reste sur l'appareil, jamais envoyé à un serveur)
+  const m=location.hash.match(/^#coach=([A-Za-z0-9_-]+)/);if(!m)return false;
+  let ok=false;
+  try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
+    COACH=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));store.set("coach",JSON.stringify(COACH));ok=true}
+  catch(e){alert("Le lien de données Coros est illisible.")}
+  history.replaceState(null,"",location.pathname+location.search);
+  return ok;
+}
+importHash();
+window.addEventListener("hashchange",()=>{if(importHash())setTab("plan")});
+let myObj=(store.get("obj","tri,route,trail")||"").split(",").filter(x=>OBJ[x]);
+for(const [id,o] of Object.entries(OBJ)){
+  const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=id;c.checked=myObj.includes(id);
+  l.append(c,o.name);l.classList.toggle("on",c.checked);
+  c.onchange=()=>{l.classList.toggle("on",c.checked);myObj=[...$("pObj").querySelectorAll("input:checked")].map(x=>x.value);store.set("obj",myObj.join(","));renderCoach()};
+  $("pObj").append(l);
+}
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+const fmtDay=d=>`${JOURS[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}`;
+const RX={race:/plan de course|compétition|\brace\b/i,hard:/×|\bx\s?\d|fraction|vma|seuil|allure|pma|test|fartlek|spécifique/i,soft:/veille|activation|récup|dérouill/i,garde:/garde|smur/i};
+function dayInfo(d){
+  const w=COACH?.days?.[isoD(d)]||[];
+  const race=w.some(x=>(x.l||0)>=110||RX.race.test(x.t));
+  return {w,race,hard:!race&&w.some(x=>(x.l||0)>=70||((x.l||0)>=25&&RX.hard.test(x.t)&&!RX.soft.test(x.t))),
+          garde:w.some(x=>RX.garde.test(x.t)),activ:w.some(x=>/activation/i.test(x.t)&&(x.l||0)>0)};
+}
+function recommend(d,isToday){
+  const D=dayInfo(d),Pv=dayInfo(addD(d,-1)),N=dayInfo(addD(d,1));
+  const massageOk=["rouleau","balle","pistolet"].some(x=>myEq.includes(x));
+  const rec=isToday?COACH?.rec:null,ratio=isToday?COACH?.ratio:null;
+  if(D.race)return {type:"activation",min:10,why:"Matin de course : activation courte avant ton échauffement.",
+    alt:{type:massageOk?"massage":"recup",min:15,label:"Après la course"}};
+  if(N.race)return D.activ?{type:"soir",min:15,why:"Veille de course : ton activation est déjà prévue sur Coros. Ce soir, détente pour bien dormir."}
+                         :{type:"activation",min:10,why:"Veille de course : réveiller hanches, chevilles et gainage, sans fatigue."};
+  if(Pv.race)return {type:massageOk?"massage":"recup",min:20,why:"Lendemain de course : relâchement et mobilité pour récupérer."};
+  if((rec!=null&&rec<60)||(ratio!=null&&ratio>1.3))return {type:"soir",min:15,why:`Récupération ${rec} %, ratio de charge ${ratio} : on privilégie le relâchement aujourd'hui.`};
+  if(D.garde)return {type:"soir",min:15,why:"Jour de garde : séance courte et apaisante, priorité au sommeil."};
+  if(D.hard)return {type:"mobilite",min:15,why:"Séance intense prévue : mobilité douce, idéalement après."};
+  if(N.hard)return {type:"gainage",min:15,why:"Séance intense demain : gainage court, sans fatiguer les jambes."};
+  const n=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+  if(n%2)return {type:(n>>1)%2?"mobilite":"equilibre",min:20,why:"On alterne : un jour de renforcement, un jour de mobilité ou d'équilibre, pour laisser récupérer muscles et tendons."};
+  const objs=myObj.length?myObj:["route"],pick=objs[(n>>1)%objs.length];
+  const fresh=isToday&&rec>=90&&ratio<1.05;
+  return {type:OBJ[pick].type,min:fresh?30:25,why:`Pas de grosse séance prévue : renforcement orienté ${OBJ[pick].name.toLowerCase()}.`+(fresh?` Tu es récupéré à ${rec} %, on peut aller jusqu'à 30 minutes.`:"")};
+}
+function launch(type,min,go){
+  if(!setTab("session"))return;
+  $("sType").value=type;$("sMin").value=min;planPreview();
+  if(go)$("sGo").click();
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function renderCoach(){
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(COACH){
+    const at=new Date(COACH.at),age=Math.round((today-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/864e5);
+    $("pData").textContent=`Données Coros du ${at.getDate()}/${at.getMonth()+1}`+(COACH.rec!=null?` · récupération ${COACH.rec} %`:"")+(COACH.ratio!=null?` · ratio de charge ${COACH.ratio}`:"")+
+      (age>3?` · ⚠️ données de plus de ${age} jours : demande-moi de les mettre à jour.`:"");
+  }else $("pData").textContent="Aucune donnée Coros importée : suggestions basées sur tes objectifs seulement. Demande-moi « mets à jour mes données Coros » pour recevoir ton lien.";
+  // aujourd'hui
+  const r=recommend(today,!!COACH&&isoD(new Date(COACH.at))===isoD(today)),D=dayInfo(today),box=$("pToday");box.replaceChildren();
+  box.append(el("div","when","Aujourd'hui · "+fmtDay(today)));
+  if(D.w.length)box.append(el("div","coros","Coros : "+D.w.map(x=>x.t).join(" · ")));
+  box.append(el("div","what",`${TYPES[r.type].name} · ${r.min} min`),el("div","why",r.why));
+  const b=el("button","primary","▶ Lancer cette séance");b.onclick=()=>launch(r.type,r.min,true);box.append(b);
+  if(r.alt){const b2=el("button","",`${r.alt.label} : ${TYPES[r.alt.type].name} ${r.alt.min} min`);b2.style.width="100%";b2.onclick=()=>launch(r.alt.type,r.alt.min,true);box.append(b2)}
+  const b3=el("button","","Ajuster la durée ou le type");b3.style.width="100%";b3.onclick=()=>launch(r.type,r.min,false);box.append(b3);
+  // semaine
+  const ul=$("pWeek");ul.replaceChildren();
+  for(let i=1;i<=7;i++){
+    const d=addD(today,i),x=recommend(d,false),Di=dayInfo(d),li=el("li");
+    li.append(el("span","d",fmtDay(d)));
+    if(Di.w.length)li.append(el("span","c","Coros : "+Di.w.map(w=>w.t).join(" · ")));
+    else if(COACH)li.append(el("span","c","Rien de prévu sur Coros"));
+    li.append(el("span","r",`→ ${TYPES[x.type].name} · ${x.min} min`));
+    li.title=x.why;li.onclick=()=>launch(x.type,x.min,false);ul.append(li);
+  }
+}
 
 // ======================================================================
 // Voix, son, écran allumé
@@ -790,6 +969,7 @@ function loop(){
   else if(lm){drawPose(lm,null)}
 }
 requestAnimationFrame(loop);
+setTab(COACH?"plan":(store.get("tab","session")==="plan"?"plan":"session"));
 </script>
 </body>
 </html>
