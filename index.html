@@ -147,6 +147,14 @@
     #card.center{flex-direction:row}#card.center .body{text-align:left}#card .t{-webkit-line-clamp:4}
     .tiles{grid-template-columns:repeat(2,1fr)}
   }
+  .camtg{display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:14px 0 4px;padding:12px;border-radius:14px;background:var(--panel);border:1px solid var(--brd);cursor:pointer}
+  .camtg input{display:none}
+  .camtg .sw{flex:none;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s}
+  .camtg .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+  .camtg input:checked+.sw{background:var(--grad)}.camtg input:checked+.sw::after{transform:translateX(18px)}
+  .camstat{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--brd);font-size:13px}
+  .camstat.ok{border-color:rgba(52,211,153,.45)}.camstat.bad{border-color:rgba(251,113,133,.5)}
+  .camstat button{padding:6px 10px;font-size:12.5px;font-weight:700;border-radius:10px;flex:none}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -194,8 +202,7 @@
       <div id="sEq" class="eq"></div>
       <label>Voix <span style="display:flex;gap:6px;min-width:0;max-width:70%"><select id="sVoice" style="min-width:0;flex:1"></select><button id="sVoiceTest" title="Écouter">▶</button></span></label>
       <div id="sVoiceTip" class="desc mut" hidden>Pour une voix plus naturelle sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, télécharge « Amélie » ou « Audrey » en version <b>améliorée</b> ou <b>premium</b>, puis recharge la page.</div>
-      <label class="chk"><input type="checkbox" id="sCam"> Corrections en direct avec la caméra</label>
-      <div class="desc mut">Posture, amplitude et répétitions. Idéal en paysage, téléphone posé à 2–3 m.</div>
+      <label class="camtg"><input type="checkbox" id="sCam"><span class="sw"></span><span><b>📷 Contrôle vidéo de mes postures</b><br><span class="mut" style="font-size:12.5px">Alignement, amplitude et répétitions. Idéal en paysage, téléphone posé à 2–3 m.</span></span></label>
       <button id="sGo" class="primary">▶ Commencer la séance</button>
       <h3 id="sTotal">Déroulé</h3>
       <ol id="sPlan" class="plan"></ol>
@@ -210,6 +217,7 @@
       <div class="bar"><div id="rBar"></div></div>
       <div id="rCue" class="mut"></div>
       <ul id="rChecks"></ul>
+      <div id="rCam" class="camstat"><span id="rCamTxt"></span><button id="rCamBtn"></button></div>
       <div class="ctrl">
         <button id="rPrev" title="Étape précédente">⏮</button>
         <button id="rPause">⏸ Pause</button>
@@ -816,7 +824,7 @@ for(const [k,t] of Object.entries(TYPES)){
 for(const m of [10,15,20,30,45,60]){const b=document.createElement("button");b.textContent=m+" min";b.dataset.m=m;
   b.onclick=()=>{$("sMin").value=m;planPreview()};$("sDur").insertBefore(b,$("sDur").lastElementChild)}
 $("sType").value=store.get("sType","mobilite"); $("sMin").value=store.get("sMin","20");
-$("sTr").value=store.get("sTr","20");if(!$("sTr").value)$("sTr").value="20"; $("sCam").checked=store.get("sCam","0")==="1";
+$("sTr").value=store.get("sTr","20");if(!$("sTr").value)$("sTr").value="20"; $("sCam").checked=store.get("sCam","1")==="1";
 let myEq=(store.get("sEq","")||"").split(",").filter(x=>EQUIP[x]);
 for(const [id,e] of Object.entries(EQUIP)){
   const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=id;c.checked=myEq.includes(id);
@@ -956,6 +964,8 @@ function renderCoach(){
   box.append(el("div","what",`${ICON[r.type]||"🧘"} ${TYPES[r.type].name} · ${r.min} min`),el("div","why",r.why));
   const b=el("button","primary","▶ Lancer cette séance");b.onclick=()=>launch(r.type,r.min,true);box.append(b);
   if(r.alt){const b2=el("button","",`${r.alt.label} : ${TYPES[r.alt.type].name} ${r.alt.min} min`);b2.style.width="100%";b2.onclick=()=>launch(r.alt.type,r.alt.min,true);box.append(b2)}
+  const tg=el("button","",$("sCam").checked?"📷 Contrôle vidéo : activé":"📷 Contrôle vidéo : désactivé");
+  tg.style.width="100%";tg.onclick=()=>{$("sCam").checked=!$("sCam").checked;store.set("sCam",$("sCam").checked?"1":"0");renderCoach()};box.append(tg);
   const b3=el("button","","Ajuster la durée ou le type");b3.style.width="100%";b3.onclick=()=>launch(r.type,r.min,false);box.append(b3);
   // semaine
   const ul=$("pWeek");ul.replaceChildren();
@@ -1105,12 +1115,40 @@ function card(o){
 // ======================================================================
 // Séance guidée
 // ======================================================================
+let camErr="";
+function camMsg(e){const n=e&&e.name||"";
+  if(!window.isSecureContext)return "La caméra exige une adresse https.";
+  if(n==="NotAllowedError")return "Accès à la caméra refusé. Sur iPhone : Réglages › Safari › Caméra › Autoriser (ou « aA » dans la barre d'adresse › Réglages du site), puis recharge la page.";
+  if(n==="NotFoundError"||n==="OverconstrainedError")return "Aucune caméra trouvée sur cet appareil.";
+  if(n==="NotReadableError")return "La caméra est déjà utilisée par une autre application.";
+  return "Caméra indisponible : "+((e&&e.message)||e)+". Vérifie la connexion internet (le modèle se télécharge au premier lancement).";}
+async function startCamForSession(){
+  $("overlay").style.display="flex";$("overlay").textContent="Chargement du modèle et de la caméra…";
+  try{await ensureCamera();camErr="";return true}catch(e){camErr=camMsg(e);console.error(e);return false}
+  finally{$("overlay").style.display=camOn?"none":"flex";if(!camOn)idleStage()}
+}
+function camStatus(st,lm){
+  const p=POSES[st.k];let t,cls="",b;
+  if(!SES.cam){t=camErr?"⚠️ "+camErr:"📷 Contrôle vidéo désactivé";b="Activer la caméra";cls=camErr?"bad":""}
+  else{b="Couper";
+    if(SES.phase==="trans")t="📷 Caméra prête · mets-toi en place";
+    else if(!p.rules&&!p.reps)t=p.view==="sol"?"📷 Posture au sol : guidage à la voix, pas d'analyse vidéo":"📷 Pas d'analyse vidéo pour cet exercice : suis la voix";
+    else if(!lm){t="📷 Je ne te vois pas : recule pour être vu en entier";cls="bad"}
+    else{t="📷 Analyse en direct · "+(p.reps?"répétitions et amplitude":p.rules(S(st.side||"L")).length+" point(s) contrôlé(s)");cls="ok"}}
+  const box=$("rCam");if(box.className!=="camstat "+cls)box.className="camstat "+cls;
+  if($("rCamTxt").textContent!==t)$("rCamTxt").textContent=t;if($("rCamBtn").textContent!==b)$("rCamBtn").textContent=b;
+}
+$("rCamBtn").onclick=async()=>{
+  if(!SES)return;
+  if(SES.cam){SES.cam=false;$("stage").classList.add("solo");return}
+  $("rCamBtn").disabled=true;const ok=camOn||await startCamForSession();$("rCamBtn").disabled=false;
+  if(ok&&SES){SES.cam=true;$("stage").classList.remove("solo");$("overlay").style.display="none";$("sCam").checked=true;store.set("sCam","1")}
+};
 $("sGo").onclick=async()=>{
   unlockAudio();
   const plan=planPreview();
   const wantCam=$("sCam").checked;
-  if(wantCam&&!camOn){$("overlay").style.display="flex";$("overlay").textContent="Chargement du modèle et de la caméra…";
-    try{await ensureCamera()}catch(e){alert("Caméra indisponible ("+(e.message||e)+"). La séance continue avec le guidage vocal seul.")}}
+  if(wantCam&&!camOn)await startCamForSession();
   $("overlay").style.display="none";
   SES={...plan,eq:myEq,cam:wantCam&&camOn,i:0,phase:null,t0:0,dur:0,paused:false,pausedAt:0,stats:plan.steps.map(()=>({ok:0,seen:0})),
        lastCue:0,cueIdx:0,lastCorr:0,badSince:0,lastPraise:0,said10:false,cyc:-1,startedAt:performance.now()};
@@ -1182,6 +1220,7 @@ function repTrack(lm,st){
 }
 function tickSession(now,ev,lm){
   const st=SES.steps[SES.i],p=POSES[st.k],sd=st.side?S(st.side):null;
+  camStatus(st,lm);
   const el=SES.paused?(SES.pausedAt-SES.t0)/1000:(now-SES.t0)/1000, rem=Math.max(0,SES.dur-el);
   const next=SES.steps[SES.i+1];
   $("rStep").textContent=`Étape ${SES.i+1}/${SES.steps.length}`+(SES.phase==="trans"?" · transition":"");
