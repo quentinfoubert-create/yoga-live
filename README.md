@@ -1,7 +1,11 @@
 # Coach Yoga Live
 
-Coach de yoga qui tourne dans le navigateur avec la caméra : détection de pose (MediaPipe), angles articulaires, corrections à l'écran et à voix haute, chrono de tenue.
+Coach de yoga qui tourne dans le navigateur.
 
-Tout le calcul se fait sur l'appareil : aucune image n'est envoyée.
+**Séance guidée** : tu choisis le type de travail, la durée (5 à 60 min) et la douceur des transitions. L'appli construit l'enchaînement et te guide à la voix, avec un bol chantant entre les postures, des transitions décrites pas à pas, la respiration rythmée et un bilan de fin. Avec la caméra (facultative), elle ajoute des corrections d'alignement.
 
-Postures : Montagne, Guerrier II, Chaise, Chien tête en bas, Arbre, plus un mode libre.
+Types de séance : mobilité douce (hanches et dos), renforcement et gainage, équilibre et ancrage, récupération course / ski de rando, détente du soir, réveil en douceur.
+
+**Posture libre** : analyse en direct d'une posture (angles, corrections, chrono de tenue).
+
+La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est envoyée.
