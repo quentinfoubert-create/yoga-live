@@ -103,9 +103,10 @@
       <div id="sDesc" class="desc mut"></div>
       <label>Durée <span><input id="sMin" type="number" min="5" max="60" step="5" value="20"> min</span></label>
       <label>Transitions <select id="sTr">
-        <option value="10">Fluides (10 s)</option>
-        <option value="15">Douces (15 s)</option>
-        <option value="25">Très douces (25 s)</option>
+        <option value="15">Fluides (15 s)</option>
+        <option value="20">Douces (20 s)</option>
+        <option value="30">Très douces (30 s)</option>
+        <option value="45">Lentes (45 s)</option>
       </select></label>
       <div class="mut" style="margin-top:10px">Matériel disponible</div>
       <div id="sEq" class="eq"></div>
@@ -488,7 +489,14 @@ const TYPES={
 // Construction d'une séance à la durée demandée
 // ======================================================================
 const expand=its=>its.flatMap(it=>POSES[it.k].sided?[{...it,side:"L"},{...it,side:"R"}]:[{...it}]);
-const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+(i===0?Math.max(TR,15):(steps[i-1].k===st.k?Math.round(TR*0.7):TR)),0);
+// durée d'une transition : base choisie, + temps pour changer de matériel, et jamais moins que le temps de lire la consigne
+function trSec(prev,st,TR,i){
+  let d=i===0?Math.max(TR,20):(prev&&prev.k===st.k?Math.round(TR*0.75):TR);
+  if(prev&&(prev.eq||st.eq)&&prev.eq!==st.eq&&(POSES[st.k].need||POSES[prev.k].need))d+=5;
+  const words=transitionText(prev,st).split(/\s+/).length+(i===0?8:0);
+  return Math.max(d,Math.ceil(words/2.3)+6);
+}
+const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+trSec(steps[i-1],st,TR,i),0);
 // durée maximale de tenue selon la posture (s)
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
@@ -551,7 +559,7 @@ $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setB
 
 for(const [k,t] of Object.entries(TYPES)) $("sType").add(new Option(t.name,k));
 $("sType").value=store.get("sType","mobilite"); $("sMin").value=store.get("sMin","20");
-$("sTr").value=store.get("sTr","15"); $("sCam").checked=store.get("sCam","0")==="1";
+$("sTr").value=store.get("sTr","20");if(!$("sTr").value)$("sTr").value="20"; $("sCam").checked=store.get("sCam","0")==="1";
 let myEq=(store.get("sEq","")||"").split(",").filter(x=>EQUIP[x]);
 for(const [id,e] of Object.entries(EQUIP)){
   const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=id;c.checked=myEq.includes(id);
@@ -832,13 +840,13 @@ function transitionText(prev,st){
   let t=prev&&FLOW[prev.k+">"+st.k]?txt(FLOW[prev.k+">"+st.k],s):(prev?"Relâche doucement, prends ton temps. ":"")+txt(p.entry,s);
   t+=note;
   if(prev&&prev.eq&&POSES[prev.k].need&&prev.eq!==st.eq)t=`Pose ${EQUIP[prev.eq].take}. `+t;
-  if(SES.cam&&p.view!=="sol"&&(!prev||POSES[prev.k].view!==p.view))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
+  if(SES?.cam&&p.view!=="sol"&&(!prev||POSES[prev.k].view!==p.view))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
   return t;
 }
 function enterTransition(i){
   const prev=SES.steps[i-1],st=SES.steps[i];
   SES.i=i;SES.phase="trans";SES.t0=performance.now();
-  SES.dur=i===0?Math.max(SES.TR,15):(prev&&prev.k===st.k?Math.round(SES.TR*0.7):SES.TR);
+  SES.dur=trSec(prev,st,SES.TR,i);
   SES.trText=(i===0?`Bienvenue. ${TYPES[SES.type].name}, ${SES.min} minutes. `:"")+transitionText(prev,st);
   resetSmooth();
   say(SES.trText,{cancel:1});
