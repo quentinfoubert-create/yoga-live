@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coach Yoga Live</title>
+<style>
+  :root{--bg:#0f1115;--panel:#181b22;--txt:#e8eaf0;--mut:#9aa1b2;--ok:#2ecc71;--bad:#ff5a5f;--acc:#7aa2ff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,sans-serif}
+  header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:var(--panel)}
+  header h1{font-size:17px;margin:0 12px 0 0}
+  select,button{background:#252a35;color:var(--txt);border:1px solid #333a48;border-radius:8px;padding:7px 10px;font:inherit}
+  button.on{border-color:var(--acc);color:var(--acc)}
+  main{display:grid;grid-template-columns:1fr 320px;gap:12px;padding:12px 16px}
+  @media(max-width:900px){main{grid-template-columns:1fr}}
+  #stage{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9}
+  canvas{width:100%;height:100%;display:block;object-fit:contain}
+  video{display:none}
+  #overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mut)}
+  aside{background:var(--panel);border-radius:12px;padding:14px}
+  #status{font-size:20px;font-weight:600;margin-bottom:6px}
+  #timer{font-size:44px;font-variant-numeric:tabular-nums;font-weight:700}
+  #best{color:var(--mut);font-size:13px;margin-bottom:10px}
+  ul{list-style:none;padding:0;margin:0}
+  li{padding:7px 0;border-bottom:1px solid #262b36;display:flex;justify-content:space-between;gap:8px}
+  li .v{font-variant-numeric:tabular-nums}
+  .ok{color:var(--ok)}.bad{color:var(--bad)}.mut{color:var(--mut)}
+  #tip{margin-top:12px;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧘 Coach Yoga Live</h1>
+  <select id="pose"></select>
+  <select id="side"><option value="L">Côté gauche</option><option value="R">Côté droit</option></select>
+  <button id="start">▶ Démarrer la caméra</button>
+  <button id="mirror" class="on">Miroir</button>
+  <button id="voice">🔈 Voix</button>
+  <select id="cam"></select>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <video id="vid" playsinline muted></video>
+    <div id="overlay">Clique sur « Démarrer la caméra ».<br>Place-toi à 2–3 m, corps entier visible.</div>
+  </div>
+  <aside>
+    <div id="status" class="mut">En attente</div>
+    <div id="timer">0,0 s</div>
+    <div id="best">Meilleure tenue : 0,0 s</div>
+    <ul id="checks"></ul>
+    <div id="tip"></div>
+  </aside>
+</main>
+
+<script type="module">
+import {PoseLandmarker, FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+// Landmarks MediaPipe (gauche/droite = côté de la personne)
+const P = {LS:11,RS:12,LE:13,RE:14,LW:15,RW:16,LH:23,RH:24,LK:25,RK:26,LA:27,RA:28};
+const NAMES = {11:"épaule gauche",12:"épaule droite",13:"coude gauche",14:"coude droit",15:"poignet gauche",16:"poignet droit",23:"hanche gauche",24:"hanche droite",25:"genou gauche",26:"genou droit",27:"cheville gauche",28:"cheville droite"};
+
+// Côté : "f" = jambe avant/appui choisie, "b" = autre. sideMap renvoie les index.
+const S = side => side==="L"
+  ? {fS:P.LS,fE:P.LE,fW:P.LW,fH:P.LH,fK:P.LK,fA:P.LA,bS:P.RS,bE:P.RE,bW:P.RW,bH:P.RH,bK:P.RK,bA:P.RA,fn:"gauche",bn:"droit"}
+  : {fS:P.RS,fE:P.RE,fW:P.RW,fH:P.RH,fK:P.RK,fA:P.RA,bS:P.LS,bE:P.LE,bW:P.LW,bH:P.LH,bK:P.LK,bA:P.LA,fn:"droit",bn:"gauche"};
+
+// Règle d'angle : [a,b,c] angle au sommet b ; min/max en degrés ; messages
+const ang = (label,a,b,c,min,max,low,high)=>({type:"angle",label,pts:[a,b,c],min,max,low,high});
+const level = (label,a,b,tol,msg)=>({type:"level",label,pts:[a,b],tol,msg});
+
+const POSES = {
+  free:{name:"Mode libre (angles seuls)",sided:false,tip:"Affiche les angles des principales articulations.",rules:()=>[]},
+  mountain:{name:"Montagne (Tadasana)",sided:false,tip:"De face. Pieds joints, bras le long du corps, grandis-toi.",rules:()=>[
+    ang("Genou gauche",P.LH,P.LK,P.LA,170,190,"Tends la jambe gauche",""),
+    ang("Genou droit",P.RH,P.RK,P.RA,170,190,"Tends la jambe droite",""),
+    ang("Hanche gauche",P.LS,P.LH,P.LK,168,190,"Ouvre la hanche, bassin sous les épaules",""),
+    ang("Hanche droite",P.RS,P.RH,P.RK,168,190,"Ouvre la hanche, bassin sous les épaules",""),
+    level("Épaules horizontales",P.LS,P.RS,0.03,"Équilibre tes épaules"),
+    level("Bassin horizontal",P.LH,P.RH,0.03,"Équilibre ton bassin"),
+  ]},
+  warrior2:{name:"Guerrier II (Virabhadrasana II)",sided:true,tip:"De face. Le côté choisi = jambe avant fléchie. Bras horizontaux.",rules:s=>[
+    ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,80,105,"Remonte un peu, genou au-dessus de la cheville",`Descends plus : vise 90° au genou ${s.fn}`),
+    ang(`Genou arrière (${s.bn})`,s.bH,s.bK,s.bA,165,190,`Tends la jambe arrière (${s.bn})`,""),
+    ang(`Bras ${s.fn}`,s.fH,s.fS,s.fE,75,105,`Descends le bras ${s.fn} à l'horizontale`,`Lève le bras ${s.fn} à l'horizontale`),
+    ang(`Bras ${s.bn}`,s.bH,s.bS,s.bE,75,105,`Descends le bras ${s.bn} à l'horizontale`,`Lève le bras ${s.bn} à l'horizontale`),
+    ang(`Coude ${s.fn}`,s.fS,s.fE,s.fW,160,190,`Tends le bras ${s.fn}`,""),
+    ang(`Coude ${s.bn}`,s.bS,s.bE,s.bW,160,190,`Tends le bras ${s.bn}`,""),
+  ]},
+  chair:{name:"Chaise (Utkatasana)",sided:false,tip:"De profil. Assieds-toi en arrière, bras tendus vers le ciel.",rules:()=>[
+    ang("Genou gauche",P.LH,P.LK,P.LA,90,125,"Remonte un peu","Fléchis davantage les genoux"),
+    ang("Genou droit",P.RH,P.RK,P.RA,90,125,"Remonte un peu","Fléchis davantage les genoux"),
+    ang("Hanche",P.LS,P.LH,P.LK,80,125,"Redresse le buste","Penche un peu le buste vers l'avant, fesses en arrière"),
+    ang("Bras levés",P.LH,P.LS,P.LE,150,200,"Lève les bras dans le prolongement du buste",""),
+  ]},
+  dog:{name:"Chien tête en bas (Adho Mukha)",sided:false,tip:"De profil. Pousse le bassin vers le haut et l'arrière.",rules:()=>[
+    ang("Hanche (V inversé)",P.LS,P.LH,P.LK,55,95,"Ouvre un peu l'angle, recule les pieds","Monte le bassin vers le plafond"),
+    ang("Genou gauche",P.LH,P.LK,P.LA,155,190,"Tends les jambes (talons vers le sol)",""),
+    ang("Genou droit",P.RH,P.RK,P.RA,155,190,"Tends les jambes (talons vers le sol)",""),
+    ang("Épaule (bras/buste alignés)",P.LE,P.LS,P.LH,155,200,"Pousse le sol, rapproche la poitrine des cuisses",""),
+    ang("Coude",P.LS,P.LE,P.LW,155,190,"Tends les bras",""),
+  ]},
+  tree:{name:"Arbre (Vrksasana)",sided:true,tip:"De face. Le côté choisi = jambe d'appui. Pied opposé sur la cuisse ou le mollet.",rules:s=>[
+    ang(`Jambe d'appui (${s.fn})`,s.fH,s.fK,s.fA,168,190,`Tends la jambe d'appui (${s.fn})`,""),
+    ang(`Genou plié (${s.bn})`,s.bH,s.bK,s.bA,0,85,`Monte le pied ${s.bn} plus haut sur la jambe`,""),
+    level("Bassin horizontal",P.LH,P.RH,0.035,"Garde le bassin à l'horizontale"),
+    level("Épaules horizontales",P.LS,P.RS,0.035,"Garde les épaules à l'horizontale"),
+  ]},
+};
+const FREE_ANGLES = [
+  ["Genou G",P.LH,P.LK,P.LA],["Genou D",P.RH,P.RK,P.RA],["Hanche G",P.LS,P.LH,P.LK],["Hanche D",P.RS,P.RH,P.RK],
+  ["Coude G",P.LS,P.LE,P.LW],["Coude D",P.RS,P.RE,P.RW],["Épaule G",P.LH,P.LS,P.LE],["Épaule D",P.RH,P.RS,P.RE],
+];
+
+// ---------- UI ----------
+let holdStart=null, lastOk=0, best=0, wasOk=false;
+const smooth={}; // lissage exponentiel des angles
+const $ = id=>document.getElementById(id);
+const poseSel=$("pose"), sideSel=$("side"), cv=$("cv"), ctx=cv.getContext("2d"), vid=$("vid");
+for(const [k,p] of Object.entries(POSES)) poseSel.add(new Option(p.name,k));
+poseSel.value="warrior2";
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+poseSel.value=store.get("pose","warrior2"); sideSel.value=store.get("side","L");
+let mirror=true, voiceOn=false, facing="user";
+const updSide=()=>{sideSel.style.display=POSES[poseSel.value].sided?"":"none"; $("tip").textContent=POSES[poseSel.value].tip; resetHold();};
+poseSel.onchange=()=>{store.set("pose",poseSel.value);best=0;updSide()};
+sideSel.onchange=()=>{store.set("side",sideSel.value);best=0;updSide()};
+$("mirror").onclick=e=>{mirror=!mirror;e.target.classList.toggle("on",mirror)};
+$("voice").onclick=e=>{voiceOn=!voiceOn;e.target.classList.toggle("on",voiceOn);e.target.textContent=voiceOn?"🔊 Voix":"🔈 Voix";if(voiceOn)say("Voix activée")};
+updSide();
+
+// ---------- Voix ----------
+let lastSpoken="", lastSpokenAt=0;
+function say(t,force){
+  if(!voiceOn||!("speechSynthesis" in window))return;
+  const now=performance.now();
+  if(!force && (now-lastSpokenAt<4500 || (t===lastSpoken && now-lastSpokenAt<9000)))return;
+  speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=1.05;
+  speechSynthesis.speak(u); lastSpoken=t; lastSpokenAt=now;
+}
+
+// ---------- Géométrie ----------
+const AR=()=>cv.width/cv.height;
+function angle(a,b,c){ // en tenant compte du ratio d'image
+  const r=AR(), abx=(a.x-b.x)*r, aby=a.y-b.y, cbx=(c.x-b.x)*r, cby=c.y-b.y;
+  const d=Math.acos(Math.max(-1,Math.min(1,(abx*cbx+aby*cby)/(Math.hypot(abx,aby)*Math.hypot(cbx,cby)||1))));
+  return d*180/Math.PI;
+}
+const sm=(k,v)=>smooth[k]=(smooth[k]===undefined?v:smooth[k]*0.7+v*0.3);
+
+// ---------- Tenue ----------
+function resetHold(){holdStart=null;wasOk=false;for(const k in smooth)delete smooth[k]}
+
+// ---------- Caméra + modèle ----------
+let landmarker=null, running=false, stream=null;
+async function listCams(){
+  try{const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput");
+    const sel=$("cam"); sel.innerHTML=""; devs.forEach((d,i)=>sel.add(new Option(d.label||`Caméra ${i+1}`,d.deviceId)));
+    sel.style.display=devs.length>1?"":"none";}catch{}
+}
+$("cam").onchange=()=>startCam($("cam").value);
+async function startCam(deviceId){
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  const v = deviceId?{deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:facing,width:{ideal:1280},height:{ideal:720}};
+  stream=await navigator.mediaDevices.getUserMedia({video:v,audio:false});
+  vid.srcObject=stream; await vid.play();
+  cv.width=vid.videoWidth||1280; cv.height=vid.videoHeight||720;
+  $("stage").style.aspectRatio=`${cv.width}/${cv.height}`;
+}
+$("start").onclick=async()=>{
+  const ov=$("overlay");
+  if(!window.isSecureContext){ov.innerHTML="La caméra exige https ou localhost.<br>Lance <code>python3 -m http.server 8000</code> puis ouvre http://localhost:8000/yoga-live.html";return}
+  try{
+    ov.textContent="Chargement du modèle…";
+    if(!landmarker){
+      const fs=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",delegate:d},runningMode:"VIDEO",numPoses:1});
+      try{landmarker=await PoseLandmarker.createFromOptions(fs,opts("GPU"))}catch{landmarker=await PoseLandmarker.createFromOptions(fs,opts("CPU"))}
+    }
+    ov.textContent="Accès à la caméra…";
+    await startCam(); await listCams();
+    ov.style.display="none"; $("start").textContent="⟳ Redémarrer";
+    if(!running){running=true;requestAnimationFrame(loop)}
+  }catch(e){ov.innerHTML="Erreur : "+(e.message||e)+"<br>Vérifie l'autorisation caméra et la connexion internet.";console.error(e)}
+};
+
+// ---------- Boucle ----------
+let lastTs=-1;
+function loop(){
+  requestAnimationFrame(loop);
+  if(vid.readyState<2)return;
+  const ts=performance.now(); if(ts<=lastTs)return; lastTs=ts;
+  const W=cv.width,H=cv.height;
+  ctx.save(); if(mirror){ctx.translate(W,0);ctx.scale(-1,1)} ctx.drawImage(vid,0,0,W,H); ctx.restore();
+  const res=landmarker.detectForVideo(vid,ts);
+  const lm=res.landmarks&&res.landmarks[0];
+  if(!lm){setStatus("Personne détectée ? Recule pour être vu en entier","bad");renderChecks([]);tickHold(false);return}
+  const px=p=>({x:(mirror?1-p.x:p.x)*W,y:p.y*H});
+  const vis=i=>(lm[i].visibility??1)>0.5;
+
+  // squelette
+  const pose=POSES[poseSel.value], s=S(sideSel.value), rules=pose.rules(s);
+  const jointState={}; // index -> ok/bad
+  const results=rules.map(r=>{
+    if(!r.pts.every(vis)) return {r,missing:r.pts.find(i=>!vis(i))};
+    if(r.type==="angle"){const v=sm(r.label,angle(lm[r.pts[0]],lm[r.pts[1]],lm[r.pts[2]]));
+      const ok=v>=r.min&&v<=r.max; jointState[r.pts[1]]=jointState[r.pts[1]]===false?false:ok;
+      return {r,v,ok,msg:ok?"":(v<r.min?r.low:r.high)||r.low||r.high};}
+    const d=Math.abs(lm[r.pts[0]].y-lm[r.pts[1]].y), ok=d<=r.tol;
+    r.pts.forEach(i=>jointState[i]=jointState[i]===false?false:ok);
+    return {r,v:d,ok,msg:ok?"":r.msg};
+  });
+  drawSkeleton(lm,px,vis,jointState);
+  if(pose===POSES.free){
+    for(const [n,a,b,c] of FREE_ANGLES) if(vis(a)&&vis(b)&&vis(c)) label(px(lm[b]),Math.round(sm(n,angle(lm[a],lm[b],lm[c])))+"°","#fff");
+    renderChecks(FREE_ANGLES.filter(([,a,b,c])=>vis(a)&&vis(b)&&vis(c)).map(([n])=>({r:{label:n},v:smooth[n],free:true})));
+    setStatus("Mode libre","mut"); tickHold(false); return;
+  }
+  for(const x of results) if(x.r.type==="angle"&&x.v!==undefined) label(px(lm[x.r.pts[1]]),Math.round(x.v)+"°",x.ok?"#2ecc71":"#ff5a5f");
+  renderChecks(results);
+  const missing=results.find(x=>x.missing!==undefined);
+  const firstBad=results.find(x=>x.ok===false);
+  const allOk=results.length&&results.every(x=>x.ok);
+  if(missing){setStatus(`Je ne vois pas ton ${NAMES[missing.missing]}`,"bad");say(`Je ne vois pas ton ${NAMES[missing.missing]}`)}
+  else if(allOk){setStatus("✔ Posture validée, respire","ok"); if(!wasOk)say("Parfait, tiens la posture",true)}
+  else {setStatus(firstBad.msg,"bad");say(firstBad.msg)}
+  tickHold(allOk);
+}
+function tickHold(ok){
+  const now=performance.now();
+  if(ok){lastOk=now; if(holdStart===null)holdStart=now}
+  else if(holdStart!==null && now-lastOk>1000){holdStart=null}
+  wasOk=ok;
+  const t=holdStart===null?0:(lastOk-holdStart)/1000;
+  if(t>best){best=t}
+  $("timer").textContent=t.toFixed(1).replace(".",",")+" s";
+  $("best").textContent="Meilleure tenue : "+best.toFixed(1).replace(".",",")+" s";
+}
+const EDGES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,31],[28,32],[27,29],[28,30]];
+function drawSkeleton(lm,px,vis,js){
+  ctx.lineWidth=Math.max(3,cv.width/320); ctx.strokeStyle="rgba(255,255,255,.75)";
+  for(const [a,b] of EDGES) if(vis(a)&&vis(b)){const A=px(lm[a]),B=px(lm[b]);ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke()}
+  for(let i=11;i<=32;i++) if(vis(i)){const p=px(lm[i]);ctx.beginPath();ctx.arc(p.x,p.y,js[i]===undefined?5:9,0,7);
+    ctx.fillStyle=js[i]===undefined?"#7aa2ff":js[i]?"#2ecc71":"#ff5a5f";ctx.fill()}
+}
+function label(p,t,c){
+  const f=Math.max(16,cv.width/50); ctx.font=`700 ${f}px system-ui`; const w=ctx.measureText(t).width;
+  ctx.fillStyle="rgba(0,0,0,.6)"; ctx.fillRect(p.x+12,p.y-f,w+10,f*1.3); ctx.fillStyle=c; ctx.fillText(t,p.x+17,p.y+f*0.1);
+}
+function setStatus(t,c){const el=$("status");el.textContent=t;el.className=c}
+function renderChecks(list){
+  const ul=$("checks"); ul.innerHTML="";
+  for(const x of list){const li=document.createElement("li");const a=document.createElement("span");a.textContent=x.r.label;
+    const b=document.createElement("span");b.className="v "+(x.free?"":x.missing!==undefined?"mut":x.ok?"ok":"bad");
+    b.textContent=x.missing!==undefined?"non visible":x.r.type==="level"?(x.ok?"✔":"✘"):(x.v!==undefined?Math.round(x.v)+"°":"")+(x.free?"":x.ok?" ✔":" ✘")+(x.r.min!==undefined?`  (${x.r.min}–${x.r.max>180?180:x.r.max})`:"");
+    li.append(a,b);ul.append(li)}
+}
+</script>
+</body>
+</html>
