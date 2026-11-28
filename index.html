@@ -152,7 +152,8 @@
   .camtg .sw{flex:none;width:44px;height:26px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;transition:background .2s}
   .camtg .sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
   .camtg input:checked+.sw{background:var(--grad)}.camtg input:checked+.sw::after{transform:translateX(18px)}
-  .camstat{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--brd);font-size:13px}
+  #rCamTxt{flex:1 1 180px;min-width:0}
+  .camstat{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--panel);border:1px solid var(--brd);font-size:13px}
   .camstat.ok{border-color:rgba(52,211,153,.45)}.camstat.bad{border-color:rgba(251,113,133,.5)}
   .camstat button{padding:6px 10px;font-size:12.5px;font-weight:700;border-radius:10px;flex:none}
   [hidden]{display:none!important}
