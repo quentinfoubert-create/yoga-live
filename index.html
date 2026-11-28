@@ -668,13 +668,14 @@ function launch(type,min,go){
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function renderCoach(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  let age=99;
   if(COACH){
-    const at=new Date(COACH.at),age=Math.round((today-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/864e5);
+    const at=new Date(COACH.at);age=Math.round((today-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/864e5);
     $("pData").textContent=`Données Coros du ${at.getDate()}/${at.getMonth()+1}`+(COACH.rec!=null?` · récupération ${COACH.rec} %`:"")+(COACH.ratio!=null?` · ratio de charge ${COACH.ratio}`:"")+
       (age>3?` · ⚠️ données de plus de ${age} jours : demande-moi de les mettre à jour.`:"");
   }else $("pData").textContent="Aucune donnée Coros importée : suggestions basées sur tes objectifs seulement. Demande-moi « mets à jour mes données Coros » pour recevoir ton lien.";
   // aujourd'hui
-  const r=recommend(today,!!COACH&&isoD(new Date(COACH.at))===isoD(today)),D=dayInfo(today),box=$("pToday");box.replaceChildren();
+  const r=recommend(today,!!COACH&&age<=1),D=dayInfo(today),box=$("pToday");box.replaceChildren();
   box.append(el("div","when","Aujourd'hui · "+fmtDay(today)));
   if(D.w.length)box.append(el("div","coros","Coros : "+D.w.map(x=>x.t).join(" · ")));
   box.append(el("div","what",`${TYPES[r.type].name} · ${r.min} min`),el("div","why",r.why));
