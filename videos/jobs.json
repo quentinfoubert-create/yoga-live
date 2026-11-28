@@ -96,6 +96,294 @@
       "view": "exact side profile view",
       "image": "holding a high plank on the mat, hands under the shoulders, body perfectly straight from head to heels",
       "motion": "she holds the plank steadily and breathes calmly, the body stays perfectly straight"
+    },
+    {
+      "k": "jump",
+      "view": "front view",
+      "image": "standing upright holding a jump rope handle in each hand at hip height, rope behind her feet",
+      "motion": "she skips rope at a moderate steady pace with small low jumps on the balls of her feet, elbows close to the body"
+    },
+    {
+      "k": "slRDL",
+      "view": "exact side profile view",
+      "image": "standing on her left leg, knee soft",
+      "motion": "she performs slow single-leg Romanian deadlifts: hinges at the hips with a flat back while the free leg extends straight behind her until torso and leg are almost horizontal, then returns upright"
+    },
+    {
+      "k": "wallsit",
+      "view": "exact side profile view",
+      "image": "in a wall sit: back flat against a wall, thighs parallel to the floor, knees above the ankles, arms crossed on the chest",
+      "motion": "she holds the wall sit steadily and breathes calmly, the position stays the same"
+    },
+    {
+      "k": "bandpull",
+      "view": "front view",
+      "image": "standing upright holding a long resistance band in front of her at shoulder height with straight arms",
+      "motion": "she performs slow band pull-aparts: pulls the band apart to the sides squeezing the shoulder blades, then returns slowly"
+    },
+    {
+      "k": "bandshoulder",
+      "view": "front view",
+      "image": "standing upright holding a long resistance band in front of her with wide straight arms",
+      "motion": "she slowly passes the band over her head and behind her with straight arms, then brings it back in front, shoulder mobility"
+    },
+    {
+      "k": "extRot",
+      "view": "front view",
+      "image": "standing upright, right elbow bent at 90 degrees against her side, holding a resistance band anchored to her left",
+      "motion": "she performs slow shoulder external rotations: rotates the forearm outward keeping the elbow against her side, then returns slowly"
+    },
+    {
+      "k": "monster",
+      "view": "front view",
+      "image": "standing in a half squat with a mini resistance band around her knees",
+      "motion": "she takes slow side steps with the mini band around the knees, staying in a half squat with knees pushed outward"
+    },
+    {
+      "k": "pogo",
+      "view": "front view",
+      "image": "standing upright on the balls of her feet",
+      "motion": "she does small quick bouncy jumps on the balls of her feet with almost straight legs"
+    },
+    {
+      "k": "burpee",
+      "view": "front view",
+      "image": "standing upright",
+      "motion": "she performs a slow controlled burpee: squats, hands on the floor, steps back to a plank, steps forward, stands up and jumps with arms overhead"
+    },
+    {
+      "k": "row",
+      "view": "exact side profile view",
+      "image": "standing with knees soft and torso hinged forward at 45 degrees with a flat back, a dumbbell in each hand hanging below the shoulders",
+      "motion": "she performs slow bent-over dumbbell rows: pulls the elbows back close to the body, then lowers the dumbbells slowly, back stays flat"
+    },
+    {
+      "k": "fold",
+      "view": "exact side profile view",
+      "image": "standing forward fold: hinged at the hips, knees soft, torso hanging down, hands toward the floor",
+      "motion": "she holds the standing forward fold and breathes calmly, gently relaxing the neck"
+    },
+    {
+      "k": "ballBack",
+      "view": "exact side profile view",
+      "image": "standing with her back against a wall, a small massage ball between her upper back and the wall",
+      "motion": "she slowly bends and straightens her knees to roll the massage ball up and down her upper back"
+    },
+    {
+      "k": "gunUpper",
+      "view": "front view",
+      "image": "standing upright holding a massage gun on her left trapezius muscle with her right hand",
+      "motion": "she slowly glides the massage gun over her upper trapezius and shoulder"
+    },
+    {
+      "k": "ankleMob",
+      "view": "exact side profile view",
+      "image": "kneeling in a half lunge facing a wall, front foot flat a hand-width from the wall, hands on the wall",
+      "motion": "she slowly pushes the front knee toward the wall keeping the heel down, then returns, ankle mobility"
+    },
+    {
+      "k": "lowlunge",
+      "view": "exact side profile view",
+      "image": "in a low lunge: right foot forward with the knee above the ankle, left knee on the mat, torso upright, arms raised overhead",
+      "motion": "she holds the low lunge and breathes calmly, gently sinking the hips forward"
+    },
+    {
+      "k": "dog",
+      "view": "exact side profile view",
+      "image": "in downward-facing dog yoga pose: hands and feet on the mat, hips high, straight arms and straight back forming an inverted V, head between the arms",
+      "motion": "she holds downward-facing dog and breathes calmly, gently pedaling the heels"
+    },
+    {
+      "k": "pikePush",
+      "view": "exact side profile view",
+      "image": "in a pike position: hands and feet on the mat, hips high in an inverted V",
+      "motion": "she performs slow pike push-ups: bends the elbows to lower the head toward the floor between the hands, then pushes back up"
+    },
+    {
+      "k": "dips",
+      "view": "exact side profile view",
+      "image": "sitting on the edge of a sturdy chair, hands gripping the edge next to her hips, then sliding her hips off the chair with legs extended forward",
+      "motion": "she performs slow chair dips: bends the elbows to lower the hips toward the floor, then pushes back up"
+    },
+    {
+      "k": "mountainCl",
+      "view": "exact side profile view",
+      "image": "in a high plank, hands under the shoulders",
+      "motion": "she performs mountain climbers at a moderate pace, alternately driving each knee toward the chest, hips low"
+    },
+    {
+      "k": "sideplank",
+      "view": "front view",
+      "image": "in a side plank on her left forearm, elbow under the shoulder, body straight, right arm pointing up",
+      "motion": "she holds the side plank steadily, hips high, calm breathing"
+    },
+    {
+      "k": "catcow",
+      "view": "exact side profile view",
+      "image": "on all fours, hands under shoulders, knees under hips",
+      "motion": "she slowly alternates cat and cow: arches the back looking up while inhaling, then rounds the back tucking the chin while exhaling"
+    },
+    {
+      "k": "birddog",
+      "view": "exact side profile view",
+      "image": "on all fours with a flat back",
+      "motion": "she slowly extends her right arm forward and left leg back to horizontal, returns, then switches sides, back stays flat"
+    },
+    {
+      "k": "child",
+      "view": "exact side profile view",
+      "image": "in child's pose: sitting on her heels, knees apart, torso folded forward, forehead on the mat, arms extended forward",
+      "motion": "she rests in child's pose breathing slowly, back gently rising with each breath"
+    },
+    {
+      "k": "cobra",
+      "view": "exact side profile view",
+      "image": "lying on her stomach, hands under the shoulders, chest gently lifted, elbows close to the body",
+      "motion": "she slowly lifts and lowers her chest in a gentle cobra, hips stay on the mat"
+    },
+    {
+      "k": "bridge",
+      "view": "exact side profile view",
+      "image": "lying on her back, knees bent, feet flat, hips lifted to make a straight line from shoulders to knees",
+      "motion": "she holds the bridge and breathes calmly, glutes engaged"
+    },
+    {
+      "k": "slBridge",
+      "view": "exact side profile view",
+      "image": "lying on her back, one foot flat, the other leg straight toward the ceiling",
+      "motion": "she performs slow single-leg glute bridges: lifts and lowers the hips with control"
+    },
+    {
+      "k": "deadbug",
+      "view": "exact side profile view",
+      "image": "lying on her back, arms toward the ceiling, knees bent at 90 degrees above the hips",
+      "motion": "she performs slow dead bugs: extends one arm overhead and the opposite leg toward the floor, returns, then switches sides, lower back stays on the mat"
+    },
+    {
+      "k": "hollow",
+      "view": "exact side profile view",
+      "image": "lying on her back in a hollow body hold: lower back pressed to the mat, shoulders and straight legs lifted, arms extended overhead",
+      "motion": "she holds the hollow body position steadily and breathes"
+    },
+    {
+      "k": "superman",
+      "view": "exact side profile view",
+      "image": "lying on her stomach, arms extended forward",
+      "motion": "she slowly lifts arms, chest and legs off the mat, holds briefly, then lowers them"
+    },
+    {
+      "k": "ytw",
+      "view": "exact side profile view",
+      "image": "lying on her stomach, forehead resting on a folded towel",
+      "motion": "she slowly lifts her straight arms in a Y, then a T, then a W shape, thumbs up, then lowers them"
+    },
+    {
+      "k": "clam",
+      "view": "front view",
+      "image": "lying on her left side, knees bent, a mini band above the knees",
+      "motion": "she slowly opens the top knee like a clamshell keeping the feet together, then closes it"
+    },
+    {
+      "k": "pigeon",
+      "view": "exact side profile view",
+      "image": "in a gentle pigeon pose: right knee forward on the mat with the shin angled, left leg extended straight behind, torso upright, hands on the mat",
+      "motion": "she holds the pigeon pose breathing calmly, slowly folding the torso slightly forward"
+    },
+    {
+      "k": "twist",
+      "view": "front view",
+      "image": "lying on her back, right knee bent and dropped across to the left side, arms open wide",
+      "motion": "she holds the supine twist and breathes slowly, relaxing"
+    },
+    {
+      "k": "hamstring",
+      "view": "exact side profile view",
+      "image": "lying on her back, right leg raised toward the ceiling with hands behind the thigh, left leg straight on the mat",
+      "motion": "she holds the hamstring stretch breathing slowly, gently drawing the leg closer"
+    },
+    {
+      "k": "butterfly",
+      "view": "front view",
+      "image": "sitting upright with the soles of the feet together and knees open to the sides",
+      "motion": "she sits in butterfly pose breathing calmly, gently leaning forward with a long back"
+    },
+    {
+      "k": "breath",
+      "view": "front view",
+      "image": "sitting cross-legged, back tall, hands on the knees, eyes closed",
+      "motion": "she breathes slowly and deeply, chest and belly gently rising and falling"
+    },
+    {
+      "k": "savasana",
+      "view": "exact side profile view",
+      "image": "lying flat on her back, arms along the body, palms up, eyes closed",
+      "motion": "she rests completely still in relaxation, breathing slowly"
+    },
+    {
+      "k": "fish",
+      "view": "exact side profile view",
+      "image": "lying on her back with a yoga block under the shoulder blades, arms open, legs straight",
+      "motion": "she rests in supported fish pose breathing slowly, chest open"
+    },
+    {
+      "k": "rollCalves",
+      "view": "exact side profile view",
+      "image": "sitting with a foam roller under her right calf, hands on the floor behind her, hips lifted",
+      "motion": "she slowly rolls the calf back and forth over the foam roller"
+    },
+    {
+      "k": "rollQuads",
+      "view": "exact side profile view",
+      "image": "lying face down on her forearms with a foam roller under her thighs",
+      "motion": "she slowly rolls her thighs back and forth over the foam roller"
+    },
+    {
+      "k": "rollGlute",
+      "view": "exact side profile view",
+      "image": "sitting on a foam roller, right ankle crossed over the left knee, leaning toward the right",
+      "motion": "she slowly rolls her right glute over the foam roller"
+    },
+    {
+      "k": "rollBack",
+      "view": "exact side profile view",
+      "image": "lying on her back with a foam roller under her upper back, hands behind the head, knees bent",
+      "motion": "she slowly rolls her upper back over the foam roller"
+    },
+    {
+      "k": "ballFoot",
+      "view": "exact side profile view",
+      "image": "standing and placing her right foot on a small massage ball",
+      "motion": "she slowly rolls the sole of her foot over the massage ball from heel to toes"
+    },
+    {
+      "k": "ballGlute",
+      "view": "exact side profile view",
+      "image": "lying on her back, knees bent, a small massage ball under her right glute",
+      "motion": "she gently shifts her weight to massage the glute on the ball"
+    },
+    {
+      "k": "gunLegs",
+      "view": "exact side profile view",
+      "image": "sitting on the floor with legs extended, holding a massage gun on her right calf",
+      "motion": "she slowly glides the massage gun along her calf and thigh"
+    },
+    {
+      "k": "pullup",
+      "view": "front view",
+      "image": "hanging from a pull-up bar with straight arms, hands slightly wider than shoulders",
+      "motion": "she performs slow controlled pull-ups: pulls her chin above the bar, then lowers to straight arms"
+    },
+    {
+      "k": "invRow",
+      "view": "exact side profile view",
+      "image": "under a sturdy low bar, body straight from head to heels, heels on the floor, arms straight holding the bar",
+      "motion": "she performs slow inverted rows: pulls the chest to the bar with a straight body, then lowers"
+    },
+    {
+      "k": "deadHang",
+      "view": "front view",
+      "image": "hanging from a pull-up bar with straight arms, feet off the floor",
+      "motion": "she hangs calmly from the bar, shoulders slightly engaged, breathing"
     }
   ],
   "status": {
