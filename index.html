@@ -52,6 +52,10 @@
   .bar div{height:100%;width:0;background:var(--acc);transition:width .3s}
   .ctrl{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.ctrl button{flex:1}
   #rCue{min-height:42px;margin:6px 0;font-size:15px}
+  .eq{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+  .eq label{margin:0;border:1px solid #333a48;border-radius:20px;padding:5px 11px;font-size:13px;justify-content:flex-start;gap:6px;cursor:pointer;user-select:none}
+  .eq label.on{border-color:var(--acc);color:var(--acc);background:rgba(143,176,255,.08)}
+  .eq input{display:none}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -83,6 +87,8 @@
         <option value="15">Douces (15 s)</option>
         <option value="25">Très douces (25 s)</option>
       </select></label>
+      <div class="mut" style="margin-top:10px">Matériel disponible</div>
+      <div id="sEq" class="eq"></div>
       <label class="chk"><input type="checkbox" id="sCam"> Corrections avec la caméra</label>
       <button id="sGo" class="primary">▶ Commencer la séance</button>
       <h3 id="sTotal">Déroulé</h3>
@@ -146,6 +152,14 @@ const txt=(x,s)=>typeof x==="function"?x(s):(x||"");
 
 // view : face / profil (debout, caméra utile) ; sol (guidage seul)
 // best : posture de profil non latéralisée → on prend le côté le plus visible
+// Matériel : take = ce qu'on dit pour le prendre / le poser
+const EQUIP={
+  halteres:{name:"Haltères",icon:"🏋️",take:"tes haltères"},
+  elastique:{name:"Mini-bande élastique",icon:"⭕",take:"la mini-bande"},
+  bande:{name:"Bande longue / sangle",icon:"🎗️",take:"la bande"},
+  corde:{name:"Corde à sauter",icon:"🪢",take:"la corde à sauter"},
+  brique:{name:"Brique",icon:"🧱",take:"la brique"},
+};
 const POSES={
   breath:{name:"Respiration consciente",view:"sol",
     entry:"Installe-toi assis confortablement, le dos long, les mains posées sur les cuisses. Ferme les yeux si tu le souhaites.",
@@ -193,7 +207,8 @@ const POSES={
     rules:s=>[
       ang("Hanche",s.fS,s.fH,s.fK,150,200,"Monte un peu plus le bassin",""),
       ang("Genou",s.fH,s.fK,s.fA,65,115,"Éloigne un peu les pieds","Rapproche les pieds des fesses"),
-    ]},
+    ],
+    eqNotes:{elastique:"Place la mini-bande juste au-dessus des genoux et pousse doucement vers l'extérieur.",brique:"Serre la brique entre les cuisses pour activer l'intérieur des jambes."}},
   savasana:{name:"Relaxation",view:"sol",cueEvery:35,
     entry:"Allonge-toi sur le dos, les bras le long du corps, paumes vers le ciel. Laisse tout le poids du corps se déposer.",
     cues:["Relâche le visage","Laisse la respiration se faire toute seule","Sens le contact du corps avec le sol","Rien à faire, juste être là"]},
@@ -251,6 +266,51 @@ const POSES={
       ang("Coude",s.fS,s.fE,s.fW,155,190,"Tends les bras",""),
       ang("Épaules au-dessus des poignets",s.fH,s.fS,s.fW,60,110,"Recule un peu les épaules","Avance les épaules au-dessus des poignets"),
     ]},
+
+  // ---- avec matériel ----
+  jump:{name:"Corde à sauter",view:"face",need:"corde",
+    entry:"Prends la corde, poignées à hauteur des hanches. Petits sauts, sur l'avant des pieds.",
+    cues:["Saute bas, juste assez pour passer la corde","Coudes près du corps, ce sont les poignets qui tournent","Garde un rythme que tu peux tenir en respirant","Si tu t'emmêles, souris et repars"]},
+  goblet:{name:"Squat goblet",view:"profil",need:"halteres",
+    entry:"Tiens un haltère contre la poitrine, pieds un peu plus larges que le bassin, pointes légèrement ouvertes.",
+    rhythm:{inn:3,out:2,inTxt:"Descends, poitrine haute",outTxt:"Remonte, pousse dans les talons"}},
+  row:{name:"Rowing penché",view:"profil",best:true,need:"halteres",
+    entry:"Un haltère dans chaque main. Genoux fléchis, buste penché vers l'avant, dos long, bras tendus vers le sol.",
+    rhythm:{inn:2,out:2,inTxt:"Tire les coudes vers l'arrière",outTxt:"Redescends lentement"},
+    rules:s=>[ang("Buste penché",s.fS,s.fH,s.fK,70,145,"Redresse un peu le buste","Penche un peu plus le buste, dos long")]},
+  press:{name:"Développé épaules",view:"face",need:"halteres",
+    entry:"Debout, un haltère dans chaque main à hauteur des épaules, abdos doucement engagés.",
+    rhythm:{inn:2,out:2,inTxt:"Pousse vers le ciel",outTxt:"Redescends à hauteur d'épaules"}},
+  revlunge:{name:"Fente arrière",view:"profil",sided:true,need:"halteres",
+    entry:s=>`Debout, un haltère dans chaque main. À chaque répétition, recule le pied ${s.bn} et descends le genou vers le sol.`,
+    rhythm:{inn:3,out:2,inTxt:"Recule et descends",outTxt:"Reviens debout"}},
+  bandpull:{name:"Écarté à la bande",view:"face",need:"bande",
+    entry:"Tiens la bande devant toi, bras tendus à hauteur des épaules, mains écartées de la largeur des épaules.",
+    rhythm:{inn:2,out:2,inTxt:"Écarte, serre les omoplates",outTxt:"Reviens lentement"}},
+  bandshoulder:{name:"Passage d'épaules à la bande",view:"face",need:"bande",
+    entry:"Tiens la bande devant toi, mains bien écartées, bras tendus. Sans forcer, garde un écart qui laisse passer facilement.",
+    rhythm:{inn:3,out:3,inTxt:"Passe la bande au-dessus de la tête",outTxt:"Reviens devant toi"}},
+  monster:{name:"Pas latéraux avec mini-bande",view:"face",need:"elastique",
+    entry:"Mini-bande au-dessus des genoux ou aux chevilles, genoux légèrement fléchis, buste droit.",
+    cues:["Quatre pas vers la gauche, puis quatre vers la droite","Garde la tension dans l'élastique","Genoux ouverts, ne les laisse pas rentrer"]},
+  clam:{name:"Coquillage avec mini-bande",view:"sol",sided:true,need:"elastique",
+    entry:s=>`Allonge-toi sur le côté ${s.bn}, mini-bande au-dessus des genoux, genoux pliés, pieds joints. Tu vas ouvrir le genou ${s.fn}.`,
+    rhythm:{inn:2,out:2,inTxt:"Ouvre le genou",outTxt:"Referme doucement"}},
+  fish:{name:"Poisson soutenu",view:"sol",need:"brique",
+    entry:"Allonge-toi sur le dos avec la brique sous les omoplates, sur sa hauteur la plus basse. Bras ouverts, paumes vers le ciel.",
+    cues:["Laisse la poitrine s'ouvrir","Si la nuque tire, glisse un coussin sous la tête","Respire dans le haut de la poitrine"]},
+};
+// Variantes avec matériel des postures existantes (première disponible)
+const NOTES={
+  breath:{brique:"Tu peux t'asseoir sur la brique, le dos sera plus à l'aise."},
+  child:{brique:"Pose le front sur la brique si le sol est loin."},
+  lowlunge:{brique:"Si besoin, garde les mains sur les briques de chaque côté du pied avant."},
+  pigeon:{brique:"Glisse la brique sous la fesse du côté plié pour garder le bassin droit."},
+  hamstring:{bande:"Passe la bande sous le pied levé et tiens-la à deux mains, épaules relâchées."},
+  butterfly:{brique:"Assieds-toi sur le bord de la brique pour garder le dos long."},
+  triangle:{brique:"Pose la main basse sur la brique, à l'extérieur du pied avant."},
+  fold:{brique:"Pose les mains sur les briques si le sol est loin."},
+  chair:{elastique:"Mini-bande au-dessus des genoux : garde les genoux ouverts contre l'élastique."},
 };
 // Transitions spécifiques (sinon : transition générique)
 const FLOW={
@@ -280,23 +340,27 @@ const FLOW={
 // Types de séances : hold = tenue de base (s) ; core = bloc répétable ; opt = retiré si peu de temps ; rest = absorbe le temps restant
 const TYPES={
   mobilite:{name:"Mobilité douce : hanches et dos",desc:"Délier le dos et ouvrir les hanches, sans effort intense.",items:[
-    {k:"breath",hold:60,opt:1},{k:"catcow",hold:60},{k:"child",hold:45},{k:"dog",hold:45,core:1},{k:"lowlunge",hold:45,core:1},
-    {k:"pigeon",hold:60},{k:"twist",hold:45,opt:1},{k:"hamstring",hold:45,opt:1},{k:"savasana",hold:120,rest:1}]},
-  renfo:{name:"Renforcement et gainage",desc:"Jambes, gainage et posture, avec des temps de récupération.",items:[
-    {k:"mountain",hold:30},{k:"chair",hold:30,core:1},{k:"warrior2",hold:40,core:1},{k:"plank",hold:30,core:1},{k:"child",hold:40},
-    {k:"bridge",hold:40},{k:"dog",hold:40,opt:1},{k:"cobra",hold:30,opt:1},{k:"savasana",hold:90,rest:1}]},
+    {k:"breath",hold:60,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"child",hold:45},{k:"dog",hold:45,core:1},{k:"lowlunge",hold:45,core:1},
+    {k:"pigeon",hold:60},{k:"twist",hold:45,opt:1},{k:"hamstring",hold:45,opt:1},{k:"fish",hold:60,eq:"brique",opt:1},{k:"savasana",hold:120,rest:1}]},
+  renfo:{name:"Renforcement et gainage",desc:"Jambes, haut du corps et gainage, en circuit avec des temps de récupération.",items:[
+    {k:"mountain",hold:30},
+    {k:"jump",hold:40,core:1,eq:"corde",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},{k:"row",hold:40,core:1,eq:"halteres",opt:1},
+    {k:"warrior2",hold:40,core:1},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"press",hold:40,core:1,eq:"halteres",opt:1},
+    {k:"bandpull",hold:40,core:1,eq:"bande",opt:1},{k:"monster",hold:40,core:1,eq:"elastique",opt:1},{k:"plank",hold:30,core:1},
+    {k:"child",hold:40},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"bridge",hold:40},{k:"dog",hold:40,opt:1},{k:"cobra",hold:30,opt:1},{k:"savasana",hold:90,rest:1}]},
   equilibre:{name:"Équilibre et ancrage",desc:"Stabilité, proprioception et concentration.",items:[
     {k:"mountain",hold:40},{k:"tree",hold:40,core:1},{k:"warrior2",hold:40,core:1},{k:"triangle",hold:40,core:1},
     {k:"mountain",hold:30,opt:1},{k:"fold",hold:40,opt:1},{k:"breath",hold:45,opt:1},{k:"savasana",hold:90,rest:1}]},
   recup:{name:"Récupération course / ski de rando",desc:"Fléchisseurs de hanche, fessiers, ischios et mollets après l'effort.",items:[
-    {k:"breath",hold:45,opt:1},{k:"catcow",hold:60},{k:"dog",hold:45},{k:"lowlunge",hold:50,core:1},{k:"pigeon",hold:60,core:1},
-    {k:"hamstring",hold:50,core:1},{k:"butterfly",hold:60,opt:1},{k:"twist",hold:45},{k:"savasana",hold:120,rest:1}]},
+    {k:"breath",hold:45,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"dog",hold:45},{k:"lowlunge",hold:50,core:1},{k:"pigeon",hold:60,core:1},
+    {k:"hamstring",hold:50,core:1},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"butterfly",hold:60,opt:1},{k:"twist",hold:45},{k:"savasana",hold:120,rest:1}]},
   soir:{name:"Détente du soir",desc:"Postures au sol, respiration lente, pour bien dormir.",items:[
     {k:"breath",hold:90},{k:"catcow",hold:60},{k:"child",hold:60,core:1},{k:"butterfly",hold:60,core:1},{k:"twist",hold:60,opt:1},
-    {k:"hamstring",hold:50,opt:1},{k:"savasana",hold:180,rest:1},{k:"breath",hold:60,opt:1}]},
+    {k:"hamstring",hold:50,opt:1},{k:"fish",hold:90,eq:"brique",opt:1},{k:"savasana",hold:180,rest:1},{k:"breath",hold:60,opt:1}]},
   reveil:{name:"Réveil en douceur",desc:"Mobiliser tout le corps et s'activer progressivement.",items:[
     {k:"breath",hold:30,opt:1},{k:"catcow",hold:40},{k:"dog",hold:40,core:1},{k:"lowlunge",hold:30,core:1},{k:"plank",hold:20,opt:1},
-    {k:"cobra",hold:30},{k:"child",hold:30},{k:"mountain",hold:30},{k:"warrior2",hold:30,opt:1},{k:"savasana",hold:60,rest:1}]},
+    {k:"cobra",hold:30},{k:"child",hold:30},{k:"mountain",hold:30},{k:"bandshoulder",hold:40,eq:"bande",opt:1},{k:"jump",hold:40,eq:"corde",opt:1},
+    {k:"warrior2",hold:30,opt:1},{k:"savasana",hold:60,rest:1}]},
 };
 
 // ======================================================================
@@ -305,15 +369,23 @@ const TYPES={
 const expand=its=>its.flatMap(it=>POSES[it.k].sided?[{...it,side:"L"},{...it,side:"R"}]:[{...it}]);
 const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+(i===0?Math.max(TR,15):(steps[i-1].k===st.k?Math.round(TR*0.7):TR)),0);
 // durée maximale de tenue selon la posture (s)
-const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120};
+const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
+  jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
   let lo=0.3,hi=5;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(sum(m)<avail)lo=m;else hi=m}
   return {f:lo,saturated:sum(5)<avail};
 }
-function buildSession(type,minutes,TR){
-  const T=minutes*60, base=TYPES[type].items;
+function eqFor(k,eq){ // matériel utilisé par une étape (+ consigne de variante)
+  const p=POSES[k]; if(p.need)return {id:p.need};
+  const n=Object.assign({},NOTES[k]||{},p.eqNotes||{});
+  for(const [id,t] of Object.entries(n))if(eq.includes(id))return {id,note:t};
+  return null;
+}
+function buildSession(type,minutes,TR,eq=[]){
+  const T=minutes*60, base=TYPES[type].items.filter(x=>!x.eq||eq.includes(x.eq)).map(x=>{
+    const sw=x.swap&&Object.keys(x.swap).find(e=>eq.includes(e));return sw?{...x,k:x.swap[sw]}:x});
   let items=base.map(x=>({...x})), reps=0;
   const plan=its=>{const st=expand(its),rest=st.find(x=>x.rest);
     const avail=T-trDur(st,TR)-(rest?Math.min(900,Math.max(60,rest.hold*T/1200)):0); // la relaxation grandit avec la séance
@@ -332,7 +404,7 @@ function buildSession(type,minutes,TR){
     break;
   }
   const {st,avail,f}=plan(items);
-  const steps=st.map(x=>({k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,hold:x.rest?0:capH(x.k,x.hold*f)}));
+  const steps=st.map(x=>{const e=eqFor(x.k,eq);return {k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,hold:x.rest?0:capH(x.k,x.hold*f),eq:e?.id||null,note:e?.note||null}});
   // la relaxation prend le temps restant pour tomber juste (entre 30 s et 15 min)
   const r=steps.find(x=>x.rest);
   if(r){const left=T-trDur(steps,TR)-steps.reduce((a,b)=>a+b.hold,0);r.hold=Math.min(900,Math.max(30,Math.round(left/5)*5))}
@@ -340,7 +412,7 @@ function buildSession(type,minutes,TR){
 }
 const sessTotal=(steps,TR)=>trDur(steps,TR)+steps.reduce((a,b)=>a+b.hold,0);
 const fmtMin=s=>{const m=Math.floor(s/60),r=Math.round(s%60);return r?`${m} min ${String(r).padStart(2,"0")}`:`${m} min`};
-const stepLabel=st=>POSES[st.k].name+(st.side?` · ${S(st.side).fn}`:"");
+const stepLabel=st=>POSES[st.k].name+(st.side?` · ${S(st.side).fn}`:"")+(st.eq?` ${EQUIP[st.eq].icon}`:"");
 
 // ======================================================================
 // UI de base
@@ -357,13 +429,22 @@ $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setB
 for(const [k,t] of Object.entries(TYPES)) $("sType").add(new Option(t.name,k));
 $("sType").value=store.get("sType","mobilite"); $("sMin").value=store.get("sMin","20");
 $("sTr").value=store.get("sTr","15"); $("sCam").checked=store.get("sCam","0")==="1";
+let myEq=(store.get("sEq","")||"").split(",").filter(x=>EQUIP[x]);
+for(const [id,e] of Object.entries(EQUIP)){
+  const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=id;c.checked=myEq.includes(id);
+  l.append(c,`${e.icon} ${e.name}`);l.classList.toggle("on",c.checked);
+  c.onchange=()=>{l.classList.toggle("on",c.checked);myEq=[...$("sEq").querySelectorAll("input:checked")].map(x=>x.value);store.set("sEq",myEq.join(","));planPreview()};
+  $("sEq").append(l);
+}
 function planPreview(){
   const type=$("sType").value, min=Math.min(60,Math.max(5,+$("sMin").value||20)), TR=+$("sTr").value;
   store.set("sType",type);store.set("sMin",min);store.set("sTr",TR);store.set("sCam",$("sCam").checked?"1":"0");
   $("sDesc").textContent=TYPES[type].desc;
-  const steps=buildSession(type,min,TR);
+  const steps=buildSession(type,min,TR,myEq);
   const tot=sessTotal(steps,TR);
+  const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
   $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
+  $("sDesc").textContent=TYPES[type].desc+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
   fillPlan($("sPlan"),steps,-1);
   return {type,min,TR,steps};
 }
@@ -522,15 +603,17 @@ $("sGo").onclick=async()=>{
   if(wantCam&&!camOn){$("overlay").style.display="flex";$("overlay").textContent="Chargement du modèle et de la caméra…";
     try{await ensureCamera()}catch(e){alert("Caméra indisponible ("+(e.message||e)+"). La séance continue avec le guidage vocal seul.")}}
   $("overlay").style.display="none";
-  SES={...plan,cam:wantCam&&camOn,i:0,phase:null,t0:0,dur:0,paused:false,pausedAt:0,stats:plan.steps.map(()=>({ok:0,seen:0})),
+  SES={...plan,eq:myEq,cam:wantCam&&camOn,i:0,phase:null,t0:0,dur:0,paused:false,pausedAt:0,stats:plan.steps.map(()=>({ok:0,seen:0})),
        lastCue:0,cueIdx:0,lastCorr:0,badSince:0,lastPraise:0,said10:false,cyc:-1,startedAt:performance.now()};
   showSection("run");fillPlan($("rPlan"),SES.steps,0);keepAwake(true);
   enterTransition(0);
 };
 function transitionText(prev,st){
-  const p=POSES[st.k],s=S(st.side||"L");
-  if(prev&&prev.k===st.k&&st.side)return `Reviens doucement au centre, prends une respiration. Même posture, côté ${s.fn}. ${txt(p.entry,s)}`;
-  let t=prev&&FLOW[prev.k+">"+st.k]?txt(FLOW[prev.k+">"+st.k],s):(prev?"Relâche doucement la posture, prends ton temps. ":"")+txt(p.entry,s);
+  const p=POSES[st.k],s=S(st.side||"L"),note=st.note?" "+st.note:"";
+  if(prev&&prev.k===st.k&&st.side)return `Reviens doucement au centre, prends une respiration. Même posture, côté ${s.fn}. ${txt(p.entry,s)}${note}`;
+  let t=prev&&FLOW[prev.k+">"+st.k]?txt(FLOW[prev.k+">"+st.k],s):(prev?"Relâche doucement, prends ton temps. ":"")+txt(p.entry,s);
+  t+=note;
+  if(prev&&prev.eq&&POSES[prev.k].need&&prev.eq!==st.eq)t=`Pose ${EQUIP[prev.eq].take}. `+t;
   if(SES.cam&&p.view!=="sol"&&(!prev||POSES[prev.k].view!==p.view))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
   return t;
 }
