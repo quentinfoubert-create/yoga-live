@@ -13,3 +13,9 @@ Types de séance : activation avant course, renfo coureur et trail, renfo triath
 **Posture libre** : analyse en direct d'une posture (angles, corrections, chrono de tenue).
 
 La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est envoyée.
+
+**Illustrations** : chaque posture est représentée par une silhouette générée (SVG), en miroir pour le côté droit, avec le matériel dessiné.
+
+**Corrections en direct** (caméra) : alignement des postures tenues, et pour les exercices dynamiques (squat goblet, fente arrière, soulevé de terre sur une jambe, développé, pont sur une jambe) comptage des répétitions et contrôle de l'amplitude. Mode paysage adapté au téléphone posé à 2–3 m.
+
+**Voix** : la voix française la plus naturelle de l'appareil est choisie automatiquement (★ = voix améliorée / premium), et peut être changée dans « Séance ».
