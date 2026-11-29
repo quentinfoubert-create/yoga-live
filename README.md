@@ -27,3 +27,5 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 ## Licence
 
 Coach Yoga Live est distribué sous licence **GPL-3.0** (voir `LICENSE`).
+
+**Grand écran et partage** : bouton « Grand écran » (touche F) pour un ordinateur ou une télévision, raccourcis clavier en séance (espace : pause, flèches : étape précédente ou suivante, Échap : quitter). Bouton « Partager » : lien de l'appli ou d'une séance précise (`?s=type&m=minutes&tr=transitions&eq=matériel`), avec QR code ; aucune donnée personnelle n'est incluse. L'appli est installable sur l'écran d'accueil (`manifest.webmanifest`).

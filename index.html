@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Yoga Live">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="description" content="Coach de yoga et de renforcement guidé à la voix, avec mannequin 3D et corrections par la caméra.">
 <title>Coach Yoga Live</title>
 <meta name="theme-color" content="#0c1a1d">
 <!-- Coach Yoga Live, sous licence GPL-3.0 (voir LICENSE). Mannequin 3D : mannequin.js de Pavel Boytchev, GPL-3.0 (vendor/mannequin). -->
@@ -159,6 +164,7 @@
   @media(max-width:600px){
     header{position:static;flex-wrap:wrap;padding:10px 14px;gap:10px}
     .tabs{order:3;width:100%}.tabs button{flex:1;padding:9px 4px}
+    #big{display:none}.tools{margin-left:auto}.tools button{padding:7px 10px}
     aside{padding:16px}
     .figbox .fig,.figbox .vidwrap{max-width:240px}
     #stage.solo{display:none!important}
@@ -178,6 +184,28 @@
     #card.center{flex-direction:row}#card.center .body{text-align:left}#card .t{-webkit-line-clamp:4}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  .linkbtn{display:block;width:100%;background:transparent;border:0;margin-top:6px;color:var(--mut);text-decoration:underline;text-underline-offset:3px}
+  .linkbtn:hover{color:var(--txt)}
+  dialog#shareDlg{border:0;border-radius:var(--r);background:var(--surface);color:var(--txt);padding:22px;width:min(420px,calc(100vw - 32px))}
+  dialog#shareDlg::backdrop{background:rgba(3,8,9,.7)}
+  dialog#shareDlg h2{font-size:var(--fs-h);margin:0 0 12px}
+  #shUrl{width:100%;margin:10px 0;font-size:var(--fs-s)}
+  .qr{display:grid;place-items:center;margin:12px auto;background:#fff;border-radius:12px;padding:10px;width:max-content}
+  .qr svg,.qr img{width:200px;height:200px;display:block}
+  .shbtns{display:flex;gap:8px;flex-wrap:wrap}.shbtns button{flex:1}.shbtns .primary{margin-top:0;flex-basis:100%}
+  /* Grand écran : l'interface s'agrandit avec l'écran (ordinateur branché à la télé, iPad, AirPlay) */
+  body.tv{font-size:clamp(16px,1.15vw,30px)}
+  body.tv header{display:none}
+  body.tv main{max-width:none;padding:2vh 2vw;gap:2vw;grid-template-columns:minmax(0,760px)}
+  body.tv.live main{grid-template-columns:minmax(0,1fr) minmax(300px,27vw)}
+  body.tv.live #stage{aspect-ratio:auto;height:96vh}
+  body.tv.live aside{max-height:96vh;overflow-y:auto}
+  body.tv{--fs-h:1.5em;--fs-b:1.05em;--fs-s:.9em}
+  body.tv #card .n{font-size:clamp(2rem,4.6vw,6rem)}body.tv #card .t{font-size:1.25em}body.tv #card .c{font-size:clamp(3rem,7vw,9rem)}
+  body.tv .ring{width:9em;height:9em}body.tv .ring .timer{font-size:2.2em}
+  body.tv #rFig{display:none}
+  #bigExit{position:fixed;bottom:14px;right:14px;z-index:20;opacity:.8}
+  body.tv #bigExit{display:block!important}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -186,8 +214,20 @@
   <div class="brand"><div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b0d12" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.2" fill="#0b0d12" stroke="none"/><path d="M12 8v6M5 9.5l7 2 7-2M12 14l-4 6M12 14l4 6"/></svg></div><span>Coach Yoga <b>Live</b></span></div>
   <nav class="tabs"><button id="tabP">Pour moi</button><button id="tabS" class="on">Séance</button><button id="tabF">Posture</button></nav>
   <span class="sp"></span>
-  <div class="tools"><button id="mirror" class="on">Miroir</button><button id="voice" class="on">Voix</button><select id="cam" hidden></select></div>
+  <div class="tools"><button id="share">Partager</button><button id="big" title="Grand écran (touche F)">Grand écran</button><button id="mirror" class="on">Miroir</button><button id="voice" class="on">Voix</button><select id="cam" hidden></select></div>
 </header>
+<button id="bigExit" hidden>Quitter le grand écran</button>
+<dialog id="shareDlg">
+  <form method="dialog">
+    <h2 id="shTitle">Partager</h2>
+    <div class="seg" id="shMode"><button type="button" data-m="app">L'appli</button><button type="button" data-m="session">Cette séance</button></div>
+    <p class="desc mut" id="shDesc"></p>
+    <div id="shQR" class="qr"></div>
+    <input id="shUrl" readonly aria-label="Lien à partager">
+    <div class="shbtns"><button type="button" id="shSend" class="primary">Envoyer</button><button type="button" id="shCopy">Copier le lien</button><button value="close">Fermer</button></div>
+    <p class="desc mut">Tes données Coros et tes réglages personnels ne sont jamais inclus dans le lien.</p>
+  </form>
+</dialog>
 <main>
   <div id="stage">
     <canvas id="cv" width="1280" height="720"></canvas>
@@ -229,6 +269,7 @@
       <div id="sVoiceTip" class="desc mut" hidden>Pour une voix plus naturelle sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, télécharge « Amélie » ou « Audrey » en version <b>améliorée</b> ou <b>premium</b>, puis recharge la page.</div>
       <label class="camtg"><input type="checkbox" id="sCam"><span class="sw"></span><span><b>Contrôle vidéo de mes postures</b><br><span class="mut" style="font-size:12.5px">Alignement, amplitude et répétitions. Idéal en paysage, téléphone posé à 2–3 m.</span></span></label>
       <button id="sGo" class="primary">Commencer la séance</button>
+      <button id="sShare" class="linkbtn">Partager cette séance</button>
       <h3 id="sTotal">Déroulé</h3>
       <ol id="sPlan" class="plan"></ol>
     </section>
@@ -1496,7 +1537,49 @@ function loop(){
   else if(lm){drawPose(lm,null)}
 }
 requestAnimationFrame(loop);
-setTab(COACH?"plan":(store.get("tab","session")==="plan"?"plan":"session"));
+// ---------- Grand écran ----------
+function setBig(on){
+  document.body.classList.toggle("tv",on);$("big").classList.toggle("on",on);
+  const fs=document.fullscreenElement||document.webkitFullscreenElement;
+  try{if(on&&!fs)(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)?.catch?.(()=>{});
+      if(!on&&fs)(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{})}catch{}
+  mqDirty=true;
+}
+$("big").onclick=()=>setBig(!document.body.classList.contains("tv"));$("bigExit").onclick=()=>setBig(false);
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&document.body.classList.contains("tv"))setBig(false)});
+// raccourcis clavier (ordinateur, clavier ou télécommande Bluetooth)
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,select,textarea,dialog"))return;
+  if(e.key==="f"||e.key==="F"){setBig(!document.body.classList.contains("tv"));e.preventDefault()}
+  else if(e.key==="Escape"&&document.body.classList.contains("tv"))setBig(false);
+  else if(SES&&(e.key===" "||e.key==="k")){$("rPause").click();e.preventDefault()}
+  else if(SES&&e.key==="ArrowRight"){$("rSkip").click();e.preventDefault()}
+  else if(SES&&e.key==="ArrowLeft"){$("rPrev").click();e.preventDefault()}
+});
+// ---------- Partage ----------
+const BASE=location.origin+location.pathname;
+function sessionLink(){const q=new URLSearchParams({s:$("sType").value,m:$("sMin").value,tr:$("sTr").value});if(myEq.length)q.set("eq",myEq.join(","));return BASE+"?"+q}
+let shMode="app";
+function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";sc.onload=ok;sc.onerror=ko;document.head.append(sc)})}
+function renderShare(){
+  const url=shMode==="session"?sessionLink():BASE;$("shUrl").value=url;
+  for(const b of $("shMode").children)b.classList.toggle("on",b.dataset.m===shMode);
+  $("shDesc").textContent=shMode==="session"?`${TYPES[$("sType").value].name}, ${$("sMin").value} minutes`+(myEq.length?`, avec ${myEq.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}`:"")+". La personne l'ouvre directement, prête à démarrer.":"Coach Yoga Live : séances guidées à la voix, mannequin 3D et corrections par la caméra. Gratuit, sans compte.";
+  $("shQR").replaceChildren();loadQR().then(()=>{const q=qrcode(0,"M");q.addData(url);q.make();$("shQR").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}).catch(()=>{$("shQR").hidden=true});
+}
+function openShare(mode){shMode=mode;renderShare();try{$("shareDlg").showModal()}catch{$("shareDlg").setAttribute("open","")}}
+$("share").onclick=()=>openShare(SES||!$("setup").hidden?"session":"app");$("sShare").onclick=()=>openShare("session");
+for(const b of $("shMode").children)b.onclick=()=>{shMode=b.dataset.m;renderShare()};
+$("shCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("shUrl").value);$("shCopy").textContent="Lien copié"}catch{$("shUrl").select()}setTimeout(()=>$("shCopy").textContent="Copier le lien",2000)};
+$("shSend").onclick=async()=>{const url=$("shUrl").value,text=shMode==="session"?"Je te propose cette séance : "+$("shDesc").textContent.split(".")[0]+".":"Je te conseille cette appli de yoga et de renforcement guidés.";
+  if(navigator.share){try{await navigator.share({title:"Coach Yoga Live",text,url})}catch{}}else $("shCopy").click()};
+$("shSend").hidden=false;
+// ouverture d'une séance partagée : ?s=type&m=minutes&tr=transitions&eq=matériel
+(()=>{const q=new URLSearchParams(location.search);if(!q.get("s")||!TYPES[q.get("s")])return;
+  $("sType").value=q.get("s");const m=+q.get("m");if(m>=5&&m<=60)$("sMin").value=m;if([...$("sTr").options].some(o=>o.value===q.get("tr")))$("sTr").value=q.get("tr");
+  const eq=(q.get("eq")||"").split(",").filter(x=>EQUIP[x]);if(eq.length){for(const l of $("sEq").children){const c=l.querySelector("input");c.checked=eq.includes(c.value);l.classList.toggle("on",c.checked)}myEq=eq;store.set("sEq",myEq.join(","))}
+  history.replaceState(null,"",location.pathname+location.hash);window.__sharedSession=true;planPreview()})();
+setTab(window.__sharedSession?"session":(COACH?"plan":(store.get("tab","session")==="plan"?"plan":"session")));
 </script>
 </body>
 </html>
