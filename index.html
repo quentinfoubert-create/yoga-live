@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-title" content="Yoga Live">
 <title>Coach Yoga Live</title>
 <meta name="theme-color" content="#0c1a1d">
+<!-- Coach Yoga Live, sous licence GPL-3.0 (voir LICENSE). Mannequin 3D : mannequin.js de Pavel Boytchev, GPL-3.0 (vendor/mannequin). -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -133,6 +135,8 @@
   /* Vidéos IA */
   .vidwrap{width:100%}
   .vidwrap .vid{display:block;width:100%;height:auto;border-radius:14px;background:#d9dcdf}
+  canvas.mq{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab}
+  #card.center .cfig canvas.mq{max-width:100%}
   .vcap{display:block;margin-top:6px;font-size:var(--fs-s);color:var(--mut);text-align:center}
   /* Silhouettes */
   .fig{display:block;width:100%;height:auto;overflow:visible}
@@ -801,25 +805,52 @@ function lerpFig(k,t){
 // Vidéos IA validées (videos/manifest.json) : remplacent la silhouette quand elles existent
 let VIDS={};
 fetch("videos/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(m=>{VIDS=m||{};cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(()=>{});
+let MQ=null;
+setTimeout(()=>{import("./mq3d.js").then(async m=>{await m.ready;MQ=m;cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(e=>console.warn("Mannequin 3D indisponible :",e))},500);
 function mediaHTML(k,side){
-  const v=VIDS[k];if(!v)return figSVG(k,side,"anim");
+  const v=VIDS[k];
+  if(!v&&MQ&&MQ.has(k))return `<canvas class="mq" width="480" height="360" data-k="${k}" data-side="${side||""}" aria-label="Mannequin 3D"></canvas><span class="vcap">Fais pivoter le mannequin du doigt</span>`;
+  if(!v)return figSVG(k,side,"anim");
   return `<div class="vidwrap"><video class="vid" src="${v.v}" poster="${v.poster}" ${RM?"":"autoplay "}muted loop playsinline preload="auto"${side==="R"?' style="transform:scaleX(-1)"':""}></video></div><span class="vcap">Vidéo générée par IA, personne fictive</span>`;
 }
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function kick(el){const v=el&&el.querySelector("video");if(v&&!RM){v.muted=true;v.play().catch(()=>{})}}
 // Anime les grandes illustrations au rythme de l'exercice (phase « in » : vers la position A)
 let lastAnim=0;
+function phaseT(k,now){ // 1 -> 0 pendant la phase « in » (vers la position A), 0 -> 1 pendant « out »
+  const R=POSES[k]?.rhythm,inn=(R?R.inn:1.2)*1000,out=(R?R.out:1.2)*1000;
+  const base=(SES&&SES.phase==="hold"&&SES.steps[SES.i]?.k===k&&!SES.paused)?SES.t0:0;
+  const ph=(now-base)%(inn+out),ease=x=>0.5-0.5*Math.cos(Math.PI*x);
+  return ph<inn?1-ease(ph/inn):ease((ph-inn)/out);
+}
+let mqDirty=true;
 function animFigs(now){
+  const vis=el=>el.isConnected&&!el.closest("[hidden]")&&el.getClientRects().length>0;
+  // mannequin 3D : un rendu par posture visible, recopié (en miroir pour le côté droit) dans chaque canevas
+  if(MQ){
+    const groups={};
+    for(const c of document.querySelectorAll("canvas.mq")){if(!vis(c))continue;if(RM&&c.dataset.drawn&&!mqDirty)continue;(groups[c.dataset.k]??=[]).push(c)}
+    if(Object.keys(groups).length&&(RM||mqDirty||now-lastAnim>=33)){
+      for(const [k,cs] of Object.entries(groups)){
+        const src=MQ.render(k,RM?0:phaseT(k,now),480,360);
+        for(const c of cs){const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.save();if(c.dataset.side==="R"){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,0,0,c.width,c.height);g.restore();c.dataset.drawn=1}
+      }
+      mqDirty=false;
+    }
+  }
   if(RM||now-lastAnim<33)return;lastAnim=now;
   for(const svg of document.querySelectorAll("svg.fig[data-anim]")){
-    if(!svg.isConnected||svg.closest("[hidden]")||svg.getClientRects().length===0)continue;
-    const k=svg.dataset.anim,R=POSES[k]?.rhythm,inn=(R?R.inn:1.2)*1000,out=(R?R.out:1.2)*1000;
-    const base=(SES&&SES.phase==="hold"&&SES.steps[SES.i]?.k===k&&!SES.paused)?SES.t0:0;
-    const ph=(now-base)%(inn+out),ease=x=>0.5-0.5*Math.cos(Math.PI*x);
-    const t=ph<inn?1-ease(ph/inn):ease((ph-inn)/out);
-    svg.innerHTML=figInner(lerpFig(k,t),svg.dataset.side);
+    if(!vis(svg))continue;
+    const k=svg.dataset.anim;
+    svg.innerHTML=figInner(lerpFig(k,phaseT(k,now)),svg.dataset.side);
   }
 }
+// faire pivoter le mannequin du doigt (double-tap : revenir à la vue d'origine)
+let mqDrag=null;
+document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest("canvas.mq");if(!c||!MQ)return;mqDrag={x:e.clientX,y0:MQ.getYaw(),s:c.dataset.side==="R"?-1:1};try{c.setPointerCapture(e.pointerId)}catch{}});
+document.addEventListener("pointermove",e=>{if(!mqDrag)return;MQ.setYaw(mqDrag.y0+(e.clientX-mqDrag.x)*0.012*mqDrag.s);mqDirty=true});
+addEventListener("pointerup",()=>{mqDrag=null});addEventListener("pointercancel",()=>{mqDrag=null});
+document.addEventListener("dblclick",e=>{if(MQ&&e.target.closest&&e.target.closest("canvas.mq")){MQ.setYaw(0);mqDirty=true}});
 
 // ======================================================================
 // Construction d'une séance à la durée demandée
@@ -1313,7 +1344,7 @@ function tickSession(now,ev,lm){
   $("rName").textContent=stepLabel(st);
   $("rTime").textContent=Math.ceil(rem)+" s";
   $("rArc").style.strokeDashoffset=(326.7*(1-rem/Math.max(1,SES.dur))).toFixed(1);
-  const fk=st.k+"|"+st.side;if(SES.figKey!==fk){$("rFig").innerHTML=mediaHTML(st.k,st.side);kick($("rFig"));SES.figKey=fk}
+  const fk=st.k+"|"+st.side;if(SES.figKey!==fk){if(MQ){MQ.setYaw(0);mqDirty=true}$("rFig").innerHTML=mediaHTML(st.k,st.side);kick($("rFig"));SES.figKey=fk}
   const doneT=SES.steps.slice(0,SES.i).reduce((a,b)=>a+b.hold,0)+(SES.phase==="hold"?el:0);
   $("rBar").style.width=Math.min(100,100*doneT/SES.steps.reduce((a,b)=>a+b.hold,0))+"%";
   if(SES.paused){card({k:"Pause",n:stepLabel(st),t:"Appuie sur « Reprendre » quand tu es prêt.",fig:st.k,side:st.side});return}
