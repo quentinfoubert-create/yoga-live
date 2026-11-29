@@ -18,7 +18,7 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 
 **Corrections en direct** (caméra) : alignement des postures tenues, et pour les exercices dynamiques (squat goblet, fente arrière, soulevé de terre sur une jambe, développé, pont sur une jambe) comptage des répétitions et contrôle de l'amplitude. Mode paysage adapté au téléphone posé à 2–3 m.
 
-**Voix** : la voix française la plus naturelle de l'appareil est choisie automatiquement (★ = voix améliorée / premium), et peut être changée dans « Séance ».
+**Voix** : deux voix naturelles pré-enregistrées avec [Piper](https://github.com/OHF-Voice/piper1-gpl), Pierre (UPMC, CC-BY-SA 4.0) et Siwis (SIWIS, CC-BY 4.0), au choix dans « Séance » (voir `audio/README.md`, outil `tools/genaudio.py`). Les voix de l'appareil restent disponibles et servent de repli pour toute phrase non enregistrée.
 
 **Vidéos IA** (`videos/`) : banque constituée progressivement et gratuitement (FLUX.1-schnell puis LTX-Video sur Hugging Face, quota gratuit). Chaque clip est relu image par image et n'est publié que si l'exécution est correcte ; sinon l'appli garde la silhouette animée. Personnes fictives. File d'attente : `videos/jobs.json`, outil : `tools/genvideo.py`.
 

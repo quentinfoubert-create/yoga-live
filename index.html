@@ -852,6 +852,29 @@ document.addEventListener("pointermove",e=>{if(!mqDrag)return;MQ.setYaw(mqDrag.y
 addEventListener("pointerup",()=>{mqDrag=null});addEventListener("pointercancel",()=>{mqDrag=null});
 document.addEventListener("dblclick",e=>{if(MQ&&e.target.closest&&e.target.closest("canvas.mq")){MQ.setYaw(0);mqDirty=true}});
 
+// Liste de toutes les phrases que la voix peut prononcer (utilisée par tools/genaudio.py)
+window.__voiceCorpus=()=>{
+  const out=new Set(),add=t=>{if(t)for(const p of splitS(String(t).replace(/[✔✘]|⚠️/g,"")))out.add(normS(p))},sides=[S("L"),S("R")];
+  for(const [k,p] of Object.entries(POSES)){
+    sides.forEach(s=>{add(txt(p.entry,s));add(`${p.name}${p.sided?", côté "+s.fn:""}.`)});
+    (p.cues||[]).forEach(add);if(p.rhythm){add(p.rhythm.inTxt);add(p.rhythm.outTxt)}
+    if(p.rules)sides.forEach(s=>p.rules(s).forEach(r=>{add(r.low);add(r.high);add(r.msg)}));
+    if(p.reps)add(p.reps.bad);
+    Object.values(Object.assign({},NOTES[k]||{},p.eqNotes||{})).forEach(n=>sides.forEach(s=>add(txt(n,s))));
+  }
+  Object.values(FLOW).forEach(f=>sides.forEach(s=>add(txt(f,s))));
+  Object.values(EQUIP).forEach(e=>add(e.drop||`Pose ${e.take}.`));
+  sides.forEach(s=>add(`Même posture, côté ${s.fn}.`));
+  ["Reviens doucement au centre, prends une respiration.","Relâche doucement, prends ton temps.","Place-toi de face par rapport à l'écran.","Place-toi de profil par rapport à l'écran.",
+   "Respire tranquillement.","Bienvenue.","La séance est terminée. Prends un instant pour remarquer comment tu te sens. Merci pour ce moment.","On reprend","Pause",
+   "Voilà, c'est ça","Encore dix secondes","Recule un peu, je ne te vois pas entièrement","Voix activée","Belle première.","Posture validée, respire",
+   "Bonjour. Installe-toi confortablement, et prends une grande inspiration."].forEach(add);
+  Object.values(TYPES).forEach(t=>{for(let m=5;m<=60;m+=5)add(`${t.name}, ${m} minutes.`)});
+  for(let n=5;n<=900;n+=5)add(`${n} secondes.`);
+  for(let n=5;n<=150;n+=5)add(`${n} répétitions, c'est bien`);
+  Object.values(NAMES).forEach(n=>add(`Je ne vois pas ton ${n}`));
+  return [...out].map(t=>({t,h:h32(t)}));
+};
 // ======================================================================
 // Construction d'une séance à la durée demandée
 // ======================================================================
@@ -923,9 +946,9 @@ let mirror=store.get("mirror","1")==="1", voiceOn=store.get("voice","1")==="1", 
 const setBtn=()=>{$("mirror").classList.toggle("on",mirror);$("voice").classList.toggle("on",voiceOn);$("voice").textContent=voiceOn?"Voix":"Voix coupée";$("voice").setAttribute("aria-pressed",voiceOn);$("mirror").setAttribute("aria-pressed",mirror)};
 setBtn();
 $("mirror").onclick=()=>{mirror=!mirror;store.set("mirror",mirror?"1":"0");setBtn()};
-$("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);pickVoice()};
+$("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);stopSpeech();pickVoice()};
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
-$("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn)speechSynthesis?.cancel();else say("Voix activée",{force:1})};
+$("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn)stopSpeech();else say("Voix activée",{force:1})};
 
 const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸"};
 for(const [k,t] of Object.entries(TYPES)){
@@ -1105,24 +1128,53 @@ let frVoice=null;
 const voiceScore=x=>(/premium|enhanced|amélior|neural|natural|online/i.test(x.name)?4:0)+(/google/i.test(x.name)?2:0)+(/fr-FR/i.test(x.lang)?1:0)
   +(/(amélie|audrey|thomas|marie|denise|henri|vivienne|remy|rémy|julie|paul|aurélie)/i.test(x.name)?1:0)
   -(/(compact|eloquence|grandma|grandpa|jacques|eddy|flo|reed|rocko|sandy|shelley|bad news|bells|boing|bubbles|cellos|wobble|zarvox|whisper|organ|trinoids|albert|jester|superstar|bahh)/i.test(x.name)?5:0);
+// Voix naturelles pré-enregistrées (Piper) : audio/<voix>/<empreinte>.m4a, index dans audio/<voix>/index.json
+const PIPER={pierre:"Pierre · voix naturelle",siwis:"Siwis · voix naturelle"};
+let piperVoice=null;const PIDX={};
+const splitS=t=>t.replace(/([.!?…:])\s+/g,"$1\n").split("\n").map(x=>x.trim()).filter(Boolean);
+const normS=t=>t.trim().replace(/\s+/g," ");
+function h32(str){let h=0x811c9dc5;for(const b of new TextEncoder().encode(str)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
+function loadPiper(v){if(!v||PIDX[v])return;PIDX[v]={};fetch(`audio/${v}/index.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PIDX[v]=j||{}}).catch(()=>{})}
 function pickVoice(){
-  const v=speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));
-  const want=store.get("voiceName","");frVoice=v.find(x=>x.name===want)||v[0]||null;
-  const sel=$("sVoice");if(sel){sel.innerHTML="";v.forEach(x=>sel.add(new Option(x.name.replace(/\s*\(.*?\)\s*$/,"")+(voiceScore(x)>=4?" ★":""),x.name)));if(frVoice)sel.value=frVoice.name;sel.disabled=!v.length}
-  const tip=$("sVoiceTip");if(tip)tip.hidden=!!(frVoice&&voiceScore(frVoice)>=4);
+  const v=("speechSynthesis" in window)?speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a)):[];
+  const want=store.get("voiceName","piper:pierre");
+  piperVoice=want.startsWith("piper:")&&PIPER[want.slice(6)]?want.slice(6):null;loadPiper(piperVoice);
+  frVoice=v.find(x=>x.name===want)||v[0]||null;
+  const sel=$("sVoice");if(sel){sel.innerHTML="";for(const [k,n] of Object.entries(PIPER))sel.add(new Option(n,"piper:"+k));
+    v.forEach(x=>sel.add(new Option("Appareil · "+x.name.replace(/\s*\(.*?\)\s*$/,"")+(voiceScore(x)>=4?" ★":""),x.name)));
+    sel.value=piperVoice?"piper:"+piperVoice:(frVoice?frVoice.name:"piper:pierre")}
+  const tip=$("sVoiceTip");if(tip)tip.hidden=!!piperVoice||!!(frVoice&&voiceScore(frVoice)>=4);
 }
-if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+pickVoice();if("speechSynthesis" in window)speechSynthesis.onvoiceschanged=pickVoice;
+// file de lecture : chaque phrase joue son enregistrement s'il existe, sinon la synthèse de l'appareil
+const AU=new Audio();AU.preload="auto";let AQ=[],aCur=null;
+function isSpeaking(){return !!aCur||AQ.length>0}
+function stopSpeech(){AQ=[];aCur=null;try{AU.pause()}catch{};try{speechSynthesis.cancel()}catch{}}
+function ttsSpeak(text,done){
+  if(!("speechSynthesis" in window)){done();return}
+  let fired=false;const fin=()=>{if(!fired){fired=true;done()}};
+  const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";try{if(frVoice)u.voice=frVoice}catch{};u.rate=0.95;u.onend=fin;u.onerror=fin;
+  speechSynthesis.speak(u);setTimeout(fin,1500+text.length*90);
+}
+function nextQ(){
+  const it=AQ.shift();aCur=it||null;if(!it)return;
+  if(it.url){AU.src=it.url;AU.play().catch(()=>{if(aCur===it)ttsSpeak(it.text,()=>{if(aCur===it)nextQ()})})}
+  else ttsSpeak(it.text,()=>{if(aCur===it)nextQ()});
+}
+AU.onended=()=>{if(aCur&&aCur.url)nextQ()};
+AU.onerror=()=>{const it=aCur;if(it&&it.url){it.url=null;ttsSpeak(it.text,()=>{if(aCur===it)nextQ()})}};
 function say(t,{force=0,cancel=0}={}){
-  if(!voiceOn||!("speechSynthesis" in window)||!t)return false;
-  if(cancel)speechSynthesis.cancel(); else if(!force&&(speechSynthesis.speaking||speechSynthesis.pending))return false;
-  // phrase par phrase : les pauses naturelles rendent la voix moins mécanique
-  for(const part of t.replace(/([.!?…:])\s+/g,"$1\n").split("\n").filter(x=>x.trim())){
-    const u=new SpeechSynthesisUtterance(part);u.lang="fr-FR";try{if(frVoice)u.voice=frVoice}catch{};u.rate=0.95;u.pitch=1;u.volume=1;speechSynthesis.speak(u);
-  }
+  if(!voiceOn||!t)return false;
+  if(cancel)stopSpeech(); else if(!force&&isSpeaking())return false;
+  t=t.replace(/[✔✘]|⚠️/g,"").trim();
+  const idx=piperVoice&&PIDX[piperVoice];
+  for(const part of splitS(t)){const h=h32(normS(part));AQ.push({text:part,url:idx&&idx[h]?`audio/${piperVoice}/${h}.m4a`:null})}
+  if(!aCur)nextQ();
   return true;
 }
 let actx=null;
 function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch{}
+  if(!AU.dataset.unlocked&&!aCur){AU.dataset.unlocked="1";AU.src="audio/silence.m4a";AU.play().catch(()=>{AU.dataset.unlocked=""})}
   if("speechSynthesis" in window&&voiceOn){const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}}
 function chime(soft){ // bol chantant
   if(!actx)return;const t=actx.currentTime;
@@ -1312,12 +1364,12 @@ function finish(){
     if(x.rn)b.className="v "+((x.rok||0)/x.rn>=0.7?"ok":"bad");li.append(a,b);ul.append(li)});
   card({k:"Namasté",n:"Séance terminée",t:"Prends un instant pour remarquer comment tu te sens.",fig:"savasana"});
 }
-function stopSession(keepCard){if(!SES)return;SES=null;if(!keepCard)setLive(mode==="free"&&camOn);$("stage").classList.remove("solo");keepAwake(false);if(!keepCard){speechSynthesis?.cancel();card(null)}}
+function stopSession(keepCard){if(!SES)return;SES=null;if(!keepCard)setLive(mode==="free"&&camOn);$("stage").classList.remove("solo");keepAwake(false);if(!keepCard){stopSpeech();card(null)}}
 $("rStop").onclick=()=>{if(confirm("Arrêter la séance ?")){stopSession();showSection("setup");idleStage()}};
 $("dNew").onclick=()=>{card(null);setLive(false);showSection("setup");planPreview();idleStage()};
 $("rPause").onclick=()=>{if(!SES)return;const now=performance.now();
   if(SES.paused){SES.t0+=now-SES.pausedAt;SES.paused=false;$("rPause").textContent="⏸ Pause";say("On reprend",{cancel:1})}
-  else{SES.paused=true;SES.pausedAt=now;$("rPause").textContent="▶ Reprendre";speechSynthesis?.cancel();say("Pause")}};
+  else{SES.paused=true;SES.pausedAt=now;$("rPause").textContent="▶ Reprendre";stopSpeech();say("Pause")}};
 $("rSkip").onclick=()=>{if(!SES)return;if(SES.paused)$("rPause").click();SES.phase==="trans"?enterHold():nextStep()};
 $("rPrev").onclick=()=>{if(!SES)return;if(SES.paused)$("rPause").click();enterTransition(SES.phase==="hold"?SES.i:Math.max(0,SES.i-1))};
 
