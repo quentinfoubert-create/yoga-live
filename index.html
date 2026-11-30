@@ -671,6 +671,32 @@ const POSES={
   saw:{name:"La scie (saw)",view:"sol",
     entry:"Assis, jambes écartées, bras ouverts. Tourne le buste et va chercher le pied opposé avec la main, puis reviens au centre et change de côté.",
     rhythm:{inn:2,out:3,inTxt:"Grandis-toi, tourne",outTxt:"Scie vers le pied"}},
+  // ---- gainage doux, inspiré des principes de B. de Gasquet ----
+  gqElong:{name:"Auto-grandissement",view:"sol",
+    entry:"Assis en tailleur ou sur une chaise, dos droit. Imagine un fil qui tire le sommet du crâne vers le plafond.",
+    rhythm:{inn:3,out:5,inTxt:"Inspire, relâche",outTxt:"Expire en poussant le sommet du crâne vers le ciel, le bas du ventre rentre"}},
+  gqBreath:{name:"Respiration périnée et ventre",view:"sol",
+    entry:"Allongé sur le dos, genoux pliés, pieds à plat. Pose une main sur le bas du ventre.",
+    rhythm:{inn:3,out:5,inTxt:"Inspire, laisse le ventre se relâcher",outTxt:"Expire lentement : remonte le périnée, rentre le bas du ventre"}},
+  gqWall:{name:"Pieds au mur, expiration active",view:"sol",
+    entry:"Allongé sur le dos, fesses près d'un mur, pieds posés contre le mur, genoux pliés à angle droit.",
+    rhythm:{inn:3,out:5,inTxt:"Inspire",outTxt:"Expire : périnée puis ventre rentrent, le bas du dos s'allonge vers le sol"}},
+  gqQuad:{name:"Gainage à quatre pattes",view:"sol",
+    entry:"À quatre pattes, mains sous les épaules, genoux sous les hanches, dos long sans creuser ni arrondir.",
+    rhythm:{inn:3,out:5,inTxt:"Inspire, le ventre se relâche",outTxt:"Expire : remonte le périnée, rentre le ventre, le dos reste long"}},
+  gqQuadLeg:{name:"Quatre pattes, jambe glissée",view:"sol",sided:true,
+    entry:s=>`À quatre pattes, dos long. À chaque expiration, glisse la jambe ${s.fn} tendue en arrière sur le sol, puis ramène le genou.`,
+    rhythm:{inn:3,out:4,inTxt:"Inspire, ramène le genou",outTxt:"Expire, ventre rentré, glisse la jambe en arrière"}},
+  gqBridge:{name:"Pont en expirant",view:"profil",best:true,
+    entry:"Allongé sur le dos, genoux pliés, pieds à plat. On monte toujours sur l'expiration, après avoir remonté le périnée.",
+    rhythm:{inn:5,out:3,inTxt:"Expire : périnée, ventre, puis monte le bassin vertèbre par vertèbre",outTxt:"Inspire, et redescends doucement"},
+    rules:s=>[ang("Hanche",s.fS,s.fH,s.fK,145,200,"Monte un peu plus le bassin","")]},
+  gqPlankKnees:{name:"Planche sur les genoux, expiration",view:"profil",best:true,
+    entry:"En appui sur les avant-bras et les genoux, corps aligné des épaules aux genoux. Grandis-toi avant de commencer.",
+    rhythm:{inn:3,out:4,inTxt:"Inspire sans relâcher la posture",outTxt:"Expire : périnée et ventre rentrent, ne pousse jamais le ventre"}},
+  gqChild:{name:"Posture de l'enfant, souffle dans le dos",view:"sol",
+    entry:"Assieds-toi sur les talons, genoux écartés, et allonge le buste vers l'avant, front au sol.",
+    rhythm:{inn:4,out:6,inTxt:"Inspire dans le dos",outTxt:"Expire longuement, le bas du ventre rentre doucement"}},
 };
 // Consignes selon le niveau (1 débutant, 3 avancé), ajoutées à la mise en place
 const LVN={
@@ -692,6 +718,8 @@ const LVN={
   seatedFold:{1:"Pose une serviette roulée sous les fesses."},
   swimming:{1:"Alterne seulement un bras et la jambe opposée."},
   teaser:{3:"Descends et remonte lentement, sans perdre l'équilibre."},
+  gqQuadLeg:{3:"Décolle la jambe tendue jusqu'à l'horizontale, sans creuser le dos."},
+  gqBridge:{3:"En haut, tends une jambe quelques secondes, bassin bien horizontal."},
 };
 // Variantes avec matériel des postures existantes (première disponible)
 const NOTES={
@@ -795,6 +823,9 @@ const TYPES={
   pilatesCore:{name:"Pilates gainage profond",desc:"Stabilité du tronc, du bassin et des épaules, en douceur et avec précision.",items:[
     {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"birddog",hold:45,core:1},{k:"hundred",hold:45,core:1},{k:"hollow",hold:30,core:1,min:2},
     {k:"sideplank",hold:30,core:1},{k:"bridge",hold:40},{k:"swimming",hold:40},{k:"plank",hold:30,min:2},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+  gasquet:{name:"Gainage doux (inspiré de Gasquet)",desc:"Abdominaux sans pression sur le périnée ni sur le dos : auto-grandissement et expiration active, jamais en apnée ni en poussant le ventre.",items:[
+    {k:"gqElong",hold:60},{k:"gqBreath",hold:90,core:1},{k:"gqWall",hold:60,core:1},{k:"gqQuad",hold:60,core:1},{k:"gqQuadLeg",hold:45,core:1},
+    {k:"gqBridge",hold:60,core:1},{k:"gqPlankKnees",hold:30,core:1,min:2},{k:"gqChild",hold:60},{k:"savasana",hold:90,rest:1}]},
   massage:{name:"Auto-massage et relâchement",desc:"Rouleau, balle vibrante et pistolet pour récupérer, avec une respiration lente.",needAny:["rouleau","balle","pistolet"],items:[
     {k:"breath",hold:45,opt:1},{k:"ballFoot",hold:60,eq:"balle"},{k:"rollCalves",hold:75,eq:"rouleau"},{k:"gunLegs",hold:90,eq:"pistolet"},
     {k:"rollQuads",hold:75,eq:"rouleau"},{k:"rollGlute",hold:60,eq:"rouleau"},{k:"ballGlute",hold:60,eq:"balle"},
@@ -894,6 +925,11 @@ const FIG={
   swimming:{h:[24,76],n:[34,80],e1:[21,73],w1:[8,68],e2:[22,86],w2:[10,88],p:[64,87],k1:[84,88],a1:[104,89],k2:[84,84],a2:[104,78]},
   teaser:{h:[38,52],n:[43,62],e1:[56,57],w1:[70,46],e2:[57,58],w2:[71,47],p:[56,86],k1:[72,71],a1:[88,53],k2:[73,72],a2:[89,54]},
   saw:{h:[44,54],n:[50,61],e1:[39,72],w1:[27,84],e2:[64,53],w2:[74,45],p:[60,80],k1:[40,84],a1:[22,88],k2:[80,84],a2:[98,88]},
+  gqBreath:{h:[14,85],n:[26,86],e1:[38,88],w1:[50,84],e2:[39,89],w2:[51,85],p:[58,87],k1:[72,66],a1:[80,90],k2:[74,67],a2:[82,90]},
+  gqWall:{h:[14,85],n:[26,86],e1:[38,89],w1:[50,90],e2:[39,90],w2:[51,90],p:[56,87],k1:[58,64],a1:[80,64],k2:[60,65],a2:[82,65],props:["wall:84"]},
+  gqQuad:{h:[29,48],n:[38,56],e1:[38,73],w1:[38,90],e2:[41,73],w2:[41,90],p:[78,56],k1:[80,90],a1:[100,90],k2:[83,90],a2:[103,90]},
+  gqQuadLeg:{h:[29,48],n:[38,56],e1:[38,73],w1:[38,90],e2:[41,73],w2:[41,90],p:[78,56],k1:[80,90],a1:[100,90],k2:[83,90],a2:[103,90]},
+  gqPlankKnees:{h:[22,66],n:[31,70],e1:[31,90],w1:[19,90],e2:[33,90],w2:[21,90],p:[64,78],k1:[82,90],a1:[98,80],k2:[83,90],a2:[99,81]},
   extRot:{h:[60,12],n:[60,22],e1:[53,40],w1:[37,40],e2:[65,36],w2:[66,50],p:[60,53],k1:[57,72],a1:[56,90],k2:[63,72],a2:[64,90],props:["anchor:w1:6,40"]},
 };
 const pt=(f,ref)=>{if(f[ref])return f[ref];const [x,y]=ref.split(",").map(Number);return [x,y]};
@@ -949,6 +985,7 @@ const FIGB={
   mountainCl:{k1:[50,78],a1:[62,88],k2:[84,80],a2:[102,87]},
   ankleMob:{k1:[82,68]},
   bridge:{p:[56,84],k1:[74,66],k2:[76,67]},
+  gqQuadLeg:{k1:[97,62],a1:[114,72]},
   hundred:{w1:[55,77],w2:[56,78]},
   rollUp:{h:[74,73],n:[64,68],e1:[73,79],w1:[84,84],e2:[75,80],w2:[86,85],p:[40,86],k1:[62,87],a1:[86,88],k2:[63,88],a2:[87,89]},
   slStretch:{k1:[80,80],a1:[100,72],k2:[46,66],a2:[60,62]},
@@ -959,6 +996,7 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
+Object.assign(FIG,{gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child});FIGB.gqBridge=FIGB.bridge;
 function figInner(f,side){
   const L=(a,b,w)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}"/>`:"";
   const torso=f.c?`<path d="M${f.n[0]} ${f.n[1]} Q${f.c[0]} ${f.c[1]} ${f.p[0]} ${f.p[1]}" stroke-width="9" fill="none"/>`:L(f.n,f.p,9);
@@ -1069,7 +1107,7 @@ const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+trSec(steps[i-1],st,TR,i),0);
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
   rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120,
-  legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,chaturanga:20,upDog:45,upSalute:60,halfLift:45,warrior1:90,revWarrior:75,hundred:100,rollUp:90,slStretch:60,dlStretch:60,spineStretch:75,legCircles:75,sideKick:60,swimming:60,teaser:45,saw:75,
+  legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,gqPlankKnees:40,gqQuadLeg:75,chaturanga:20,upDog:45,upSalute:60,halfLift:45,warrior1:90,revWarrior:75,hundred:100,rollUp:90,slStretch:60,dlStretch:60,spineStretch:75,legCircles:75,sideKick:60,swimming:60,teaser:45,saw:75,
   jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
@@ -1129,7 +1167,7 @@ $("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);stopSpeech();
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn)stopSpeech();else say("Voix activée",{force:1})};
 
-const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥"};
+const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
 for(const [k,t] of Object.entries(TYPES)){
   $("sType").add(new Option(t.name,k));
   const b=document.createElement("button");b.className="tile";b.dataset.k=k;

@@ -70,5 +70,14 @@ export const POSE3D = {
   swimming: { j: { ...PRONE, "torso.bend": -10, "l_arm.raise": 170, "r_arm.raise": 155, "l_leg.raise": -5, "r_leg.raise": -18, "l_ankle.bend": 60, "r_ankle.bend": 60 }, b: { "l_arm.raise": 155, "r_arm.raise": 170, "l_leg.raise": -18, "r_leg.raise": -5 } },
   teaser: { j: { "body.bend": -40, "l_leg.raise": 105, "r_leg.raise": 105, "l_arm.raise": 105, "r_arm.raise": 105 } },
   saw: { view: "front", j: { "l_leg.raise": 90, "r_leg.raise": 90, "l_leg.straddle": 30, "r_leg.straddle": 30, "l_arm.straddle": 80, "r_arm.straddle": 80 }, b: { "torso.turn": 40, "torso.bend": 40 } },
+  // ---- gainage doux (Gasquet) ----
+  gqElong: { view: "front", j: { "l_leg.raise": 90, "r_leg.raise": 90, "l_leg.straddle": 40, "r_leg.straddle": 40, "l_leg.turn": 60, "r_leg.turn": 60, "l_knee.bend": 145, "r_knee.bend": 145, "l_arm.raise": 30, "r_arm.raise": 30, "l_elbow.bend": 40, "r_elbow.bend": 40, "head.nod": -5 } },
+  gqBreath: { j: { ...SUPINE, "l_leg.raise": 50, "r_leg.raise": 50, "l_knee.bend": 105, "r_knee.bend": 105, "l_arm.raise": 15, "r_arm.raise": 15, "l_elbow.bend": 40 } },
+  gqWall: { j: { ...SUPINE, "l_leg.raise": 90, "r_leg.raise": 90, "l_knee.bend": 90, "r_knee.bend": 90, "l_ankle.bend": -20, "r_ankle.bend": -20 } },
+  gqQuad: { j: { ...QUAD, "head.nod": -15 } },
+  gqQuadLeg: { j: { ...QUAD, "head.nod": -15 }, b: { "l_leg.raise": 10, "l_knee.bend": 0 } },
+  gqBridge: { j: { "body.bend": -118, "l_knee.bend": 105, "r_knee.bend": 105, "l_ankle.bend": 20, "r_ankle.bend": 20, "l_arm.raise": -28, "r_arm.raise": -28, "head.nod": 30 },
+              b: { "body.bend": -92, "l_leg.raise": 52, "r_leg.raise": 52 } },
+  gqChild: { j: { "l_leg.raise": 95, "r_leg.raise": 95, "l_knee.bend": 172, "r_knee.bend": 172, "l_ankle.bend": -60, "r_ankle.bend": -60, "torso.bend": 95, "l_arm.raise": 175, "r_arm.raise": 175, "head.nod": 10 } },
   slBalance: { view: "front", j: { "r_leg.raise": 30, "r_knee.bend": 60, "l_knee.bend": 8, "l_arm.straddle": 25, "r_arm.straddle": 25 } },
 };
