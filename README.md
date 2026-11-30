@@ -8,7 +8,7 @@ Coach de yoga qui tourne dans le navigateur.
 
 Matériel au choix : haltères, mini-bande élastique, bande longue / sangle, corde à sauter, brique, rouleau, balle vibrante, pistolet de massage, barre de traction. L'appli ajoute les exercices correspondants (squat goblet, rowing, développé, fente arrière, écarté à la bande, pas latéraux, coquillage, corde, poisson soutenu) et propose des variantes des postures (brique sous la fesse en pigeon, bande pour les ischios…).
 
-Types de séance : callisthénie (pompes, squats, tractions, dips, rowing australien, gainage…), activation avant course, renfo coureur et trail, renfo triathlète, gainage express, prépa ski de rando, auto-massage et relâchement, mobilité douce (hanches et dos), renforcement et gainage, équilibre et ancrage, récupération course / ski de rando, détente du soir, réveil en douceur.
+Types de séance : yoga flow (salutations), yoga doux (hatha), yin yoga, Pilates fondamentaux, Pilates gainage profond, callisthénie (pompes, squats, tractions, dips, rowing australien, gainage…), activation avant course, renfo coureur et trail, renfo triathlète, gainage express, prépa ski de rando, auto-massage et relâchement, mobilité douce (hanches et dos), renforcement et gainage, équilibre et ancrage, récupération course / ski de rando, détente du soir, réveil en douceur.
 
 **Posture libre** : analyse en direct d'une posture (angles, corrections, chrono de tenue).
 
@@ -29,3 +29,5 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 Coach Yoga Live est distribué sous licence **GPL-3.0** (voir `LICENSE`).
 
 **Grand écran et partage** : bouton « Grand écran » (touche F) pour un ordinateur ou une télévision, raccourcis clavier en séance (espace : pause, flèches : étape précédente ou suivante, Échap : quitter). Bouton « Partager » : lien de l'appli ou d'une séance précise (`?s=type&m=minutes&tr=transitions&eq=matériel`), avec QR code ; aucune donnée personnelle n'est incluse. L'appli est installable sur l'écran d'accueil (`manifest.webmanifest`).
+
+**Niveaux** : débutant, intermédiaire ou avancé. Le niveau change les postures proposées (ex. planche basse et chien tête en haut à partir d'intermédiaire, teaser en avancé), ajoute des consignes adaptées (version facilitée ou progression) et règle le temps de récupération entre les postures.

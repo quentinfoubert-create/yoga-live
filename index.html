@@ -253,6 +253,8 @@
       <select id="sType" hidden></select>
       <div id="sTiles" class="tiles"></div>
       <div id="sDesc" class="desc mut"></div>
+      <div class="lbl">Niveau</div>
+      <div class="seg" id="sLvl"><button type="button" data-l="1">Débutant</button><button type="button" data-l="2">Intermédiaire</button><button type="button" data-l="3">Avancé</button></div>
       <div class="lbl">Durée (minutes)</div>
       <div class="chips" id="sDur"><span style="margin-left:auto" class="mut"><input id="sMin" type="number" min="5" max="60" step="5" value="20"> min</span></div>
       <div class="lbl">Transitions</div>
@@ -604,6 +606,92 @@ const POSES={
   deadHang:{name:"Suspension à la barre",view:"face",need:"barre",
     entry:"Suspends-toi à la barre, bras tendus, et laisse le corps s'étirer. Pieds au sol si besoin.",
     cues:["Épaules actives, ne t'affaisse pas complètement","Respire lentement","Relâche si les mains fatiguent"]},
+  // ---- yoga ----
+  upSalute:{name:"Salut vers le haut",view:"profil",best:true,
+    entry:"Debout, pieds joints. À l'inspiration, lève les bras au-dessus de la tête et grandis-toi, regard vers les mains.",
+    cues:["Épaules loin des oreilles","Pousse le sol avec les pieds","Côtes rentrées, ne cambre pas trop"],
+    rules:s=>[ang("Bras levés",s.fH,s.fS,s.fE,150,200,"Monte les bras dans le prolongement du buste","")]},
+  halfLift:{name:"Demi-flexion, dos plat",view:"profil",best:true,
+    entry:"Depuis la pince, pose les mains sur les tibias et allonge le dos à l'horizontale, regard vers le sol devant toi.",
+    cues:["Dos long, du bassin jusqu'au sommet du crâne","Genoux souples si besoin","Rentre doucement le nombril"],
+    rules:s=>[ang("Dos à l'horizontale",s.fS,s.fH,s.fK,70,115,"Remonte un peu le buste, dos plat","Descends un peu le buste, dos plat")]},
+  chaturanga:{name:"Planche basse (chaturanga)",view:"profil",best:true,
+    entry:"Depuis la planche, plie les coudes le long du corps et descends à mi-hauteur, corps bien aligné.",
+    cues:["Coudes serrés contre les côtes","Épaules à hauteur des coudes, pas plus bas","Corps gainé de la tête aux talons"],
+    rules:s=>[ang("Coude",s.fS,s.fE,s.fW,70,115,"Remonte un peu, épaules à hauteur des coudes","Descends un peu plus"),ang("Corps aligné",s.fS,s.fH,s.fA,155,200,"Aligne le bassin","")]},
+  upDog:{name:"Chien tête en haut",view:"profil",best:true,
+    entry:"Depuis la planche basse, déroule le buste vers l'avant et le haut, bras tendus, dessus des pieds au sol, cuisses décollées.",
+    cues:["Ouvre la poitrine vers l'avant","Épaules basses, loin des oreilles","Cuisses actives, décollées du sol"],
+    rules:s=>[ang("Bras tendus",s.fS,s.fE,s.fW,155,190,"Tends les bras","")]},
+  warrior1:{name:"Guerrier I",view:"profil",sided:true,
+    entry:s=>`Pied ${s.fn} devant, pied ${s.bn} loin derrière, talon arrière au sol. Fléchis le genou ${s.fn} et lève les bras au-dessus de la tête, bassin face à l'avant.`,
+    cues:["Genou avant au-dessus de la cheville","Bassin orienté vers l'avant","Bras actifs, épaules basses"],
+    rules:s=>[ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,80,115,"Remonte un peu","Descends un peu, vise 90 degrés"),ang("Bras levés",s.fH,s.fS,s.fE,145,200,"Lève les bras plus haut","")]},
+  revWarrior:{name:"Guerrier inversé",view:"face",sided:true,
+    entry:s=>`Depuis le guerrier deux, garde le genou ${s.fn} fléchi, pose la main ${s.be} sur la jambe arrière et lève le bras ${s.fn} au-dessus de la tête, vers l'arrière.`,
+    cues:["Allonge tout le côté du corps","Genou avant reste au-dessus de la cheville","Respire dans les côtes"],
+    rules:s=>[ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,80,115,"Remonte un peu","Fléchis un peu plus le genou avant")]},
+  seatedFold:{name:"Pince assise",view:"sol",
+    entry:"Assis, jambes tendues devant toi. À l'inspiration grandis-toi, à l'expiration penche-toi en avant depuis les hanches, mains vers les pieds.",
+    cues:["Garde le dos long plutôt que d'aller loin","Genoux légèrement fléchis si les ischios tirent","Relâche la nuque"]},
+  happyBaby:{name:"Bébé heureux",view:"sol",
+    entry:"Allongé sur le dos, ramène les genoux vers les aisselles et attrape l'extérieur des pieds, plantes vers le plafond.",
+    cues:["Bas du dos posé au sol","Balance-toi doucement de droite à gauche","Relâche les hanches"]},
+  legsWall:{name:"Jambes contre le mur",view:"sol",
+    entry:"Allongé sur le dos, fesses près d'un mur, jambes tendues contre le mur, bras ouverts.",
+    cues:["Laisse le poids des jambes reposer contre le mur","Respire lentement, ventre souple","Relâche les épaules"]},
+  // ---- Pilates ----
+  hundred:{name:"Le cent (hundred)",view:"sol",
+    entry:"Allongé sur le dos, décolle la tête et les épaules, jambes en table ou tendues, bras le long du corps au-dessus du sol.",
+    rhythm:{inn:2.5,out:2.5,inTxt:"Inspire sur cinq battements de bras",outTxt:"Expire sur cinq battements"}},
+  rollUp:{name:"Enroulé (roll up)",view:"sol",
+    entry:"Allongé, bras tendus au-dessus de la tête. Enroule le dos vertèbre par vertèbre jusqu'à t'asseoir, puis déroule lentement.",
+    rhythm:{inn:3,out:3,inTxt:"Enroule, vertèbre par vertèbre",outTxt:"Déroule lentement"}},
+  slStretch:{name:"Étirement d'une jambe",view:"sol",
+    entry:"Allongé, tête et épaules décollées. Ramène un genou vers la poitrine, l'autre jambe tendue en oblique, puis change de jambe.",
+    rhythm:{inn:1.5,out:1.5,inTxt:"Change",outTxt:"Change"}},
+  dlStretch:{name:"Étirement des deux jambes",view:"sol",
+    entry:"Allongé, tête et épaules décollées, genoux contre la poitrine. Tends bras et jambes en même temps, puis ramène tout au centre.",
+    rhythm:{inn:2,out:2,inTxt:"Allonge bras et jambes",outTxt:"Ramène les genoux"}},
+  spineStretch:{name:"Étirement du dos assis",view:"sol",
+    entry:"Assis, jambes tendues un peu écartées, bras tendus devant toi. Enroule le dos vers l'avant, puis redresse-toi vertèbre par vertèbre.",
+    rhythm:{inn:3,out:3,inTxt:"Grandis-toi",outTxt:"Enroule vers l'avant"}},
+  legCircles:{name:"Cercles de jambe",view:"sol",sided:true,
+    entry:s=>`Allongé sur le dos, jambe ${s.fn} tendue vers le plafond, l'autre posée au sol. Dessine de petits cercles avec la jambe, bassin immobile.`,
+    cues:["Le bassin ne bouge pas","De petits cercles bien contrôlés","Change de sens à mi-temps"]},
+  sideKick:{name:"Battements latéraux",view:"sol",sided:true,
+    entry:s=>`Allongé sur le côté ${s.bn}, tête posée sur la main. Balance la jambe ${s.fn} vers l'avant puis vers l'arrière, sans bouger le buste.`,
+    rhythm:{inn:2,out:2,inTxt:"Jambe vers l'avant",outTxt:"Jambe vers l'arrière"}},
+  swimming:{name:"Nage (swimming)",view:"sol",
+    entry:"Allongé sur le ventre, bras tendus devant toi. Décolle bras et jambes, puis alterne de petits battements comme si tu nageais.",
+    rhythm:{inn:2,out:2,inTxt:"Inspire",outTxt:"Expire"}},
+  teaser:{name:"Teaser",view:"sol",
+    entry:"Assis en équilibre sur les fessiers, jambes tendues en oblique, bras tendus parallèles aux jambes, dos long.",
+    cues:["Poitrine ouverte, dos long","Équilibre sur les ischions","Respire, ne bloque pas"]},
+  saw:{name:"La scie (saw)",view:"sol",
+    entry:"Assis, jambes écartées, bras ouverts. Tourne le buste et va chercher le pied opposé avec la main, puis reviens au centre et change de côté.",
+    rhythm:{inn:2,out:3,inTxt:"Grandis-toi, tourne",outTxt:"Scie vers le pied"}},
+};
+// Consignes selon le niveau (1 débutant, 3 avancé), ajoutées à la mise en place
+const LVN={
+  plank:{1:"Genoux au sol si besoin, c'est tout aussi utile.",3:"Lève un pied de quelques centimètres, en alternant."},
+  chaturanga:{1:"Garde les genoux au sol pendant la descente."},
+  dog:{1:"Garde les genoux bien fléchis, le dos long avant tout."},
+  upDog:{2:"Si le bas du dos proteste, reviens au cobra."},
+  tree:{1:"Pose simplement le pied contre la cheville, orteils au sol.",3:"Ferme les yeux si ton équilibre est stable."},
+  warrior2:{3:"Descends un peu plus bas, cuisse avant parallèle au sol."},
+  warrior1:{1:"Raccourcis la distance entre les pieds si besoin."},
+  triangle:{1:"Pose la main sur le genou plutôt que sur le tibia."},
+  hundred:{1:"Garde la tête posée et les pieds au sol, genoux pliés.",3:"Tends les jambes vers quarante-cinq degrés."},
+  rollUp:{1:"Aide-toi des mains derrière les cuisses."},
+  dlStretch:{1:"Garde la tête posée au sol."},
+  sideplank:{1:"Pose le genou du dessous au sol."},
+  pushup:{1:"Appuie-toi sur les genoux.",3:"Descends en trois secondes."},
+  hollow:{1:"Genoux pliés, bras le long du corps."},
+  slBalance:{3:"Ferme les yeux."},
+  seatedFold:{1:"Pose une serviette roulée sous les fesses."},
+  swimming:{1:"Alterne seulement un bras et la jambe opposée."},
+  teaser:{3:"Descends et remonte lentement, sans perdre l'équilibre."},
 };
 // Variantes avec matériel des postures existantes (première disponible)
 const NOTES={
@@ -689,6 +777,24 @@ const TYPES={
     {k:"invRow",hold:40,core:1,eq:"barre",opt:1},{k:"altLunge",hold:40,core:1},{k:"dips",hold:40,core:1},{k:"hollow",hold:30,core:1},
     {k:"mountainCl",hold:30,core:1,opt:1},{k:"pikePush",hold:30,opt:1},{k:"burpee",hold:30,opt:1},{k:"deadHang",hold:30,eq:"barre",opt:1},
     {k:"superman",hold:30,opt:1},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
+  flow:{name:"Yoga flow (salutations)",desc:"Enchaînements dynamiques sur la respiration : salutations au soleil puis guerriers.",items:[
+    {k:"breath",hold:40,opt:1},{k:"mountain",hold:30},{k:"upSalute",hold:20,core:1},{k:"fold",hold:25,core:1},{k:"halfLift",hold:15,core:1},
+    {k:"plank",hold:20,core:1,max:1},{k:"chaturanga",hold:10,core:1,min:2},{k:"cobra",hold:20,core:1,max:1},{k:"upDog",hold:15,core:1,min:2},{k:"dog",hold:35,core:1},
+    {k:"warrior1",hold:35},{k:"warrior2",hold:35,min:2},{k:"revWarrior",hold:25,min:2},{k:"triangle",hold:35,min:3,opt:1},
+    {k:"child",hold:45},{k:"savasana",hold:120,rest:1}]},
+  hatha:{name:"Yoga doux (hatha)",desc:"Postures tenues calmement, sans enchaînement rapide : idéal pour débuter ou récupérer.",items:[
+    {k:"breath",hold:60},{k:"catcow",hold:60},{k:"mountain",hold:40},{k:"tree",hold:40,core:1},{k:"warrior2",hold:45,core:1},{k:"triangle",hold:45,core:1,min:2},
+    {k:"fold",hold:45,opt:1},{k:"seatedFold",hold:60},{k:"butterfly",hold:60,opt:1},{k:"bridge",hold:40},{k:"twist",hold:60},{k:"legsWall",hold:90,opt:1},{k:"savasana",hold:150,rest:1}]},
+  yin:{name:"Yin yoga (postures longues)",desc:"Postures au sol tenues longtemps pour relâcher les tissus profonds et calmer le mental.",items:[
+    {k:"breath",hold:90,opt:1},{k:"butterfly",hold:180,core:1},{k:"pigeon",hold:180,core:1},{k:"child",hold:150},{k:"seatedFold",hold:180,core:1},
+    {k:"twist",hold:150},{k:"happyBaby",hold:120,opt:1},{k:"legsWall",hold:180,opt:1},{k:"savasana",hold:240,rest:1}]},
+  pilates:{name:"Pilates fondamentaux",desc:"Les exercices classiques au tapis : centre, contrôle et respiration.",items:[
+    {k:"breath",hold:45,opt:1},{k:"hundred",hold:60,core:1},{k:"rollUp",hold:50,core:1},{k:"slStretch",hold:45,core:1},{k:"dlStretch",hold:40,core:1,min:2},
+    {k:"spineStretch",hold:45,core:1},{k:"saw",hold:45,min:2},{k:"legCircles",hold:40},{k:"sideKick",hold:40,opt:1},{k:"swimming",hold:40},
+    {k:"teaser",hold:30,min:3},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+  pilatesCore:{name:"Pilates gainage profond",desc:"Stabilité du tronc, du bassin et des épaules, en douceur et avec précision.",items:[
+    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"birddog",hold:45,core:1},{k:"hundred",hold:45,core:1},{k:"hollow",hold:30,core:1,min:2},
+    {k:"sideplank",hold:30,core:1},{k:"bridge",hold:40},{k:"swimming",hold:40},{k:"plank",hold:30,min:2},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
   massage:{name:"Auto-massage et relâchement",desc:"Rouleau, balle vibrante et pistolet pour récupérer, avec une respiration lente.",needAny:["rouleau","balle","pistolet"],items:[
     {k:"breath",hold:45,opt:1},{k:"ballFoot",hold:60,eq:"balle"},{k:"rollCalves",hold:75,eq:"rouleau"},{k:"gunLegs",hold:90,eq:"pistolet"},
     {k:"rollQuads",hold:75,eq:"rouleau"},{k:"rollGlute",hold:60,eq:"rouleau"},{k:"ballGlute",hold:60,eq:"balle"},
@@ -769,6 +875,25 @@ const FIG={
   burpee:{h:[60,12],n:[60,22],e1:[51,13],w1:[47,3],e2:[69,13],w2:[73,3],p:[60,52],k1:[58,69],a1:[58,85],k2:[62,69],a2:[62,85],props:["motion"]},
   superman:{h:[24,75],n:[34,80],e1:[21,74],w1:[8,69],e2:[22,75],w2:[9,70],p:[64,87],k1:[84,84],a1:[104,79],k2:[85,85],a2:[105,80]},
   deadHang:{h:[60,19],n:[60,29],e1:[52,19],w1:[50,9],e2:[68,19],w2:[70,9],p:[60,59],k1:[59,75],a1:[59,89],k2:[61,75],a2:[61,89],props:["bar"]},
+  upSalute:{h:[59,13],n:[58,24],c:[54,40],e1:[60,13],w1:[62,2],e2:[58,13],w2:[60,2],p:[58,54],k1:[58,72],a1:[58,90],k2:[60,72],a2:[60,90]},
+  halfLift:{h:[25,46],n:[34,47],e1:[43,60],w1:[55,71],e2:[45,61],w2:[57,72],p:[60,50],k1:[61,70],a1:[60,90],k2:[63,70],a2:[62,90]},
+  chaturanga:{h:[22,73],n:[31,77],e1:[42,79],w1:[33,90],e2:[44,80],w2:[35,90],p:[66,80],k1:[84,84],a1:[102,88],k2:[85,85],a2:[103,89]},
+  upDog:{h:[30,44],n:[37,53],e1:[38,71],w1:[38,90],e2:[41,71],w2:[41,90],p:[64,78],k1:[84,84],a1:[106,89],k2:[85,85],a2:[107,90]},
+  warrior1:{h:[57,21],n:[57,32],e1:[58,17],w1:[60,3],e2:[56,17],w2:[57,3],p:[58,58],k1:[76,62],a1:[78,90],k2:[40,74],a2:[24,90]},
+  revWarrior:{h:[71,23],n:[66,34],e1:[59,18],w1:[51,6],e2:[76,48],w2:[83,62],p:[60,60],k1:[40,62],a1:[38,90],k2:[80,75],a2:[97,90]},
+  seatedFold:{h:[74,73],n:[64,68],e1:[73,79],w1:[84,84],e2:[75,80],w2:[86,85],p:[40,86],k1:[62,87],a1:[86,88],k2:[63,88],a2:[87,89]},
+  happyBaby:{h:[16,84],n:[27,86],e1:[38,72],w1:[52,50],e2:[40,73],w2:[54,51],p:[58,86],k1:[46,66],a1:[56,46],k2:[48,67],a2:[58,47]},
+  legsWall:{h:[20,84],n:[32,86],e1:[44,89],w1:[56,90],e2:[45,90],w2:[57,90],p:[66,86],k1:[68,64],a1:[68,42],k2:[69,65],a2:[69,43],props:["wall:73"]},
+  hundred:{h:[20,74],n:[30,79],e1:[43,82],w1:[55,81],e2:[44,83],w2:[56,82],p:[60,88],k1:[76,74],a1:[95,64],k2:[77,75],a2:[96,65]},
+  rollUp:{h:[20,86],n:[32,88],e1:[19,88],w1:[6,88],e2:[20,89],w2:[7,89],p:[64,88],k1:[84,89],a1:[105,90],k2:[85,90],a2:[106,90]},
+  slStretch:{h:[20,74],n:[30,80],e1:[40,70],w1:[48,66],e2:[42,72],w2:[50,68],p:[60,88],k1:[46,66],a1:[60,62],k2:[80,80],a2:[100,72]},
+  dlStretch:{h:[20,74],n:[30,80],e1:[39,72],w1:[50,65],e2:[41,73],w2:[52,66],p:[60,88],k1:[48,64],a1:[62,62],k2:[50,65],a2:[64,63]},
+  spineStretch:{h:[42,47],n:[42,58],e1:[54,58],w1:[68,58],e2:[55,60],w2:[69,60],p:[40,86],k1:[62,87],a1:[86,88],k2:[63,88],a2:[87,89]},
+  legCircles:{h:[16,84],n:[27,86],e1:[40,89],w1:[52,90],e2:[41,90],w2:[53,90],p:[60,87],k1:[62,66],a1:[64,44],k2:[82,89],a2:[104,90]},
+  sideKick:{h:[16,72],n:[26,80],e1:[18,88],w1:[12,77],e2:[34,82],w2:[44,84],p:[58,84],k1:[74,76],a1:[90,66],k2:[78,87],a2:[98,89]},
+  swimming:{h:[24,76],n:[34,80],e1:[21,73],w1:[8,68],e2:[22,86],w2:[10,88],p:[64,87],k1:[84,88],a1:[104,89],k2:[84,84],a2:[104,78]},
+  teaser:{h:[38,52],n:[43,62],e1:[56,57],w1:[70,46],e2:[57,58],w2:[71,47],p:[56,86],k1:[72,71],a1:[88,53],k2:[73,72],a2:[89,54]},
+  saw:{h:[44,54],n:[50,61],e1:[39,72],w1:[27,84],e2:[64,53],w2:[74,45],p:[60,80],k1:[40,84],a1:[22,88],k2:[80,84],a2:[98,88]},
   extRot:{h:[60,12],n:[60,22],e1:[53,40],w1:[37,40],e2:[65,36],w2:[66,50],p:[60,53],k1:[57,72],a1:[56,90],k2:[63,72],a2:[64,90],props:["anchor:w1:6,40"]},
 };
 const pt=(f,ref)=>{if(f[ref])return f[ref];const [x,y]=ref.split(",").map(Number);return [x,y]};
@@ -824,6 +949,15 @@ const FIGB={
   mountainCl:{k1:[50,78],a1:[62,88],k2:[84,80],a2:[102,87]},
   ankleMob:{k1:[82,68]},
   bridge:{p:[56,84],k1:[74,66],k2:[76,67]},
+  hundred:{w1:[55,77],w2:[56,78]},
+  rollUp:{h:[74,73],n:[64,68],e1:[73,79],w1:[84,84],e2:[75,80],w2:[86,85],p:[40,86],k1:[62,87],a1:[86,88],k2:[63,88],a2:[87,89]},
+  slStretch:{k1:[80,80],a1:[100,72],k2:[46,66],a2:[60,62]},
+  dlStretch:{e1:[18,72],w1:[6,66],e2:[19,73],w2:[7,67],k1:[80,80],a1:[100,72],k2:[81,81],a2:[101,73]},
+  spineStretch:{h:[64,70],n:[58,64],e1:[70,68],w1:[84,70],e2:[71,69],w2:[85,71]},
+  legCircles:{k1:[68,66],a1:[78,48]},
+  sideKick:{k1:[42,82],a1:[26,84]},
+  swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
+  saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
 function figInner(f,side){
   const L=(a,b,w)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}"/>`:"";
@@ -904,6 +1038,7 @@ window.__voiceCorpus=()=>{
     Object.values(Object.assign({},NOTES[k]||{},p.eqNotes||{})).forEach(n=>sides.forEach(s=>add(txt(n,s))));
   }
   Object.values(FLOW).forEach(f=>sides.forEach(s=>add(txt(f,s))));
+  Object.values(LVN).forEach(o=>Object.values(o).forEach(add));
   Object.values(EQUIP).forEach(e=>add(e.drop||`Pose ${e.take}.`));
   sides.forEach(s=>add(`Même posture, côté ${s.fn}.`));
   ["Reviens doucement au centre, prends une respiration.","Relâche doucement, prends ton temps.","Place-toi de face par rapport à l'écran.","Place-toi de profil par rapport à l'écran.",
@@ -921,8 +1056,10 @@ window.__voiceCorpus=()=>{
 // ======================================================================
 const expand=its=>its.flatMap(it=>POSES[it.k].sided?[{...it,side:"L"},{...it,side:"R"}]:[{...it}]);
 // durée d'une transition : base choisie, + temps pour changer de matériel, et jamais moins que le temps de lire la consigne
+let LVL=2;try{LVL=+localStorage.getItem("sLvl")||2}catch{}
 function trSec(prev,st,TR,i){
   let d=i===0?Math.max(TR,20):(prev&&prev.k===st.k?Math.round(TR*0.75):TR);
+  if(i>0)d=Math.max(10,d+(LVL===1?5:LVL===3?-3:0)); // plus de récupération en débutant, moins en avancé
   if(prev&&(prev.eq||st.eq)&&prev.eq!==st.eq&&(POSES[st.k].need||POSES[prev.k].need))d+=5;
   const words=transitionText(prev,st).split(/\s+/).length+(i===0?8:0);
   return Math.max(d,Math.ceil(words/2.3)+6);
@@ -932,7 +1069,7 @@ const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+trSec(steps[i-1],st,TR,i),0);
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
   rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120,
-  legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,
+  legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,chaturanga:20,upDog:45,upSalute:60,halfLift:45,warrior1:90,revWarrior:75,hundred:100,rollUp:90,slStretch:60,dlStretch:60,spineStretch:75,legCircles:75,sideKick:60,swimming:60,teaser:45,saw:75,
   jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
@@ -946,8 +1083,8 @@ function eqFor(k,eq){ // matériel utilisé par une étape (+ consigne de varian
   for(const [id,t] of Object.entries(n))if(eq.includes(id))return {id,note:t};
   return null;
 }
-function buildSession(type,minutes,TR,eq=[]){
-  const T=minutes*60, base=TYPES[type].items.filter(x=>!x.eq||eq.includes(x.eq)).map(x=>{
+function buildSession(type,minutes,TR,eq=[],lvl=LVL){
+  const T=minutes*60, base=TYPES[type].items.filter(x=>(!x.eq||eq.includes(x.eq))&&(x.min||1)<=lvl&&lvl<=(x.max||3)).map(x=>{
     const sw=x.swap&&Object.keys(x.swap).find(e=>eq.includes(e));return sw?{...x,k:x.swap[sw]}:x});
   let items=base.map(x=>({...x})), reps=0;
   const plan=its=>{const st=expand(its),rest=st.find(x=>x.rest);
@@ -967,7 +1104,8 @@ function buildSession(type,minutes,TR,eq=[]){
     break;
   }
   const {st,avail,f}=plan(items);
-  const steps=st.map(x=>{const e=eqFor(x.k,eq);return {k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,hold:x.rest?0:capH(x.k,x.hold*f),eq:e?.id||null,note:e?.note||null}});
+  const steps=st.map(x=>{const e=eqFor(x.k,eq),ln=LVN[x.k]?.[lvl];const note=[e?.note,ln].filter(Boolean).join(" ")||null;
+    return {k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,hold:x.rest?0:capH(x.k,x.hold*f),eq:e?.id||null,note}});
   // la relaxation prend le temps restant pour tomber juste (entre 30 s et 15 min)
   const r=steps.find(x=>x.rest);
   if(r){const left=T-trDur(steps,TR)-steps.reduce((a,b)=>a+b.hold,0);r.hold=Math.min(900,Math.max(30,Math.round(left/5)*5))}
@@ -991,13 +1129,14 @@ $("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);stopSpeech();
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn)stopSpeech();else say("Voix activée",{force:1})};
 
-const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸"};
+const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥"};
 for(const [k,t] of Object.entries(TYPES)){
   $("sType").add(new Option(t.name,k));
   const b=document.createElement("button");b.className="tile";b.dataset.k=k;
   const ic=document.createElement("span");ic.className="ic";ic.textContent=ICON[k]||"🧘";b.append(ic,t.name);
   b.onclick=()=>{$("sType").value=k;planPreview()};$("sTiles").append(b);
 }
+for(const b of $("sLvl").children)b.onclick=()=>{LVL=+b.dataset.l;store.set("sLvl",LVL);planPreview()};
 for(const o of $("sTr").options){const b=document.createElement("button");b.textContent=o.textContent.replace(/\s*\(.*\)/,"");b.title=o.textContent;b.dataset.tr=o.value;
   b.onclick=()=>{$("sTr").value=o.value;planPreview()};$("sTrSeg").append(b)}
 for(const m of [10,15,20,30,45,60]){const b=document.createElement("button");b.textContent=m+"";b.title=m+" minutes";b.dataset.m=m;
@@ -1018,14 +1157,15 @@ function planPreview(){
   for(const t of $("sTiles").children)t.classList.toggle("on",t.dataset.k===type);
   for(const c of $("sDur").querySelectorAll("button"))c.classList.toggle("on",+c.dataset.m===min);
   for(const c of $("sTrSeg").children)c.classList.toggle("on",c.dataset.tr===String(TR));
-  const steps=buildSession(type,min,TR,myEq);
+  for(const b of $("sLvl").children)b.classList.toggle("on",+b.dataset.l===LVL);
+  const steps=buildSession(type,min,TR,myEq,LVL);
   const tot=sessTotal(steps,TR);
   const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
   $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
   const missing=TYPES[type].needAny&&!TYPES[type].needAny.some(x=>myEq.includes(x));
   $("sDesc").textContent=TYPES[type].desc+(missing?" ⚠️ Coche au moins un rouleau, une balle ou un pistolet dans le matériel.":"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
   fillPlan($("sPlan"),steps,-1);
-  return {type,min,TR,steps};
+  return {type,min,TR,steps,lvl:LVL};
 }
 function fillPlan(ol,steps,cur){
   ol.innerHTML="";steps.forEach((st,i)=>{const li=document.createElement("li");
@@ -1072,7 +1212,7 @@ idleStage();
 // ======================================================================
 // Pour moi : recommandations selon Coros, récupération et objectifs
 // ======================================================================
-const OBJ={route:{name:"Course sur route",type:"renfoRun"},trail:{name:"Trail",type:"renfoRun"},tri:{name:"Triathlon",type:"renfoTri"},ski:{name:"Ski de rando",type:"ski"},cali:{name:"Callisthénie",type:"calisthenie"}};
+const OBJ={route:{name:"Course sur route",type:"renfoRun"},trail:{name:"Trail",type:"renfoRun"},tri:{name:"Triathlon",type:"renfoTri"},ski:{name:"Ski de rando",type:"ski"},cali:{name:"Callisthénie",type:"calisthenie"},yoga:{name:"Yoga",type:"flow"},pil:{name:"Pilates",type:"pilates"}};
 let COACH=null;try{COACH=JSON.parse(store.get("coach","null"))}catch{}
 function importHash(){ // import des données via le lien #coach=... (reste sur l'appareil, jamais envoyé à un serveur)
   const m=location.hash.match(/^#coach=([A-Za-z0-9_-]+)/);if(!m)return false;
@@ -1119,6 +1259,7 @@ function recommend(d,isToday){
   if(D.mob)return {type:"recup",min:20,why:`Coros prévoit « ${D.mob.t} » : voici une séance guidée de récupération et mobilité.`};
   if(N.hard)return {type:"gainage",min:15,why:"Séance intense demain : gainage court, sans fatiguer les jambes."};
   const n=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5);
+  if(n%2&&myObj.includes("yoga"))return {type:(n>>1)%2?"hatha":"yin",min:25,why:"Jour sans renforcement : yoga doux ou yin pour récupérer et gagner en mobilité."};
   if(n%2)return {type:(n>>1)%2?"mobilite":"equilibre",min:20,why:"On alterne : un jour de renforcement, un jour de mobilité ou d'équilibre, pour laisser récupérer muscles et tendons."};
   const objs=myObj.length?myObj:["route"],pick=objs[(n>>1)%objs.length];
   const fresh=isToday&&rec>=90&&ratio<1.05;
@@ -1558,13 +1699,13 @@ document.addEventListener("keydown",e=>{
 });
 // ---------- Partage ----------
 const BASE=location.origin+location.pathname;
-function sessionLink(){const q=new URLSearchParams({s:$("sType").value,m:$("sMin").value,tr:$("sTr").value});if(myEq.length)q.set("eq",myEq.join(","));return BASE+"?"+q}
+function sessionLink(){const q=new URLSearchParams({s:$("sType").value,m:$("sMin").value,tr:$("sTr").value,lv:LVL});if(myEq.length)q.set("eq",myEq.join(","));return BASE+"?"+q}
 let shMode="app";
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";sc.onload=ok;sc.onerror=ko;document.head.append(sc)})}
 function renderShare(){
   const url=shMode==="session"?sessionLink():BASE;$("shUrl").value=url;
   for(const b of $("shMode").children)b.classList.toggle("on",b.dataset.m===shMode);
-  $("shDesc").textContent=shMode==="session"?`${TYPES[$("sType").value].name}, ${$("sMin").value} minutes`+(myEq.length?`, avec ${myEq.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}`:"")+". La personne l'ouvre directement, prête à démarrer.":"Coach Yoga Live : séances guidées à la voix, mannequin 3D et corrections par la caméra. Gratuit, sans compte.";
+  $("shDesc").textContent=shMode==="session"?`${TYPES[$("sType").value].name}, niveau ${["","débutant","intermédiaire","avancé"][LVL]}, ${$("sMin").value} minutes`+(myEq.length?`, avec ${myEq.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}`:"")+". La personne l'ouvre directement, prête à démarrer.":"Coach Yoga Live : séances guidées à la voix, mannequin 3D et corrections par la caméra. Gratuit, sans compte.";
   $("shQR").replaceChildren();loadQR().then(()=>{const q=qrcode(0,"M");q.addData(url);q.make();$("shQR").innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}).catch(()=>{$("shQR").hidden=true});
 }
 function openShare(mode){shMode=mode;renderShare();try{$("shareDlg").showModal()}catch{$("shareDlg").setAttribute("open","")}}
@@ -1576,7 +1717,7 @@ $("shSend").onclick=async()=>{const url=$("shUrl").value,text=shMode==="session"
 $("shSend").hidden=false;
 // ouverture d'une séance partagée : ?s=type&m=minutes&tr=transitions&eq=matériel
 (()=>{const q=new URLSearchParams(location.search);if(!q.get("s")||!TYPES[q.get("s")])return;
-  $("sType").value=q.get("s");const m=+q.get("m");if(m>=5&&m<=60)$("sMin").value=m;if([...$("sTr").options].some(o=>o.value===q.get("tr")))$("sTr").value=q.get("tr");
+  $("sType").value=q.get("s");const m=+q.get("m");if(m>=5&&m<=60)$("sMin").value=m;if([...$("sTr").options].some(o=>o.value===q.get("tr")))$("sTr").value=q.get("tr");if(["1","2","3"].includes(q.get("lv"))){LVL=+q.get("lv");store.set("sLvl",LVL)}
   const eq=(q.get("eq")||"").split(",").filter(x=>EQUIP[x]);if(eq.length){for(const l of $("sEq").children){const c=l.querySelector("input");c.checked=eq.includes(c.value);l.classList.toggle("on",c.checked)}myEq=eq;store.set("sEq",myEq.join(","))}
   history.replaceState(null,"",location.pathname+location.hash);window.__sharedSession=true;planPreview()})();
 setTab(window.__sharedSession?"session":(COACH?"plan":(store.get("tab","session")==="plan"?"plan":"session")));
