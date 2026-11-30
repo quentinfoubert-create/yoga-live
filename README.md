@@ -22,7 +22,7 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 
 **Vidéos IA** (`videos/`) : banque constituée progressivement et gratuitement (FLUX.1-schnell puis LTX-Video sur Hugging Face, quota gratuit). Chaque clip est relu image par image et n'est publié que si l'exécution est correcte ; sinon l'appli garde la silhouette animée. Personnes fictives. File d'attente : `videos/jobs.json`, outil : `tools/genvideo.py`.
 
-**Mannequin 3D** : 56 postures sont représentées par un mannequin articulé en 3D (animé au rythme de la voix, orientable du doigt), grâce à [mannequin.js](https://github.com/boytchev/mannequin.js) de Pavel Boytchev (GPL-3.0, copie modifiée dans `vendor/mannequin`, voir `vendor/mannequin/NOTICE.md`). Angles des postures : `poses3d.js`, rendu : `mq3d.js`. Les exercices dont le matériel est essentiel gardent leur illustration dessinée.
+**Mannequin 3D** : 57 postures sont représentées par un mannequin articulé en 3D (animé au rythme de la voix, orientable du doigt), grâce à [mannequin.js](https://github.com/boytchev/mannequin.js) de Pavel Boytchev (GPL-3.0, copie modifiée dans `vendor/mannequin`, voir `vendor/mannequin/NOTICE.md`). Angles des postures : `poses3d.js`, rendu : `mq3d.js`. Les exercices dont le matériel est essentiel gardent leur illustration dessinée.
 
 ## Licence
 
