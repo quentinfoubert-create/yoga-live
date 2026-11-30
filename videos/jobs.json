@@ -384,6 +384,120 @@
       "view": "front view",
       "image": "hanging from a pull-up bar with straight arms, feet off the floor",
       "motion": "she hangs calmly from the bar, shoulders slightly engaged, breathing"
+    },
+    {
+      "k": "upSalute",
+      "view": "exact side profile view",
+      "image": "standing tall with feet together, arms raised overhead, palms facing each other",
+      "motion": "she inhales and sweeps the arms up overhead, then lowers them, calm breathing"
+    },
+    {
+      "k": "halfLift",
+      "view": "exact side profile view",
+      "image": "in a standing half forward fold: hips hinged, flat back parallel to the floor, hands on the shins",
+      "motion": "she holds the half lift with a long flat back, calm breathing"
+    },
+    {
+      "k": "chaturanga",
+      "view": "exact side profile view",
+      "image": "in a low plank: elbows bent at 90 degrees hugging the ribs, body straight and hovering just above the mat",
+      "motion": "she lowers slowly from high plank to low plank with elbows close to the body, body straight"
+    },
+    {
+      "k": "upDog",
+      "view": "exact side profile view",
+      "image": "in upward-facing dog: arms straight, chest lifted and open, tops of the feet on the mat, thighs lifted off the mat",
+      "motion": "she holds upward-facing dog, shoulders down, chest open, calm breathing"
+    },
+    {
+      "k": "warrior1",
+      "view": "exact side profile view",
+      "image": "in Warrior I: front knee bent at 90 degrees above the ankle, back leg straight with heel down, hips facing forward, arms raised overhead",
+      "motion": "she holds Warrior I steadily with calm breathing"
+    },
+    {
+      "k": "revWarrior",
+      "view": "front view",
+      "image": "in reverse warrior: front knee bent, back hand resting on the back leg, front arm reaching up and back overhead",
+      "motion": "she holds reverse warrior, side body long, calm breathing"
+    },
+    {
+      "k": "seatedFold",
+      "view": "exact side profile view",
+      "image": "sitting with legs straight in front, folding forward from the hips with a long back, hands toward the feet",
+      "motion": "she breathes slowly in a seated forward fold, back long"
+    },
+    {
+      "k": "happyBaby",
+      "view": "exact side profile view",
+      "image": "lying on her back, knees pulled toward the armpits, hands holding the outer edges of the feet, soles facing the ceiling",
+      "motion": "she gently rocks side to side in happy baby pose"
+    },
+    {
+      "k": "legsWall",
+      "view": "exact side profile view",
+      "image": "lying on her back with the buttocks close to a wall and both straight legs resting up the wall, arms open",
+      "motion": "she rests with legs up the wall, breathing slowly"
+    },
+    {
+      "k": "hundred",
+      "view": "exact side profile view",
+      "image": "lying on her back with head and shoulders curled up, legs lifted in tabletop, straight arms hovering beside the hips",
+      "motion": "she pumps her straight arms up and down in small quick beats, Pilates hundred, head and shoulders lifted"
+    },
+    {
+      "k": "rollUp",
+      "view": "exact side profile view",
+      "image": "lying on her back with arms extended overhead",
+      "motion": "she performs a slow Pilates roll up: curls up vertebra by vertebra to a seated forward reach, then rolls back down"
+    },
+    {
+      "k": "slStretch",
+      "view": "exact side profile view",
+      "image": "lying on her back, head and shoulders lifted, one knee pulled to the chest, the other leg extended at 45 degrees",
+      "motion": "she performs Pilates single leg stretch, switching legs smoothly with head and shoulders lifted"
+    },
+    {
+      "k": "dlStretch",
+      "view": "exact side profile view",
+      "image": "lying on her back, head and shoulders lifted, both knees hugged to the chest",
+      "motion": "she performs Pilates double leg stretch: extends arms overhead and legs at 45 degrees, then hugs the knees back"
+    },
+    {
+      "k": "spineStretch",
+      "view": "exact side profile view",
+      "image": "sitting tall with legs straight and slightly apart, arms extended forward at shoulder height",
+      "motion": "she rounds the spine forward reaching toward the feet, then rolls back up to sitting tall"
+    },
+    {
+      "k": "legCircles",
+      "view": "exact side profile view",
+      "image": "lying on her back, one leg straight up toward the ceiling, the other leg straight on the mat",
+      "motion": "she draws small controlled circles with the raised leg, pelvis still"
+    },
+    {
+      "k": "sideKick",
+      "view": "front view",
+      "image": "lying on her side with the head resting on one hand, legs straight and stacked",
+      "motion": "she swings the top leg forward and back in a controlled way, torso still"
+    },
+    {
+      "k": "swimming",
+      "view": "exact side profile view",
+      "image": "lying on her stomach, arms extended forward, arms and legs slightly lifted off the mat",
+      "motion": "she flutters opposite arms and legs in small quick alternating beats, Pilates swimming"
+    },
+    {
+      "k": "teaser",
+      "view": "exact side profile view",
+      "image": "balancing on the sit bones in a V shape: legs straight and lifted at 45 degrees, arms reaching parallel to the legs, back long",
+      "motion": "she holds the Pilates teaser balance steadily, chest open"
+    },
+    {
+      "k": "saw",
+      "view": "front view",
+      "image": "sitting with legs wide and straight, arms open to the sides at shoulder height",
+      "motion": "she twists the torso and reaches one hand toward the opposite foot, returns to center and switches sides"
     }
   ],
   "status": {
