@@ -31,3 +31,9 @@ Coach Yoga Live est distribué sous licence **GPL-3.0** (voir `LICENSE`).
 **Grand écran et partage** : bouton « Grand écran » (touche F) pour un ordinateur ou une télévision, raccourcis clavier en séance (espace : pause, flèches : étape précédente ou suivante, Échap : quitter). Bouton « Partager » : lien de l'appli ou d'une séance précise (`?s=type&m=minutes&tr=transitions&eq=matériel`), avec QR code ; aucune donnée personnelle n'est incluse. L'appli est installable sur l'écran d'accueil (`manifest.webmanifest`).
 
 **Niveaux** : débutant, intermédiaire ou avancé. Le niveau change les postures proposées (ex. planche basse et chien tête en haut à partir d'intermédiaire, teaser en avancé), ajoute des consignes adaptées (version facilitée ou progression) et règle le temps de récupération entre les postures.
+
+## Application smartphone
+
+- **Android** : une application (APK) est compilée automatiquement par GitHub Actions (`.github/workflows/android.yml`, enveloppe [Capacitor](https://capacitorjs.com/) dans `app/`) à chaque mise à jour du site, et publiée dans les Releases. Lien de téléchargement stable : https://github.com/quentinfoubert-create/yoga-live/releases/latest/download/coach-yoga-live.apk. Le site, les voix et les vidéos publiées sont inclus ; la caméra (MediaPipe) et le mannequin 3D se chargent depuis Internet. Signature : secrets `ANDROID_KEYSTORE_B64` et `ANDROID_KEYSTORE_PASSWORD` (sans eux, clé temporaire à chaque compilation).
+- **iPhone** : Safari → Partager → « Sur l'écran d'accueil » (application web en plein écran). Une application dans l'App Store demanderait un compte Apple Developer payant.
+- Bouton « Installer » sur le site : instructions selon le téléphone et QR code de téléchargement.
