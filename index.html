@@ -981,6 +981,7 @@ const POSES={
     entry:"Prends la corde, poignées à hauteur des hanches. Petits sauts, sur l'avant des pieds.",
     cues:["Saute bas, juste assez pour passer la corde","Coudes près du corps, ce sont les poignets qui tournent","Garde un rythme que tu peux tenir en respirant","Si tu t'emmêles, souris et repars"]},
   goblet:{name:"Squat goblet",view:"profil",need:"halteres",best:true,reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:105,bad:"Descends un peu plus bas, cuisses vers l'horizontale"},
+    rules:s=>[vert("Buste",s.fH,s.fS,55,"Garde la poitrine haute et le dos long")],
     entry:"Tiens un haltère contre la poitrine, pieds un peu plus larges que le bassin, pointes légèrement ouvertes.",
     rhythm:{inn:3,out:2,inTxt:"Descends, poitrine haute",outTxt:"Remonte, pousse dans les talons"}},
   row:{name:"Rowing penché",view:"profil",best:true,need:"halteres",
@@ -988,9 +989,11 @@ const POSES={
     rhythm:{inn:2,out:2,inTxt:"Tire les coudes vers l'arrière",outTxt:"Redescends lentement"},
     rules:s=>[ang("Buste penché",s.fS,s.fH,s.fK,70,145,"Redresse un peu le buste","Penche un peu plus le buste, dos long")]},
   press:{name:"Développé épaules",view:"face",need:"halteres",best:true,reps:{pts:s=>[s.fS,s.fE,s.fW],dir:"max",start:120,back:105,good:158,bad:"Tends complètement les bras en haut"},
+    rules:s=>[vert("Buste droit",s.fH,s.fS,15,"Reste droit, sans te pencher sur le côté")],
     entry:"Debout, un haltère dans chaque main à hauteur des épaules, abdos doucement engagés.",
     rhythm:{inn:2,out:2,inTxt:"Pousse vers le ciel",outTxt:"Redescends à hauteur d'épaules"}},
   revlunge:{name:"Fente arrière",view:"profil",sided:true,need:"halteres",reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:110,bad:"Descends un peu plus, genou arrière vers le sol"},
+    rules:s=>[vert("Buste droit",s.fH,s.fS,25,"Garde le buste bien droit")],
     entry:s=>`Debout, un haltère dans chaque main. À chaque répétition, recule le pied ${s.bn} et descends le genou vers le sol.`,
     rhythm:{inn:3,out:2,inTxt:"Recule et descends",outTxt:"Reviens debout"}},
   bandpull:{name:"Écarté à la bande",view:"face",need:"bande",
@@ -1086,7 +1089,8 @@ const POSES={
   airSquat:{name:"Squat au poids du corps",view:"profil",best:true,
     entry:"Pieds largeur d'épaules, pointes légèrement ouvertes, bras tendus devant toi.",
     rhythm:{inn:2,out:1,inTxt:"Descends, poids dans les talons",outTxt:"Remonte"},
-    reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:100,bad:"Descends un peu plus bas, cuisses vers l'horizontale"}},
+    reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:100,bad:"Descends un peu plus bas, cuisses vers l'horizontale"},
+    rules:s=>[vert("Buste",s.fH,s.fS,55,"Garde la poitrine haute et le dos long")]},
   pushup:{name:"Pompes",view:"profil",best:true,
     entry:"Mains un peu plus larges que les épaules, corps gainé de la tête aux talons. Sur les genoux si besoin.",
     rhythm:{inn:2,out:1,inTxt:"Descends lentement",outTxt:"Pousse"},
@@ -1099,7 +1103,8 @@ const POSES={
   invRow:{name:"Rowing australien",view:"profil",best:true,need:"barre",
     entry:"Sous une barre basse et solide, corps tendu, talons au sol. Tire la poitrine vers la barre.",
     rhythm:{inn:2,out:2,inTxt:"Tire la poitrine vers la barre",outTxt:"Redescends lentement"},
-    reps:{pts:s=>[s.fS,s.fE,s.fW],dir:"min",start:140,back:155,good:95,bad:"Tire un peu plus, poitrine jusqu'à la barre"}},
+    reps:{pts:s=>[s.fS,s.fE,s.fW],dir:"min",start:140,back:155,good:95,bad:"Tire un peu plus, poitrine jusqu'à la barre"},
+    rules:s=>[ang("Corps gainé",s.fS,s.fH,s.fA,155,200,"Gaine-toi : corps droit des épaules aux talons","")]},
   altLunge:{name:"Fentes alternées",view:"profil",
     entry:"Debout, mains sur les hanches. Fais un grand pas en avant, descends le genou arrière vers le sol, puis reviens et change de jambe.",
     rhythm:{inn:2,out:2,inTxt:"Fente, genou vers le sol",outTxt:"Reviens, change de jambe"}},
@@ -1695,7 +1700,7 @@ window.__voiceCorpus=()=>{
    "Bonjour. Installe-toi confortablement, et prends une grande inspiration."].forEach(add);
   Object.values(TYPES).forEach(t=>{for(let m=5;m<=60;m+=5)add(`${t.name}, ${m} minutes.`)});
   for(let n=5;n<=900;n+=5)add(`${n} secondes.`);
-  for(let n=5;n<=150;n+=5)add(`${n} répétitions, c'est bien`);
+  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");
   Object.values(NAMES).forEach(n=>add(`Je ne vois pas ton ${n}`));
   return [...out].map(t=>({t,h:h32(t)}));
 };
@@ -2224,7 +2229,7 @@ function enterTransition(i){
 }
 function enterHold(){
   const st=SES.steps[SES.i],p=POSES[st.k];
-  SES.phase="hold";SES.rt=null;SES.repN=0;SES.lastRepOk=null;SES.t0=performance.now();SES.dur=st.hold;SES.said10=false;SES.cyc=-1;SES.lastCue=performance.now();SES.cueIdx=0;SES.badSince=0;
+  SES.phase="hold";SES.rt=null;SES.repN=0;SES.repTot=0;SES.lastWhy=null;SES.whySaid=null;SES.lastRepOk=null;SES.t0=performance.now();SES.dur=st.hold;SES.said10=false;SES.cyc=-1;SES.lastCue=performance.now();SES.cueIdx=0;SES.badSince=0;
   chime();
   say(`${p.name}${st.side?", côté "+S(st.side).fn:""}. ${st.hold} secondes.${p.rhythm?"":" Respire tranquillement."}`,{cancel:1});
 }
@@ -2240,7 +2245,7 @@ function finish(){
   s.steps.forEach((st,i)=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
     a.textContent=stepLabel(st);const x=s.stats[i];
     b.className="v "+(x.seen>60?(x.ok/x.seen>=0.7?"ok":"bad"):"mut");
-    b.textContent=x.rn?`${x.rok||0}/${x.rn} rép. amples`:x.seen>60?Math.round(100*x.ok/x.seen)+" %":`${st.hold} s`;
+    b.textContent=x.rn?`${x.rok||0} bonne${(x.rok||0)>1?"s":""} rép.`+(x.rn>(x.rok||0)?` (${x.rn-(x.rok||0)} non comptée${x.rn-(x.rok||0)>1?"s":""})`:""):x.seen>60?Math.round(100*x.ok/x.seen)+" %":`${st.hold} s`;
     if(x.rn)b.className="v "+((x.rok||0)/x.rn>=0.7?"ok":"bad");li.append(a,b);ul.append(li)});
   card({k:"Namasté",n:"Séance terminée",t:"Prends un instant pour remarquer comment tu te sens.",fig:"savasana"});
 }
@@ -2254,17 +2259,21 @@ $("rSkip").onclick=()=>{if(!SES)return;if(SES.paused)$("rPause").click();SES.pha
 $("rPrev").onclick=()=>{if(!SES)return;if(SES.paused)$("rPause").click();enterTransition(SES.phase==="hold"?SES.i:Math.max(0,SES.i-1))};
 
 // Suivi des répétitions : amplitude atteinte à chaque mouvement
-function repTrack(lm,st){
+function repTrack(lm,st,ev){
   const p=POSES[st.k],R=p.reps;if(!R)return null;
   let sd=st.side||"L";
   if(!p.sided){const v=ids=>ids.reduce((a,i)=>a+(lm[i].visibility??1),0);sd=v([11,13,23,25,27])>=v([12,14,24,26,28])?"L":"R"}
   const pts=R.pts(S(sd));if(pts.some(i=>(lm[i].visibility??1)<VIS))return null;
   const v=sm("rep"+sd,angle(...pts.map(i=>lm[i])));
-  const T=SES.rt||(SES.rt={phase:"rest",ext:null,count:0});
+  const T=SES.rt||(SES.rt={phase:"rest",ext:null,count:0,good:0});
   const into=R.dir==="min"?v<R.start:v>R.start, out=R.dir==="min"?v>R.back:v<R.back;
-  if(T.phase==="rest"&&into){T.phase="move";T.ext=v}
+  if(T.phase==="rest"&&into){T.phase="move";T.ext=v;T.faultN=0;T.faultMsg=null}
   else if(T.phase==="move"){T.ext=R.dir==="min"?Math.min(T.ext,v):Math.max(T.ext,v);
-    if(out){T.phase="rest";T.count++;return {count:T.count,ok:R.dir==="min"?T.ext<=R.good:T.ext>=R.good,ext:Math.round(T.ext)}}}
+    if(ev&&ev.bad){T.faultN++;T.faultMsg=ev.bad.msg} // défaut de posture pendant le mouvement
+    if(out){T.phase="rest";T.count++;
+      const amp=R.dir==="min"?T.ext<=R.good:T.ext>=R.good, form=T.faultN<3, ok=amp&&form;
+      if(ok)T.good++;
+      return {done:1,count:T.count,good:T.good,ok,why:ok?null:(!amp?R.bad:T.faultMsg),ext:Math.round(T.ext)}}}
   return {live:Math.round(v)};
 }
 function tickSession(now,ev,lm){
@@ -2301,20 +2310,21 @@ function tickSession(now,ev,lm){
     if(!ev.missing){SES.stats[SES.i].seen++;if(ev.allOk)SES.stats[SES.i].ok++}
     if(ev.bad||ev.missing){if(!SES.badSince)SES.badSince=now}
     else if(SES.badSince){SES.badSince=0;if(now-SES.lastCorr<10000&&now-SES.lastPraise>20000){say("Voilà, c'est ça");SES.lastPraise=now}}
-    if(SES.badSince&&now-SES.badSince>2500&&now-SES.lastCorr>9000&&el>5){
+    if(SES.badSince&&now-SES.badSince>2500&&now-SES.lastCorr>9000&&el>5&&!(p.reps&&SES.repTot&&!ev.missing)){
       const m=ev.missing?"Recule un peu, je ne te vois pas entièrement":ev.bad.msg;
       if(say(m)){SES.lastCorr=now;corrected=true}
     }
     if(ev.bad)cueShown=ev.bad.msg;else if(ev.missing)cueShown=`Je ne vois pas ton ${NAMES[ev.missing.missing]}`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
   }
   if(SES.cam&&lm&&p.reps){
-    const r=repTrack(lm,st),x=SES.stats[SES.i];
-    if(r&&r.count){
-      SES.repN=r.count;SES.lastRepOk=r.ok;x.rn=(x.rn||0)+1;if(r.ok)x.rok=(x.rok||0)+1;
-      if(!r.ok&&now-SES.lastCorr>5000){if(say(r.count>1?p.reps.bad:"Belle première. "+p.reps.bad,{cancel:1})){SES.lastCorr=now;corrected=true}}
-      else if(r.ok&&r.count%5===0)say(`${r.count} répétitions, c'est bien`,{cancel:1});
+    const r=repTrack(lm,st,ev),x=SES.stats[SES.i];
+    if(r&&r.done){
+      SES.repN=r.good;SES.repTot=r.count;SES.lastRepOk=r.ok;SES.lastWhy=r.why;x.rn=r.count;x.rok=r.good;
+      if(r.ok){say(String(r.good),{cancel:1});corrected=true}
+      else{const full=r.why!==SES.whySaid||now-SES.lastCorr>8000;if(say(full?"Pas comptée. "+r.why:"Pas comptée.",{cancel:1})){corrected=true;if(full){SES.lastCorr=now;SES.whySaid=r.why}}}
     }
-    if(SES.repN)cueShown=`Répétition ${SES.repN}`+(SES.lastRepOk===false?` · ${p.reps.bad}`:" · ✔ belle amplitude");
+    if(SES.repTot){const miss=SES.repTot-SES.repN;
+      cueShown=`✔ ${SES.repN} bonne${SES.repN>1?"s":""} répétition${SES.repN>1?"s":""}`+(miss?` · ${miss} non comptée${miss>1?"s":""}`:"")+(SES.lastRepOk===false&&SES.lastWhy?` · ${SES.lastWhy}`:"")}
   }
   if(!p.rhythm&&p.cues&&!corrected&&now-SES.lastCue>(p.cueEvery||15)*1000&&now-SES.lastCorr>6000&&rem>8){
     if(say(p.cues[SES.cueIdx%p.cues.length])){SES.lastCue=now;SES.lastCueTxt=p.cues[SES.cueIdx%p.cues.length];SES.cueIdx++}
@@ -2322,9 +2332,9 @@ function tickSession(now,ev,lm){
   if(!SES.said10&&rem<=10&&SES.dur>=30){SES.said10=true;if(!p.rhythm)say("Encore dix secondes")}
   $("rCue").textContent=cueShown||SES.lastCueTxt||(p.view==="sol"?"Respire tranquillement":"");
   renderChecks($("rChecks"),SES.cam?ev:null);
-  card(SES.cam?{banner:1,n:stepLabel(st),c:Math.ceil(rem)+" s",t:nextTxt}
+  card(SES.cam?{banner:1,n:stepLabel(st),c:Math.ceil(rem)+" s",t:p.reps&&SES.repTot?`${SES.repN} bonne${SES.repN>1?"s":""} répétition${SES.repN>1?"s":""} · ${nextTxt}`:nextTxt}
               :{k:"Tiens la posture",n:stepLabel(st),t:cueShown||SES.lastCueTxt||txt(p.entry,sd||S("L")),c:Math.ceil(rem)+" s",fig:st.k,side:st.side});
-  if(rem<=0){chime(true);nextStep()}
+  if(rem<=0){if(SES.cam&&p.reps&&SES.repTot)say(`${SES.repN} répétition${SES.repN>1?"s":""} bien faite${SES.repN>1?"s":""}.`,{cancel:1});chime(true);nextStep()}
 }
 
 // ======================================================================

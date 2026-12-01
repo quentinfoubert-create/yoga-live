@@ -16,7 +16,7 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 
 **Illustrations** : chaque posture est représentée par une silhouette générée (SVG), en miroir pour le côté droit, avec le matériel dessiné.
 
-**Corrections en direct** (caméra) : alignement des postures tenues, et pour les exercices dynamiques (squat goblet, fente arrière, soulevé de terre sur une jambe, développé, pont sur une jambe) comptage des répétitions et contrôle de l'amplitude. Mode paysage adapté au téléphone posé à 2–3 m.
+**Corrections en direct** (caméra) : alignement des postures tenues, et pour les exercices dynamiques (squat goblet, fente arrière, soulevé de terre sur une jambe, développé, pont sur une jambe) comptage à voix haute des seules répétitions bien exécutées (amplitude suffisante et pas de défaut de posture pendant le mouvement : buste, gainage) ; les autres sont annoncées « pas comptée » avec la raison. Mode paysage adapté au téléphone posé à 2–3 m.
 
 **Voix** : deux voix naturelles pré-enregistrées avec [Piper](https://github.com/OHF-Voice/piper1-gpl), Pierre (UPMC, CC-BY-SA 4.0) et Siwis (SIWIS, CC-BY 4.0), au choix dans « Séance » (voir `audio/README.md`, outil `tools/genaudio.py`). Les voix de l'appareil restent disponibles et servent de repli pour toute phrase non enregistrée.
 
