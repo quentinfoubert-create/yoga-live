@@ -8,12 +8,6 @@
       "motion": "she performs slow controlled bodyweight squats: she sits back and down until her thighs are parallel to the floor with heels flat and back straight, then stands back up"
     },
     {
-      "k": "warrior2",
-      "view": "front view",
-      "image": "holding the yoga pose Warrior II: feet wide apart, left knee bent at 90 degrees above the left ankle, right leg straight, arms extended horizontally to the sides at shoulder height, torso upright",
-      "motion": "she holds the Warrior II pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
-    },
-    {
       "k": "mountain",
       "view": "front view",
       "image": "standing tall in yoga mountain pose, feet hip-width apart, arms relaxed along the body, shoulders down",
@@ -498,6 +492,12 @@
       "view": "front view",
       "image": "sitting with legs wide and straight, arms open to the sides at shoulder height",
       "motion": "she twists the torso and reaches one hand toward the opposite foot, returns to center and switches sides"
+    },
+    {
+      "k": "warrior2",
+      "view": "front view",
+      "image": "holding the yoga pose Warrior II, hips and torso facing the camera: very wide stance, left foot pointing to the left side, left knee deeply bent at a right angle directly above the left ankle with the left thigh parallel to the floor, right leg completely straight, arms extended horizontally to the sides at shoulder height, head turned to the left looking over the left hand, torso upright and centered",
+      "motion": "she holds the Warrior II pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
     }
   ],
   "status": {
@@ -507,6 +507,14 @@
         "2026-11-28 essai dos arrondi et mains sur les genoux"
       ],
       "accepted": "2026-11-28"
+    },
+    "warrior2": {
+      "tries": 2,
+      "notes": [
+        "2026-12-01 essai 1 posture de la déesse (deux genoux fléchis) ; essai 2 genou avant à peine fléchi, regard face caméra",
+        "2026-12-01 essai 2 : encore la déesse ; posture qui dérive, tête coupée",
+        "2026-12-01 LTX confond avec la déesse : repoussé en fin de file"
+      ]
     }
   }
 }
