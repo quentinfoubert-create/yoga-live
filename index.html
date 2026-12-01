@@ -863,46 +863,46 @@ const FLOW={
 // Types de séances : hold = tenue de base (s) ; core = bloc répétable ; opt = retiré si peu de temps ; rest = absorbe le temps restant
 const TYPES={
   mobilite:{name:"Mobilité douce : hanches et dos",desc:"Délier le dos et ouvrir les hanches, sans effort intense.",items:[
-    {k:"breath",hold:60,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:45},{k:"dog",hold:45,core:1},{k:"lowlunge",hold:45,core:1},
-    {k:"pigeon",hold:60},{k:"twist",hold:45,opt:1},{k:"hamstring",hold:45,opt:1},{k:"fish",hold:60,eq:"brique",opt:1},{k:"savasana",hold:120,rest:1}]},
+    {k:"breath",hold:60,opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:45,alt:["puppy"]},{k:"dog",hold:45,core:1,alt:["dolphin"]},{k:"lowlunge",hold:45,core:1,alt:["lizard","crescent"]},
+    {k:"pigeon",hold:60,alt:["figure4"]},{k:"twist",hold:45,opt:1,alt:["spineTwist"]},{k:"hamstring",hold:45,opt:1,alt:["seatedFold","pyramid"]},{k:"fish",hold:60,eq:"brique",opt:1},{k:"savasana",hold:120,rest:1}]},
   renfo:{name:"Renforcement et gainage",desc:"Jambes, haut du corps et gainage, en circuit avec des temps de récupération.",items:[
     {k:"mountain",hold:30},
-    {k:"jump",hold:40,core:1,eq:"corde",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},{k:"row",hold:40,core:1,eq:"halteres",opt:1},
-    {k:"warrior2",hold:40,core:1},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"press",hold:40,core:1,eq:"halteres",opt:1},
-    {k:"bandpull",hold:40,core:1,eq:"bande",opt:1},{k:"monster",hold:40,core:1,eq:"elastique",opt:1},{k:"plank",hold:30,core:1},
-    {k:"child",hold:40},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"bridge",hold:40},{k:"dog",hold:40,opt:1},{k:"cobra",hold:30,opt:1},{k:"savasana",hold:90,rest:1}]},
+    {k:"jump",hold:40,core:1,eq:"corde",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet",alt:["wallsit","airSquat"]}},{k:"row",hold:40,core:1,eq:"halteres",opt:1},
+    {k:"warrior2",hold:40,core:1,alt:["altLunge","crescent"]},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"press",hold:40,core:1,eq:"halteres",opt:1},
+    {k:"bandpull",hold:40,core:1,eq:"bande",opt:1},{k:"monster",hold:40,core:1,eq:"elastique",opt:1},{k:"plank",hold:30,core:1,alt:["legPullFront","mountainCl"]},
+    {k:"child",hold:40,alt:["puppy"]},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"bridge",hold:40,alt:["slBridge","shoulderBridge"]},{k:"dog",hold:40,opt:1,alt:["dolphin"]},{k:"cobra",hold:30,opt:1,alt:["superman","locust"]},{k:"savasana",hold:90,rest:1}]},
   equilibre:{name:"Équilibre et ancrage",desc:"Stabilité, proprioception et concentration.",items:[
-    {k:"mountain",hold:40},{k:"tree",hold:40,core:1},{k:"warrior2",hold:40,core:1},{k:"triangle",hold:40,core:1},
-    {k:"mountain",hold:30,opt:1},{k:"fold",hold:40,opt:1},{k:"breath",hold:45,opt:1},{k:"savasana",hold:90,rest:1}]},
+    {k:"mountain",hold:40},{k:"tree",hold:40,core:1,alt:["eagle","slBalance"]},{k:"warrior2",hold:40,core:1,alt:["warrior3","crescent"]},{k:"triangle",hold:40,core:1,alt:["halfMoon","pyramid"]},
+    {k:"mountain",hold:30,opt:1},{k:"fold",hold:40,opt:1,alt:["pyramid"]},{k:"breath",hold:45,opt:1},{k:"savasana",hold:90,rest:1}]},
   recup:{name:"Récupération course / ski de rando",desc:"Fléchisseurs de hanche, fessiers, ischios et mollets après l'effort.",items:[
-    {k:"breath",hold:45,opt:1},{k:"rollCalves",hold:60,eq:"rouleau",opt:1},{k:"gunLegs",hold:90,eq:"pistolet",opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"dog",hold:45},{k:"lowlunge",hold:50,core:1},{k:"pigeon",hold:60,core:1},
-    {k:"hamstring",hold:50,core:1},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"butterfly",hold:60,opt:1},{k:"twist",hold:45},{k:"savasana",hold:120,rest:1}]},
+    {k:"breath",hold:45,opt:1},{k:"rollCalves",hold:60,eq:"rouleau",opt:1},{k:"gunLegs",hold:90,eq:"pistolet",opt:1},{k:"bandshoulder",hold:45,eq:"bande",opt:1},{k:"catcow",hold:60},{k:"dog",hold:45,alt:["puppy"]},{k:"lowlunge",hold:50,core:1,alt:["lizard"]},{k:"pigeon",hold:60,core:1,alt:["figure4"]},
+    {k:"hamstring",hold:50,core:1,alt:["seatedFold"]},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"butterfly",hold:60,opt:1,alt:["malasana"]},{k:"twist",hold:45,alt:["figure4"]},{k:"savasana",hold:120,rest:1}]},
   soir:{name:"Détente du soir",desc:"Postures au sol, respiration lente, pour bien dormir.",items:[
-    {k:"breath",hold:90},{k:"ballFoot",hold:60,eq:"balle",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:60,core:1},{k:"butterfly",hold:60,core:1},{k:"twist",hold:60,opt:1},
-    {k:"hamstring",hold:50,opt:1},{k:"fish",hold:90,eq:"brique",opt:1},{k:"savasana",hold:180,rest:1},{k:"breath",hold:60,opt:1}]},
+    {k:"breath",hold:90},{k:"ballFoot",hold:60,eq:"balle",opt:1},{k:"catcow",hold:60},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"child",hold:60,core:1,alt:["puppy"]},{k:"butterfly",hold:60,core:1},{k:"twist",hold:60,opt:1,alt:["figure4"]},
+    {k:"hamstring",hold:50,opt:1,alt:["legsWall"]},{k:"fish",hold:90,eq:"brique",opt:1},{k:"savasana",hold:180,rest:1},{k:"breath",hold:60,opt:1}]},
   activation:{name:"Activation avant course",desc:"Réveiller hanches, chevilles et gainage sans fatiguer : veille ou matin de course.",items:[
     {k:"legSwings",hold:30},{k:"ankleMob",hold:30,opt:1},{k:"clam",hold:30,eq:"elastique",opt:1},{k:"monster",hold:30,eq:"elastique",opt:1},
-    {k:"deadbug",hold:30,core:1},{k:"slBalance",hold:30,core:1},{k:"pogo",hold:20,opt:1},{k:"breath",hold:30,rest:1}]},
+    {k:"deadbug",hold:30,core:1,alt:["birddog"]},{k:"slBalance",hold:30,core:1,alt:["warrior3"]},{k:"pogo",hold:20,opt:1},{k:"breath",hold:30,rest:1}]},
   renfoRun:{name:"Renfo coureur et trail",desc:"Mollets, fessiers, ischios et gainage : prévention des blessures et économie de course.",items:[
-    {k:"legSwings",hold:30},{k:"calfRaise",hold:45,core:1},{k:"slBridge",hold:40,core:1},{k:"slRDL",hold:40,core:1},{k:"sideplank",hold:30,core:1},
-    {k:"wallsit",hold:40,core:1},{k:"pogo",hold:20,opt:1},{k:"deadbug",hold:40,opt:1},{k:"monster",hold:40,eq:"elastique",opt:1},
-    {k:"lowlunge",hold:40},{k:"hamstring",hold:40,opt:1},{k:"savasana",hold:60,rest:1}]},
+    {k:"legSwings",hold:30},{k:"calfRaise",hold:45,core:1},{k:"slBridge",hold:40,core:1,alt:["shoulderBridge"]},{k:"slRDL",hold:40,core:1,alt:["warrior3"]},{k:"sideplank",hold:30,core:1,alt:["sideLift"]},
+    {k:"wallsit",hold:40,core:1,alt:["chair","airSquat"]},{k:"pogo",hold:20,opt:1},{k:"deadbug",hold:40,opt:1,alt:["birddog","hollow"]},{k:"monster",hold:40,eq:"elastique",opt:1},
+    {k:"lowlunge",hold:40,alt:["lizard","crescent"]},{k:"hamstring",hold:40,opt:1,alt:["pyramid"]},{k:"savasana",hold:60,rest:1}]},
   renfoTri:{name:"Renfo triathlète",desc:"Épaules et dos pour la nage, gainage pour le vélo, hanches et mollets pour la course.",items:[
-    {k:"catcow",hold:40},{k:"ytw",hold:40,core:1},{k:"extRot",hold:40,core:1,eq:"bande",opt:1},{k:"bandpull",hold:40,core:1,eq:"bande",opt:1},
-    {k:"plank",hold:30,core:1},{k:"sideplank",hold:30,core:1},{k:"slBridge",hold:40,core:1},{k:"calfRaise",hold:40,opt:1},{k:"deadbug",hold:40,opt:1},
-    {k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
+    {k:"catcow",hold:40},{k:"ytw",hold:40,core:1,alt:["swimming","locust"]},{k:"extRot",hold:40,core:1,eq:"bande",opt:1},{k:"bandpull",hold:40,core:1,eq:"bande",opt:1},
+    {k:"plank",hold:30,core:1,alt:["legPullFront"]},{k:"sideplank",hold:30,core:1,alt:["sideLift"]},{k:"slBridge",hold:40,core:1,alt:["shoulderBridge"]},{k:"calfRaise",hold:40,opt:1},{k:"deadbug",hold:40,opt:1,alt:["birddog"]},
+    {k:"child",hold:40,alt:["puppy"]},{k:"savasana",hold:60,rest:1}]},
   gainage:{name:"Gainage express",desc:"Un tronc solide en peu de temps, sans fatiguer les jambes.",items:[
-    {k:"catcow",hold:30,opt:1},{k:"plank",hold:30,core:1},{k:"sideplank",hold:25,core:1},{k:"deadbug",hold:40,core:1},{k:"birddog",hold:40,core:1},
-    {k:"bridge",hold:30,core:1},{k:"child",hold:40},{k:"breath",hold:30,rest:1}]},
+    {k:"catcow",hold:30,opt:1},{k:"plank",hold:30,core:1,alt:["legPullFront","mountainCl"]},{k:"sideplank",hold:25,core:1,alt:["sideLift"]},{k:"deadbug",hold:40,core:1,alt:["hollow","scissors"]},{k:"birddog",hold:40,core:1,alt:["swimming"]},
+    {k:"bridge",hold:30,core:1,alt:["slBridge","shoulderBridge"]},{k:"child",hold:40},{k:"breath",hold:30,rest:1}]},
   ski:{name:"Prépa ski de rando",desc:"Cuisses, équilibre et mollets pour les montées et les descentes.",items:[
-    {k:"legSwings",hold:30},{k:"wallsit",hold:45,core:1},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},
-    {k:"slBalance",hold:30,core:1},{k:"calfRaise",hold:40,core:1},{k:"sideplank",hold:30,core:1},{k:"pogo",hold:20,opt:1},
-    {k:"lowlunge",hold:40},{k:"pigeon",hold:45,opt:1},{k:"savasana",hold:60,rest:1}]},
+    {k:"legSwings",hold:30},{k:"wallsit",hold:45,core:1,alt:["chair","airSquat"]},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},
+    {k:"slBalance",hold:30,core:1,alt:["warrior3","eagle"]},{k:"calfRaise",hold:40,core:1},{k:"sideplank",hold:30,core:1},{k:"pogo",hold:20,opt:1},
+    {k:"lowlunge",hold:40,alt:["lizard"]},{k:"pigeon",hold:45,opt:1,alt:["figure4"]},{k:"savasana",hold:60,rest:1}]},
   calisthenie:{name:"Callisthénie",desc:"Circuit au poids du corps : pousser, tirer, jambes, gainage. Des versions plus faciles sont proposées à chaque exercice.",items:[
     {k:"jacks",hold:40},{k:"airSquat",hold:40,core:1},{k:"pushup",hold:40,core:1},{k:"pullup",hold:30,core:1,eq:"barre",opt:1},
-    {k:"invRow",hold:40,core:1,eq:"barre",opt:1},{k:"altLunge",hold:40,core:1},{k:"dips",hold:40,core:1},{k:"hollow",hold:30,core:1},
-    {k:"mountainCl",hold:30,core:1,opt:1},{k:"pikePush",hold:30,opt:1},{k:"burpee",hold:30,opt:1},{k:"deadHang",hold:30,eq:"barre",opt:1},
-    {k:"superman",hold:30,opt:1},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
+    {k:"invRow",hold:40,core:1,eq:"barre",opt:1},{k:"altLunge",hold:40,core:1},{k:"dips",hold:40,core:1},{k:"hollow",hold:30,core:1,alt:["boat","legPullFront"]},
+    {k:"mountainCl",hold:30,core:1,opt:1,alt:["burpee"]},{k:"pikePush",hold:30,opt:1},{k:"burpee",hold:30,opt:1},{k:"deadHang",hold:30,eq:"barre",opt:1},
+    {k:"superman",hold:30,opt:1,alt:["locust","swimming"]},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
   flow:{name:"Yoga flow (salutations)",desc:"Enchaînements dynamiques sur la respiration : salutations au soleil puis guerriers.",items:[
     {k:"breath",hold:40,opt:1},{k:"mountain",hold:30},{k:"upSalute",hold:20,core:1},{k:"fold",hold:25,core:1},{k:"halfLift",hold:15,core:1},
     {k:"plank",hold:20,core:1,max:1},{k:"chaturanga",hold:10,core:1,min:2},{k:"cobra",hold:20,core:1,max:1,alt:["sphinx"]},{k:"upDog",hold:15,core:1,min:2},{k:"dog",hold:35,core:1,alt:["dolphin"]},
@@ -1210,11 +1210,11 @@ const PMIN={warrior3:2,halfMoon:2,eagle:2,camel:3,dolphin:2,boat:2,crissCross:2,
 // Tirage reproductible (graine) : même graine = même séance, utile pour le partage
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let VSEED=Math.floor(Math.random()*1e6)+1;
-function pickVariants(items,lvl,seed,type){
+function pickVariants(items,lvl,seed,type,eq=[]){
   if(!seed)return items;const r=rng(seed+[...type].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),used=new Set(items.map(x=>x.k));
   return items.map(x=>{if(!x.alt)return x;
-    const c=[x.k,...x.alt].filter(k=>POSES[k]&&(PMIN[k]||1)<=lvl&&(k===x.k||!used.has(k)));
-    const k=c[Math.floor(r()*c.length)];used.add(k);return k===x.k?x:{...x,k}})}
+    const c=[x.k,...x.alt].filter(k=>POSES[k]&&(!POSES[k].need||eq.includes(POSES[k].need))&&(PMIN[k]||1)<=lvl&&(k===x.k||!used.has(k)));
+    const k=c[Math.floor(r()*c.length)];used.add(k);return k===x.k?x:{...x,k,swap:null}})}
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
   rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120,
@@ -1235,7 +1235,7 @@ function eqFor(k,eq){ // matériel utilisé par une étape (+ consigne de varian
   return null;
 }
 function buildSession(type,minutes,TR,eq=[],lvl=LVL,seed=0){
-  const T=minutes*60, base=pickVariants(TYPES[type].items.filter(x=>(!x.eq||eq.includes(x.eq))&&(x.min||1)<=lvl&&lvl<=(x.max||3)),lvl,seed,type).map(x=>{
+  const T=minutes*60, base=pickVariants(TYPES[type].items.filter(x=>(!x.eq||eq.includes(x.eq))&&(x.min||1)<=lvl&&lvl<=(x.max||3)),lvl,seed,type,eq).map(x=>{
     const sw=x.swap&&Object.keys(x.swap).find(e=>eq.includes(e));return sw?{...x,k:x.swap[sw]}:x});
   let items=base.map(x=>({...x})), reps=0;
   const plan=its=>{const st=expand(its),rest=st.find(x=>x.rest);
