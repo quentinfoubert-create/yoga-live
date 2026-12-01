@@ -498,6 +498,156 @@
       "view": "front view",
       "image": "holding the yoga pose Warrior II, hips and torso facing the camera: very wide stance, left foot pointing to the left side, left knee deeply bent at a right angle directly above the left ankle with the left thigh parallel to the floor, right leg completely straight, arms extended horizontally to the sides at shoulder height, head turned to the left looking over the left hand, torso upright and centered",
       "motion": "she holds the Warrior II pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "sphinx",
+      "view": "side view",
+      "image": "lying on her stomach on a yoga mat in sphinx pose: forearms flat on the mat, elbows under the shoulders, chest lifted, legs extended behind, hips on the mat",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "puppy",
+      "view": "side view",
+      "image": "in extended puppy yoga pose on a mat: knees on the mat under the hips, hips high, arms extended far forward, chest melting toward the mat, forehead on the mat",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "lizard",
+      "view": "side view",
+      "image": "in lizard yoga pose on a mat: left foot forward with the left knee bent above the ankle, right knee resting on the mat behind, both hands on the mat inside the left foot, long straight back",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "warrior3",
+      "view": "side view",
+      "image": "in Warrior III yoga pose: standing on the right leg with the knee slightly bent, torso and left leg horizontal forming a T, arms extended forward in line with the body, hips level",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "sideAngle",
+      "view": "front view",
+      "image": "in extended side angle yoga pose: very wide stance, left knee bent at a right angle above the left ankle, left forearm resting on the left thigh, right arm extended diagonally over the head, right leg straight",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "pyramid",
+      "view": "side view",
+      "image": "in pyramid yoga pose: left foot forward, right foot one long step behind, both legs straight, torso folded forward over the front leg with a long flat back, fingertips on the mat",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "eagle",
+      "view": "front view",
+      "image": "in eagle yoga pose: knees bent, right leg wrapped over the left leg, arms crossed in front of the face with elbows bent at shoulder height, palms together",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "locust",
+      "view": "side view",
+      "image": "in locust yoga pose lying on her stomach on a mat: chest, arms and both straight legs lifted off the mat, arms alongside the body reaching back, neck long",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "boat",
+      "view": "side view",
+      "image": "in boat yoga pose sitting on a mat: balanced on the sit bones, straight back leaning slightly back, legs lifted and straight at 45 degrees, arms extended forward parallel to the floor",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "figure4",
+      "view": "side view",
+      "image": "lying on her back on a mat in reclined figure four stretch: right ankle crossed over the left knee, both hands holding the back of the left thigh pulling the legs toward the chest, head on the mat",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "crescent",
+      "view": "side view",
+      "image": "in crescent high lunge yoga pose: left knee bent at a right angle above the ankle, right leg straight behind with the heel lifted, torso upright, both arms raised overhead",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "dolphin",
+      "view": "side view",
+      "image": "in dolphin yoga pose: forearms flat on the mat with elbows under the shoulders, hips lifted high forming an inverted V, legs straight, head relaxed between the arms",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "camel",
+      "view": "side view",
+      "image": "in camel yoga pose: kneeling upright on a mat with hips above the knees, chest open toward the ceiling, back arched, both hands on the heels",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "halfMoon",
+      "view": "front view",
+      "image": "in half moon yoga pose: standing on the left leg, left hand on the mat in front of the foot, torso horizontal facing the camera, right leg lifted horizontally, right arm pointing to the ceiling",
+      "motion": "she holds the pose steadily and breathes calmly, very subtle natural movement, the pose stays exactly the same"
+    },
+    {
+      "k": "scissors",
+      "view": "side view",
+      "image": "lying on her back on a mat doing Pilates scissors: head and shoulders lifted, right leg straight toward the ceiling held by both hands, left leg straight and low above the mat",
+      "motion": "she alternates the legs in a slow controlled scissor movement, lower back stays on the mat"
+    },
+    {
+      "k": "crissCross",
+      "view": "side view",
+      "image": "lying on her back on a mat doing Pilates criss-cross: hands behind the head, head and shoulders lifted, right knee bent toward the chest, left leg extended low",
+      "motion": "she slowly twists to bring the left elbow toward the right knee, then alternates sides with control"
+    },
+    {
+      "k": "rollingBall",
+      "view": "side view",
+      "image": "sitting on a mat in Pilates rolling like a ball: knees hugged to the chest, hands on the shins, rounded back, feet off the mat, balanced on the sit bones",
+      "motion": "she rolls back slowly onto the shoulder blades then rolls up to balance again, smooth and controlled"
+    },
+    {
+      "k": "corkscrew",
+      "view": "side view",
+      "image": "lying on her back on a mat with both straight legs together pointing to the ceiling, arms alongside the body",
+      "motion": "she draws small slow circles with both legs together, lower back stays on the mat"
+    },
+    {
+      "k": "slKick",
+      "view": "side view",
+      "image": "lying on her stomach on a mat propped on her forearms, chest lifted, legs straight behind",
+      "motion": "she bends one knee to bring the heel toward the buttock, then alternates legs slowly"
+    },
+    {
+      "k": "swan",
+      "view": "side view",
+      "image": "lying on her stomach on a mat with hands under the shoulders, legs straight together",
+      "motion": "she slowly presses up to lift the chest into a gentle back extension, then lowers down with control"
+    },
+    {
+      "k": "legPullFront",
+      "view": "side view",
+      "image": "in a straight-arm plank on a mat, hands under the shoulders, body in one straight line",
+      "motion": "she lifts one straight leg a few centimeters, lowers it, then lifts the other leg, body stays perfectly aligned"
+    },
+    {
+      "k": "mermaid",
+      "view": "front view",
+      "image": "sitting on a mat in Pilates mermaid: both legs folded to the right side, right hand on the mat, left arm raised overhead",
+      "motion": "she slowly bends sideways in an arc toward the right, stretching the left side, then returns upright"
+    },
+    {
+      "k": "spineTwist",
+      "view": "front view",
+      "image": "sitting tall on a mat with straight legs together in front, arms extended horizontally to the sides",
+      "motion": "she slowly rotates her torso to one side and then to the other, back tall, hips still"
+    },
+    {
+      "k": "shoulderBridge",
+      "view": "side view",
+      "image": "in a bridge on a mat with the hips lifted, shoulders on the mat, left foot flat on the mat, right leg extended straight toward the ceiling",
+      "motion": "she slowly lowers the straight right leg and raises it again while the hips stay level and high"
+    },
+    {
+      "k": "sideLift",
+      "view": "front view",
+      "image": "lying on her left side on a mat, head resting on the left arm, legs straight and stacked",
+      "motion": "she slowly lifts the top straight leg and lowers it with control, body stays still"
     }
   ],
   "status": {

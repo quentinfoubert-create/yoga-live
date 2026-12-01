@@ -8,7 +8,7 @@ Coach de yoga qui tourne dans le navigateur.
 
 Matériel au choix : haltères, mini-bande élastique, bande longue / sangle, corde à sauter, brique, rouleau, balle vibrante, pistolet de massage, barre de traction. L'appli ajoute les exercices correspondants (squat goblet, rowing, développé, fente arrière, écarté à la bande, pas latéraux, coquillage, corde, poisson soutenu) et propose des variantes des postures (brique sous la fesse en pigeon, bande pour les ischios…).
 
-Choix en deux temps : la famille (Yoga, Pilates, Gainage, Renforcement, Prépa sport, Mobilité), puis la séance. Types de séance : yoga flow (salutations), yoga doux (hatha), yin yoga, Pilates fondamentaux, Pilates gainage profond, callisthénie (pompes, squats, tractions, dips, rowing australien, gainage…), activation avant course, renfo coureur et trail, renfo triathlète, gainage express, gainage doux inspiré de la méthode de Gasquet (respect du périnée et du dos, expiration active), prépa ski de rando, auto-massage et relâchement, mobilité douce (hanches et dos), renforcement et gainage, équilibre et ancrage, récupération course / ski de rando, détente du soir, réveil en douceur.
+Exercices « classiques » ou « variés au hasard » (yoga et Pilates : une quarantaine de postures, tirage reproductible partagé dans le lien). Choix en deux temps : la famille (Yoga, Pilates, Gainage, Renforcement, Prépa sport, Mobilité), puis la séance. Types de séance : yoga flow (salutations), yoga doux (hatha), yin yoga, Pilates fondamentaux, Pilates gainage profond, callisthénie (pompes, squats, tractions, dips, rowing australien, gainage…), activation avant course, renfo coureur et trail, renfo triathlète, gainage express, gainage doux inspiré de la méthode de Gasquet (respect du périnée et du dos, expiration active), prépa ski de rando, auto-massage et relâchement, mobilité douce (hanches et dos), renforcement et gainage, équilibre et ancrage, récupération course / ski de rando, détente du soir, réveil en douceur.
 
 **Posture libre** : analyse en direct d'une posture (angles, corrections, chrono de tenue).
 
@@ -22,7 +22,7 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 
 **Vidéos IA** (`videos/`) : banque constituée progressivement et gratuitement (FLUX.1-schnell puis LTX-Video sur Hugging Face, quota gratuit). Chaque clip est relu image par image et n'est publié que si l'exécution est correcte ; sinon l'appli garde la silhouette animée. Personnes fictives. File d'attente : `videos/jobs.json`, outil : `tools/genvideo.py`.
 
-**Mannequin 3D** : 57 postures sont représentées par un mannequin articulé en 3D (animé au rythme de la voix, orientable du doigt), grâce à [mannequin.js](https://github.com/boytchev/mannequin.js) de Pavel Boytchev (GPL-3.0, copie modifiée dans `vendor/mannequin`, voir `vendor/mannequin/NOTICE.md`). Angles des postures : `poses3d.js`, rendu : `mq3d.js`. Les exercices dont le matériel est essentiel gardent leur illustration dessinée.
+**Mannequin 3D** : 89 postures sont représentées par un mannequin articulé en 3D (animé au rythme de la voix, orientable du doigt), grâce à [mannequin.js](https://github.com/boytchev/mannequin.js) de Pavel Boytchev (GPL-3.0, copie modifiée dans `vendor/mannequin`, voir `vendor/mannequin/NOTICE.md`). Angles des postures : `poses3d.js`, rendu : `mq3d.js`. Les exercices dont le matériel est essentiel gardent leur illustration dessinée.
 
 ## Licence
 

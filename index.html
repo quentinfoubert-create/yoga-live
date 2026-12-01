@@ -262,6 +262,8 @@
       <div class="lbl" id="sCatLbl">Séance</div>
       <div id="sTiles" class="tiles"></div>
       <div id="sDesc" class="desc mut"></div>
+      <div id="sVaryRow"><div class="lbl">Exercices</div>
+      <div class="seg" id="sVary"><button type="button" data-v="0">Classiques</button><button type="button" data-v="1">Variés au hasard</button><button type="button" id="sReroll" title="Tirer d'autres exercices">🎲 Autre tirage</button></div></div>
       <div class="lbl">Niveau</div>
       <div class="seg" id="sLvl"><button type="button" data-l="1">Débutant</button><button type="button" data-l="2">Intermédiaire</button><button type="button" data-l="3">Avancé</button></div>
       <div class="lbl">Durée (minutes)</div>
@@ -680,6 +682,86 @@ const POSES={
   saw:{name:"La scie (saw)",view:"sol",
     entry:"Assis, jambes écartées, bras ouverts. Tourne le buste et va chercher le pied opposé avec la main, puis reviens au centre et change de côté.",
     rhythm:{inn:2,out:3,inTxt:"Grandis-toi, tourne",outTxt:"Scie vers le pied"}},
+  // ---- yoga : variantes (pour varier les séances) ----
+  sphinx:{name:"Sphinx",view:"sol",
+    entry:"Allongé sur le ventre, avant-bras au sol, coudes sous les épaules. Pousse dans les avant-bras pour ouvrir la poitrine.",
+    cues:["Épaules loin des oreilles","Pubis posé au sol, fessiers relâchés","Nuque longue, regard devant"]},
+  puppy:{name:"Chiot étiré",view:"sol",
+    entry:"À quatre pattes, avance les mains loin devant toi et laisse descendre la poitrine vers le sol, hanches au-dessus des genoux.",
+    cues:["Hanches bien au-dessus des genoux","Laisse la poitrine fondre vers le sol","Front ou menton posé, respire dans le haut du dos"]},
+  lizard:{name:"Lézard",view:"sol",sided:true,
+    entry:s=>`Depuis une fente basse, pied ${s.fn} devant, pose les deux mains à l'intérieur du pied ${s.fn}, genou arrière au sol.`,
+    cues:["Genou avant au-dessus de la cheville","Hanches qui descendent doucement","Dos long, épaules relâchées"]},
+  malasana:{name:"Guirlande (squat profond)",view:"face",
+    entry:"Pieds un peu plus larges que le bassin, pointes vers l'extérieur. Descends en squat profond, mains jointes devant la poitrine, coudes contre l'intérieur des genoux.",
+    cues:["Talons au sol, ou une serviette roulée dessous","Grandis-toi, dos long","Coudes qui ouvrent doucement les genoux"]},
+  warrior3:{name:"Guerrier III",view:"profil",sided:true,
+    entry:s=>`Debout sur la jambe ${s.bn}. Bascule le buste vers l'avant et monte la jambe ${s.fn} tendue derrière toi, jusqu'à former un T, bras tendus devant.`,
+    cues:["Bassin horizontal, les deux hanches à la même hauteur","Genou d'appui légèrement fléchi","Du bout des doigts jusqu'au talon, une seule ligne"]},
+  sideAngle:{name:"Angle latéral étendu",view:"face",sided:true,
+    entry:s=>`Depuis le guerrier II, genou ${s.fn} fléchi, pose l'avant-bras ${s.fn} sur la cuisse et tends l'autre bras en oblique au-dessus de la tête.`,
+    cues:["Genou avant au-dessus de la cheville","Une ligne du pied arrière jusqu'à la main","Ouvre la poitrine vers le plafond"]},
+  pyramid:{name:"Pyramide",view:"profil",sided:true,
+    entry:s=>`Pied ${s.fn} devant, pied arrière à un grand pas, les deux jambes tendues. Penche le buste au-dessus de la jambe avant, dos long, mains au sol ou sur des briques.`,
+    cues:["Hanches de face, bien alignées","Dos long plutôt que d'aller bas","Genoux déverrouillés si l'arrière des cuisses tire"]},
+  eagle:{name:"Aigle",view:"face",sided:true,
+    entry:s=>`Fléchis les genoux et enroule la jambe ${s.fn} par-dessus l'autre. Croise les bras devant toi, coudes pliés, paumes l'une vers l'autre.`,
+    cues:["Assieds-toi comme sur une chaise","Coudes à hauteur des épaules","Regard fixe pour l'équilibre"]},
+  locust:{name:"Sauterelle",view:"sol",
+    entry:"Allongé sur le ventre, bras le long du corps. Décolle la poitrine, les bras et les jambes, en allongeant tout le corps.",
+    rhythm:{inn:3,out:3,inTxt:"Inspire, allonge-toi et décolle",outTxt:"Expire, repose doucement"}},
+  boat:{name:"Bateau",view:"sol",
+    entry:"Assis, genoux fléchis. Penche-toi un peu en arrière, dos long, et décolle les pieds. Tends les jambes si tu le peux, bras tendus devant.",
+    cues:["Poitrine ouverte, dos long, ne t'arrondis pas","Genoux fléchis si le dos s'arrondit","Respire, ne bloque pas"]},
+  figure4:{name:"Pigeon allongé (figure 4)",view:"sol",sided:true,
+    entry:s=>`Allongé sur le dos, genoux fléchis. Pose la cheville ${s.fn} sur le genou opposé, puis ramène les jambes vers toi en tenant l'arrière de la cuisse.`,
+    cues:["Tête et épaules restent au sol","Pousse doucement le genou vers l'extérieur","Une version douce du pigeon, sans pression sur le genou"]},
+  crescent:{name:"Fente haute (croissant)",view:"profil",sided:true,
+    entry:s=>`Grand pas en avant avec le pied ${s.fn}, genou avant fléchi, talon arrière décollé, jambe arrière tendue. Monte les bras au-dessus de la tête.`,
+    cues:["Genou avant au-dessus de la cheville","Bassin vers l'avant, ne creuse pas le bas du dos","Bras longs, épaules basses"]},
+  dolphin:{name:"Dauphin",view:"profil",
+    entry:"À quatre pattes, pose les avant-bras au sol, coudes sous les épaules. Décolle les genoux et monte les hanches, comme un chien tête en bas sur les avant-bras.",
+    cues:["Pousse dans les avant-bras","Dos long, genoux fléchis si besoin","Tête relâchée entre les bras"]},
+  camel:{name:"Chameau",view:"profil",
+    entry:"À genoux, hanches au-dessus des genoux, mains dans le bas du dos. Ouvre la poitrine vers le plafond ; si c'est confortable, va chercher les talons.",
+    cues:["Hanches vers l'avant, au-dessus des genoux","Le cou suit la colonne, sans le casser","Remonte lentement, en commençant par la poitrine"]},
+  halfMoon:{name:"Demi-lune",view:"face",sided:true,
+    entry:s=>`Depuis le triangle, fléchis le genou ${s.fn}, pose la main ${s.fn} au sol ou sur une brique devant le pied, et monte la jambe arrière à l'horizontale. Ouvre l'autre bras vers le plafond.`,
+    cues:["Hanches empilées, ouvertes sur le côté","Jambe levée active, pied fléchi","Main au sol légère, le poids sur la jambe d'appui"]},
+  // ---- Pilates : variantes ----
+  scissors:{name:"Ciseaux",view:"sol",
+    entry:"Allongé sur le dos, tête et épaules décollées. Une jambe tendue vers le plafond, l'autre basse, et alterne en ciseaux.",
+    rhythm:{inn:2,out:2,inTxt:"Change de jambe",outTxt:"Change, bas du dos posé"}},
+  crissCross:{name:"Criss-cross",view:"sol",
+    entry:"Allongé sur le dos, mains derrière la tête, tête et épaules décollées. Amène le coude vers le genou opposé en tendant l'autre jambe, puis alterne.",
+    rhythm:{inn:2,out:2,inTxt:"Inspire, au centre",outTxt:"Expire, tourne vers le genou"}},
+  rollingBall:{name:"Rouler comme une balle",view:"sol",
+    entry:"Assis, genoux contre la poitrine, mains sur les tibias, dos rond. Roule en arrière jusqu'aux omoplates, puis reviens en équilibre.",
+    rhythm:{inn:2,out:2,inTxt:"Inspire, roule en arrière",outTxt:"Expire, reviens en équilibre"}},
+  corkscrew:{name:"Tire-bouchon",view:"sol",
+    entry:"Allongé sur le dos, jambes serrées tendues vers le plafond, bras le long du corps. Dessine de petits cercles avec les deux jambes ensemble.",
+    cues:["Le bas du dos reste posé","De petits cercles, bien contrôlés","Change de sens à chaque tour"]},
+  slKick:{name:"Coups de pied sur le ventre",view:"sol",
+    entry:"Allongé sur le ventre, en appui sur les avant-bras, poitrine ouverte. Plie une jambe pour amener le talon vers la fesse, puis alterne.",
+    rhythm:{inn:2,out:2,inTxt:"Talon vers la fesse",outTxt:"Change de jambe"}},
+  swan:{name:"Cygne",view:"sol",
+    entry:"Allongé sur le ventre, mains sous les épaules. Pousse doucement pour décoller la poitrine, puis redescends en contrôlant.",
+    rhythm:{inn:3,out:3,inTxt:"Inspire, ouvre la poitrine",outTxt:"Expire, redescends lentement"}},
+  legPullFront:{name:"Planche, jambe levée",view:"profil",
+    entry:"En planche, mains sous les épaules, corps aligné. Lève une jambe tendue de quelques centimètres, repose, puis change.",
+    rhythm:{inn:2,out:2,inTxt:"Lève la jambe",outTxt:"Repose, change"}},
+  mermaid:{name:"Sirène",view:"sol",sided:true,
+    entry:s=>`Assis, jambes repliées sur le côté ${s.bn}. Monte le bras ${s.bn} et étire-toi en arc vers le côté ${s.fn}.`,
+    cues:["Les deux fesses restent lourdes","Étire tout le flanc","Respire dans les côtes"]},
+  spineTwist:{name:"Torsion assise",view:"sol",
+    entry:"Assis, jambes tendues serrées, bras ouverts à l'horizontale. Grandis-toi, puis tourne le buste d'un côté et de l'autre.",
+    rhythm:{inn:2,out:3,inTxt:"Inspire, grandis-toi",outTxt:"Expire, tourne"}},
+  shoulderBridge:{name:"Pont sur les épaules, jambe tendue",view:"profil",sided:true,
+    entry:s=>`En pont, bassin haut. Tends la jambe ${s.fn} vers le plafond, puis descends-la et remonte-la sans que le bassin bouge.`,
+    rhythm:{inn:2,out:3,inTxt:"Jambe vers le plafond",outTxt:"Descends la jambe, bassin stable"}},
+  sideLift:{name:"Jambes levées sur le côté",view:"sol",sided:true,
+    entry:s=>`Allongé sur le côté ${s.bn}, tête sur le bras. Monte la jambe ${s.fn} tendue, puis redescends lentement.`,
+    rhythm:{inn:2,out:2,inTxt:"Monte la jambe",outTxt:"Redescends lentement"}},
   // ---- gainage doux, inspiré des principes de B. de Gasquet ----
   gqElong:{name:"Auto-grandissement",view:"sol",
     entry:"Assis en tailleur ou sur une chaise, dos droit. Imagine un fil qui tire le sommet du crâne vers le plafond.",
@@ -727,6 +809,13 @@ const LVN={
   seatedFold:{1:"Pose une serviette roulée sous les fesses."},
   swimming:{1:"Alterne seulement un bras et la jambe opposée."},
   teaser:{3:"Descends et remonte lentement, sans perdre l'équilibre."},
+  boat:{1:"Garde les genoux fléchis, mains derrière les cuisses."},
+  warrior3:{1:"Mains sur une chaise ou au mur pour l'équilibre."},
+  halfMoon:{2:"Main posée sur une brique si le sol est loin."},
+  camel:{3:"Si c'est confortable, mains sur les talons."},
+  dolphin:{1:"Garde les genoux fléchis, talons décollés."},
+  legPullFront:{2:"Genoux au sol si le dos se creuse."},
+  eagle:{1:"Pose la pointe du pied au sol plutôt que d'enrouler la jambe."},
   gqQuadLeg:{3:"Décolle la jambe tendue jusqu'à l'horizontale, sans creuser le dos."},
   gqBridge:{3:"En haut, tends une jambe quelques secondes, bassin bien horizontal."},
 };
@@ -816,22 +905,22 @@ const TYPES={
     {k:"superman",hold:30,opt:1},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
   flow:{name:"Yoga flow (salutations)",desc:"Enchaînements dynamiques sur la respiration : salutations au soleil puis guerriers.",items:[
     {k:"breath",hold:40,opt:1},{k:"mountain",hold:30},{k:"upSalute",hold:20,core:1},{k:"fold",hold:25,core:1},{k:"halfLift",hold:15,core:1},
-    {k:"plank",hold:20,core:1,max:1},{k:"chaturanga",hold:10,core:1,min:2},{k:"cobra",hold:20,core:1,max:1},{k:"upDog",hold:15,core:1,min:2},{k:"dog",hold:35,core:1},
-    {k:"warrior1",hold:35},{k:"warrior2",hold:35,min:2},{k:"revWarrior",hold:25,min:2},{k:"triangle",hold:35,min:3,opt:1},
+    {k:"plank",hold:20,core:1,max:1},{k:"chaturanga",hold:10,core:1,min:2},{k:"cobra",hold:20,core:1,max:1,alt:["sphinx"]},{k:"upDog",hold:15,core:1,min:2},{k:"dog",hold:35,core:1,alt:["dolphin"]},
+    {k:"warrior1",hold:35,alt:["crescent"]},{k:"warrior2",hold:35,min:2,alt:["sideAngle"]},{k:"revWarrior",hold:25,min:2},{k:"triangle",hold:35,min:3,opt:1,alt:["pyramid","halfMoon"]},{k:"warrior3",hold:30,min:2,opt:1,alt:["eagle","tree"]},
     {k:"child",hold:45},{k:"savasana",hold:120,rest:1}]},
   hatha:{name:"Yoga doux (hatha)",desc:"Postures tenues calmement, sans enchaînement rapide : idéal pour débuter ou récupérer.",items:[
-    {k:"breath",hold:60},{k:"catcow",hold:60},{k:"mountain",hold:40},{k:"tree",hold:40,core:1},{k:"warrior2",hold:45,core:1},{k:"triangle",hold:45,core:1,min:2},
-    {k:"fold",hold:45,opt:1},{k:"seatedFold",hold:60},{k:"butterfly",hold:60,opt:1},{k:"bridge",hold:40},{k:"twist",hold:60},{k:"legsWall",hold:90,opt:1},{k:"savasana",hold:150,rest:1}]},
+    {k:"breath",hold:60},{k:"catcow",hold:60},{k:"mountain",hold:40},{k:"tree",hold:40,core:1,alt:["eagle","warrior3"]},{k:"warrior2",hold:45,core:1,alt:["sideAngle","crescent"]},{k:"triangle",hold:45,core:1,min:2,alt:["pyramid","halfMoon"]},
+    {k:"fold",hold:45,opt:1,alt:["malasana"]},{k:"seatedFold",hold:60},{k:"boat",hold:30,min:2,opt:1},{k:"butterfly",hold:60,opt:1},{k:"bridge",hold:40,alt:["locust","sphinx","camel"]},{k:"twist",hold:60,alt:["figure4"]},{k:"legsWall",hold:90,opt:1,alt:["puppy"]},{k:"savasana",hold:150,rest:1}]},
   yin:{name:"Yin yoga (postures longues)",desc:"Postures au sol tenues longtemps pour relâcher les tissus profonds et calmer le mental.",items:[
-    {k:"breath",hold:90,opt:1},{k:"butterfly",hold:180,core:1},{k:"pigeon",hold:180,core:1},{k:"child",hold:150},{k:"seatedFold",hold:180,core:1},
-    {k:"twist",hold:150},{k:"happyBaby",hold:120,opt:1},{k:"legsWall",hold:180,opt:1},{k:"savasana",hold:240,rest:1}]},
+    {k:"breath",hold:90,opt:1},{k:"butterfly",hold:180,core:1,alt:["malasana"]},{k:"pigeon",hold:180,core:1,alt:["figure4","lizard"]},{k:"child",hold:150,alt:["puppy"]},{k:"seatedFold",hold:180,core:1},
+    {k:"twist",hold:150},{k:"happyBaby",hold:120,opt:1,alt:["sphinx"]},{k:"legsWall",hold:180,opt:1},{k:"savasana",hold:240,rest:1}]},
   pilates:{name:"Pilates fondamentaux",desc:"Les exercices classiques au tapis : centre, contrôle et respiration.",items:[
-    {k:"breath",hold:45,opt:1},{k:"hundred",hold:60,core:1},{k:"rollUp",hold:50,core:1},{k:"slStretch",hold:45,core:1},{k:"dlStretch",hold:40,core:1,min:2},
-    {k:"spineStretch",hold:45,core:1},{k:"saw",hold:45,min:2},{k:"legCircles",hold:40},{k:"sideKick",hold:40,opt:1},{k:"swimming",hold:40},
-    {k:"teaser",hold:30,min:3},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+    {k:"breath",hold:45,opt:1},{k:"hundred",hold:60,core:1},{k:"rollUp",hold:50,core:1,alt:["rollingBall"]},{k:"slStretch",hold:45,core:1,alt:["scissors"]},{k:"dlStretch",hold:40,core:1,min:2,alt:["crissCross"]},
+    {k:"spineStretch",hold:45,core:1,alt:["spineTwist"]},{k:"saw",hold:45,min:2,alt:["mermaid"]},{k:"legCircles",hold:40,alt:["corkscrew","shoulderBridge"]},{k:"sideKick",hold:40,opt:1,alt:["sideLift"]},{k:"swimming",hold:40,alt:["swan","slKick"]},
+    {k:"legPullFront",hold:30,min:2,opt:1},{k:"teaser",hold:30,min:3,alt:["boat"]},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
   pilatesCore:{name:"Pilates gainage profond",desc:"Stabilité du tronc, du bassin et des épaules, en douceur et avec précision.",items:[
-    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"birddog",hold:45,core:1},{k:"hundred",hold:45,core:1},{k:"hollow",hold:30,core:1,min:2},
-    {k:"sideplank",hold:30,core:1},{k:"bridge",hold:40},{k:"swimming",hold:40},{k:"plank",hold:30,min:2},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"birddog",hold:45,core:1},{k:"hundred",hold:45,core:1,alt:["scissors"]},{k:"hollow",hold:30,core:1,min:2,alt:["boat"]},
+    {k:"sideplank",hold:30,core:1,alt:["sideLift"]},{k:"bridge",hold:40,alt:["shoulderBridge"]},{k:"swimming",hold:40,alt:["swan","locust"]},{k:"plank",hold:30,min:2,alt:["legPullFront"]},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
   gasquet:{name:"Gainage doux (inspiré de Gasquet)",desc:"Abdominaux sans pression sur le périnée ni sur le dos : auto-grandissement et expiration active, jamais en apnée ni en poussant le ventre.",items:[
     {k:"gqElong",hold:60},{k:"gqBreath",hold:90,core:1},{k:"gqWall",hold:60,core:1},{k:"gqQuad",hold:60,core:1},{k:"gqQuadLeg",hold:45,core:1},
     {k:"gqBridge",hold:60,core:1},{k:"gqPlankKnees",hold:30,core:1,min:2},{k:"gqChild",hold:60},{k:"savasana",hold:90,rest:1}]},
@@ -1005,7 +1094,10 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
-Object.assign(FIG,{gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child});FIGB.gqBridge=FIGB.bridge;
+Object.assign(FIG,{gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
+  sphinx:FIG.cobra,puppy:FIG.child,lizard:FIG.lowlunge,malasana:FIG.airSquat,warrior3:FIG.slRDL,sideAngle:FIG.warrior2,pyramid:FIG.fold,eagle:FIG.chair,locust:FIG.superman,boat:FIG.teaser,figure4:FIG.hamstring,crescent:FIG.warrior1,dolphin:FIG.dog,halfMoon:FIG.triangle,
+  scissors:FIG.slStretch,crissCross:FIG.dlStretch,rollingBall:FIG.teaser,corkscrew:FIG.legsWall,slKick:FIG.cobra,swan:FIG.cobra,legPullFront:FIG.plank,mermaid:FIG.saw,spineTwist:FIG.saw,shoulderBridge:FIG.slBridge,sideLift:FIG.sideKick,
+  camel:{h:[76,30],n:[66,40],c:[50,46],e1:[72,60],w1:[78,84],e2:[73,61],w2:[79,85],p:[54,64],k1:[52,90],a1:[76,90],k2:[53,90],a2:[77,90]}});FIGB.gqBridge=FIGB.bridge;
 function figInner(f,side){
   const L=(a,b,w)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-width="${w}"/>`:"";
   const torso=f.c?`<path d="M${f.n[0]} ${f.n[1]} Q${f.c[0]} ${f.c[1]} ${f.p[0]} ${f.p[1]}" stroke-width="9" fill="none"/>`:L(f.n,f.p,9);
@@ -1113,11 +1205,23 @@ function trSec(prev,st,TR,i){
 }
 const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+trSec(steps[i-1],st,TR,i),0);
 // durée maximale de tenue selon la posture (s)
+// Niveau minimum des variantes tirées au sort
+const PMIN={warrior3:2,halfMoon:2,eagle:2,camel:3,dolphin:2,boat:2,crissCross:2,corkscrew:2,legPullFront:2,scissors:2,rollingBall:1,shoulderBridge:2};
+// Tirage reproductible (graine) : même graine = même séance, utile pour le partage
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let VSEED=Math.floor(Math.random()*1e6)+1;
+function pickVariants(items,lvl,seed,type){
+  if(!seed)return items;const r=rng(seed+[...type].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)),used=new Set(items.map(x=>x.k));
+  return items.map(x=>{if(!x.alt)return x;
+    const c=[x.k,...x.alt].filter(k=>POSES[k]&&(PMIN[k]||1)<=lvl&&(k===x.k||!used.has(k)));
+    const k=c[Math.floor(r()*c.length)];used.add(k);return k===x.k?x:{...x,k}})}
 const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
   rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120,
   legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,gqPlankKnees:40,gqQuadLeg:75,chaturanga:20,upDog:45,upSalute:60,halfLift:45,warrior1:90,revWarrior:75,hundred:100,rollUp:90,slStretch:60,dlStretch:60,spineStretch:75,legCircles:75,sideKick:60,swimming:60,teaser:45,saw:75,
-  jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60};
+  jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60,
+  sphinx:120,puppy:90,lizard:90,malasana:75,warrior3:40,sideAngle:60,pyramid:60,eagle:45,locust:40,boat:45,figure4:120,crescent:60,dolphin:45,camel:30,halfMoon:40,
+  scissors:60,crissCross:60,rollingBall:45,corkscrew:45,slKick:60,swan:45,legPullFront:40,mermaid:60,spineTwist:60,shoulderBridge:45,sideLift:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
@@ -1130,8 +1234,8 @@ function eqFor(k,eq){ // matériel utilisé par une étape (+ consigne de varian
   for(const [id,t] of Object.entries(n))if(eq.includes(id))return {id,note:t};
   return null;
 }
-function buildSession(type,minutes,TR,eq=[],lvl=LVL){
-  const T=minutes*60, base=TYPES[type].items.filter(x=>(!x.eq||eq.includes(x.eq))&&(x.min||1)<=lvl&&lvl<=(x.max||3)).map(x=>{
+function buildSession(type,minutes,TR,eq=[],lvl=LVL,seed=0){
+  const T=minutes*60, base=pickVariants(TYPES[type].items.filter(x=>(!x.eq||eq.includes(x.eq))&&(x.min||1)<=lvl&&lvl<=(x.max||3)),lvl,seed,type).map(x=>{
     const sw=x.swap&&Object.keys(x.swap).find(e=>eq.includes(e));return sw?{...x,k:x.swap[sw]}:x});
   let items=base.map(x=>({...x})), reps=0;
   const plan=its=>{const st=expand(its),rest=st.find(x=>x.rest);
@@ -1210,6 +1314,9 @@ function renderCats(){
   }
   store.set("sType_"+curCat,type);
 }
+let VARY=store.get("sVary","1")==="1";
+for(const b of $("sVary").querySelectorAll("button[data-v]"))b.onclick=()=>{VARY=b.dataset.v==="1";store.set("sVary",VARY?"1":"0");planPreview()};
+$("sReroll").onclick=()=>{VSEED=Math.floor(Math.random()*1e6)+1;planPreview()};
 for(const b of $("sLvl").children)b.onclick=()=>{LVL=+b.dataset.l;store.set("sLvl",LVL);planPreview()};
 for(const o of $("sTr").options){const b=document.createElement("button");b.textContent=o.textContent.replace(/\s*\(.*\)/,"");b.title=o.textContent;b.dataset.tr=o.value;
   b.onclick=()=>{$("sTr").value=o.value;planPreview()};$("sTrSeg").append(b)}
@@ -1232,7 +1339,9 @@ function planPreview(){
   for(const c of $("sDur").querySelectorAll("button"))c.classList.toggle("on",+c.dataset.m===min);
   for(const c of $("sTrSeg").children)c.classList.toggle("on",c.dataset.tr===String(TR));
   for(const b of $("sLvl").children)b.classList.toggle("on",+b.dataset.l===LVL);
-  const steps=buildSession(type,min,TR,myEq,LVL);
+  const vary=TYPES[type].items.some(x=>x.alt);$("sVaryRow").hidden=!vary;
+  const steps=buildSession(type,min,TR,myEq,LVL,vary&&VARY?VSEED:0);
+  for(const b of $("sVary").querySelectorAll("button[data-v]"))b.classList.toggle("on",+b.dataset.v===+VARY);$("sReroll").hidden=!VARY;
   const tot=sessTotal(steps,TR);
   const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
   $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
@@ -1773,7 +1882,7 @@ document.addEventListener("keydown",e=>{
 });
 // ---------- Partage ----------
 const BASE=location.origin+location.pathname;
-function sessionLink(){const q=new URLSearchParams({s:$("sType").value,m:$("sMin").value,tr:$("sTr").value,lv:LVL});if(myEq.length)q.set("eq",myEq.join(","));return BASE+"?"+q}
+function sessionLink(){const q=new URLSearchParams({s:$("sType").value,m:$("sMin").value,tr:$("sTr").value,lv:LVL});if(myEq.length)q.set("eq",myEq.join(","));if(VARY&&TYPES[$("sType").value].items.some(x=>x.alt))q.set("v",VSEED);return BASE+"?"+q}
 let shMode="app";
 function loadQR(){return window.qrcode?Promise.resolve():new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";sc.onload=ok;sc.onerror=ko;document.head.append(sc)})}
 function renderShare(){
@@ -1792,6 +1901,7 @@ $("shSend").hidden=false;
 // ouverture d'une séance partagée : ?s=type&m=minutes&tr=transitions&eq=matériel
 (()=>{const q=new URLSearchParams(location.search);if(!q.get("s")||!TYPES[q.get("s")])return;
   $("sType").value=q.get("s");const m=+q.get("m");if(m>=5&&m<=60)$("sMin").value=m;if([...$("sTr").options].some(o=>o.value===q.get("tr")))$("sTr").value=q.get("tr");if(["1","2","3"].includes(q.get("lv"))){LVL=+q.get("lv");store.set("sLvl",LVL)}
+  const v=+q.get("v");if(v>0){VSEED=v;VARY=true}else if(q.get("s")&&!q.get("v")){VARY=false}
   const eq=(q.get("eq")||"").split(",").filter(x=>EQUIP[x]);if(eq.length){for(const l of $("sEq").children){const c=l.querySelector("input");c.checked=eq.includes(c.value);l.classList.toggle("on",c.checked)}myEq=eq;store.set("sEq",myEq.join(","))}
   history.replaceState(null,"",location.pathname+location.hash);window.__sharedSession=true;planPreview()})();
 setTab(window.__sharedSession?"session":(COACH?"plan":(store.get("tab","session")==="plan"?"plan":"session")));
