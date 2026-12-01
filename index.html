@@ -82,6 +82,12 @@
   .tile .ic{font-size:1.125rem;width:24px;text-align:center;flex:none}
   .tile:hover{background:var(--surface2)}
   .tile.on{background:var(--surface2);box-shadow:inset 3px 0 0 var(--acc)}
+  .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:4px 0 12px}
+  .cat{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--txt);font-size:var(--fs-s);font-weight:600;line-height:1.2;text-align:center}
+  .cat .ic{font-size:1.5rem}
+  .cat small{font-weight:400;opacity:.65;font-size:.75em}
+  .cat:hover{background:var(--surface2)}
+  .cat.on{background:var(--surface2);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
   /* Sélecteurs segmentés */
   .chips,.seg{display:flex;flex-wrap:nowrap;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:3px;gap:2px;overflow-x:auto}
   .chips button,.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px 6px;font-weight:600;color:var(--mut);white-space:nowrap}
@@ -251,6 +257,9 @@
     <section id="setup">
       <h2>Construis ta séance</h2>
       <select id="sType" hidden></select>
+      <div class="lbl">Type d'activité</div>
+      <div id="sCats" class="cats"></div>
+      <div class="lbl" id="sCatLbl">Séance</div>
       <div id="sTiles" class="tiles"></div>
       <div id="sDesc" class="desc mut"></div>
       <div class="lbl">Niveau</div>
@@ -1168,11 +1177,38 @@ $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortabl
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn)stopSpeech();else say("Voix activée",{force:1})};
 
 const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
-for(const [k,t] of Object.entries(TYPES)){
-  $("sType").add(new Option(t.name,k));
-  const b=document.createElement("button");b.className="tile";b.dataset.k=k;
-  const ic=document.createElement("span");ic.className="ic";ic.textContent=ICON[k]||"🧘";b.append(ic,t.name);
-  b.onclick=()=>{$("sType").value=k;planPreview()};$("sTiles").append(b);
+// Familles de séances : on choisit d'abord l'activité, puis la séance
+const CATS=[
+  {k:"yoga",ic:"🧘",name:"Yoga",types:{flow:"Flow (salutations)",hatha:"Doux (hatha)",yin:"Yin (postures longues)",reveil:"Réveil en douceur",soir:"Détente du soir"}},
+  {k:"pilates",ic:"🩰",name:"Pilates",types:{pilates:"Fondamentaux",pilatesCore:"Gainage profond"}},
+  {k:"gainage",ic:"🎯",name:"Gainage",types:{gainage:"Express",gasquet:"Doux, inspiré de Gasquet",pilatesCore:"Pilates gainage profond"}},
+  {k:"renfo",ic:"💪",name:"Renforcement",types:{renfo:"Renforcement et gainage",calisthenie:"Callisthénie"}},
+  {k:"sport",ic:"🏃",name:"Prépa sport",types:{activation:"Activation avant course",renfoRun:"Renfo coureur et trail",renfoTri:"Renfo triathlète",ski:"Prépa ski de rando",recup:"Récupération course / ski"}},
+  {k:"mobilite",ic:"🌿",name:"Mobilité",types:{mobilite:"Mobilité hanches et dos",equilibre:"Équilibre et ancrage",massage:"Auto-massage et relâchement"}}
+];
+for(const t of Object.keys(TYPES))if(!CATS.some(c=>t in c.types))CATS[CATS.length-1].types[t]=TYPES[t].name;
+for(const [k,t] of Object.entries(TYPES))$("sType").add(new Option(t.name,k));
+let curCat=store.get("sCat","");
+function catOf(type){const c=CATS.find(c=>c.k===curCat&&type in c.types)||CATS.find(c=>type in c.types);return c.k}
+function renderCats(){
+  const type=$("sType").value;curCat=catOf(type);store.set("sCat",curCat);
+  const box=$("sCats");box.textContent="";
+  for(const c of CATS){
+    const b=document.createElement("button");b.type="button";b.className="cat"+(c.k===curCat?" on":"");b.dataset.c=c.k;
+    const ic=document.createElement("span");ic.className="ic";ic.textContent=c.ic;
+    const n=Object.keys(c.types).length,sm=document.createElement("small");sm.textContent=n+" séance"+(n>1?"s":"");
+    b.append(ic,c.name,sm);
+    b.onclick=()=>{curCat=c.k;const last=store.get("sType_"+c.k,"");$("sType").value=(last in c.types)?last:Object.keys(c.types)[0];planPreview()};
+    box.append(b);
+  }
+  const cat=CATS.find(c=>c.k===curCat);$("sCatLbl").textContent="Séance "+cat.name.toLowerCase();
+  const tl=$("sTiles");tl.textContent="";
+  for(const [k,label] of Object.entries(cat.types)){
+    const b=document.createElement("button");b.className="tile"+(k===type?" on":"");b.dataset.k=k;
+    const ic=document.createElement("span");ic.className="ic";ic.textContent=ICON[k]||"🧘";b.append(ic,label);
+    b.onclick=()=>{$("sType").value=k;planPreview()};tl.append(b);
+  }
+  store.set("sType_"+curCat,type);
 }
 for(const b of $("sLvl").children)b.onclick=()=>{LVL=+b.dataset.l;store.set("sLvl",LVL);planPreview()};
 for(const o of $("sTr").options){const b=document.createElement("button");b.textContent=o.textContent.replace(/\s*\(.*\)/,"");b.title=o.textContent;b.dataset.tr=o.value;
@@ -1192,7 +1228,7 @@ function planPreview(){
   const type=$("sType").value, min=Math.min(60,Math.max(5,+$("sMin").value||20)), TR=+$("sTr").value;
   store.set("sType",type);store.set("sMin",min);store.set("sTr",TR);store.set("sCam",$("sCam").checked?"1":"0");
   $("sDesc").textContent=TYPES[type].desc;
-  for(const t of $("sTiles").children)t.classList.toggle("on",t.dataset.k===type);
+  renderCats();
   for(const c of $("sDur").querySelectorAll("button"))c.classList.toggle("on",+c.dataset.m===min);
   for(const c of $("sTrSeg").children)c.classList.toggle("on",c.dataset.tr===String(TR));
   for(const b of $("sLvl").children)b.classList.toggle("on",+b.dataset.l===LVL);
