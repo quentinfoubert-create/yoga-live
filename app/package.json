@@ -1,0 +1,15 @@
+{
+  "name": "coach-yoga-live-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Application Android de Coach Yoga Live (enveloppe Capacitor du site)",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "www": "bash build-www.sh"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.4.3",
+    "@capacitor/cli": "8.4.3",
+    "@capacitor/core": "8.4.3"
+  }
+}

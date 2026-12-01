@@ -1,0 +1,10 @@
+{
+  "appId": "io.github.quentinfoubert.coachyoga",
+  "appName": "Coach Yoga Live",
+  "webDir": "www",
+  "backgroundColor": "#122428",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  }
+}
