@@ -853,7 +853,9 @@ const S=side=>side==="R"
 const ang=(label,a,b,c,min,max,low,high)=>({type:"angle",label,pts:[a,b,c],min,max,low,high});
 const level=(label,a,b,tol,msg)=>({type:"level",label,pts:[a,b],tol,msg});
 const vert=(label,a,b,tol,msg)=>({type:"vert",label,pts:[a,b],tol,msg}); // a→b vers le haut
-const txt=(x,s)=>typeof x==="function"?x(s):(x||"");
+// accord au féminin : « jambe droite », « main droite »…
+const FEM=/\b(jambe|cheville|main|hanche|fesse|épaule|cuisse|oreille|paume|plante)( tendue)? droit\b/g;
+const txt=(x,s)=>(typeof x==="function"?x(s):(x||"")).replace(FEM,(m,n,t)=>n+(t||"")+" droite");
 
 // view : face / profil (debout, caméra utile) ; sol (guidage seul)
 // best : posture de profil non latéralisée → on prend le côté le plus visible
@@ -1372,8 +1374,122 @@ const FLOW={
   "hamstring>twist":s=>`Repose la jambe, ramène le genou ${s.fn} vers la poitrine et laisse-le basculer de l'autre côté.`,
   "butterfly>savasana":"Allonge les jambes, et roule doucement sur le dos. Bras le long du corps, paumes vers le ciel.",
   "breath>catcow":"Ouvre doucement les yeux, et viens à quatre pattes, mains sous les épaules, genoux sous les hanches.",
+  "mountain>upSalute":"Pieds joints, à l'inspiration, monte les bras sur les côtés jusqu'au ciel.",
+  "upSalute>fold":"Expire, plie-toi en avant depuis les hanches, les bras descendent vers le sol.",
+  "fold>halfLift":"Inspire, allonge le dos à mi-hauteur, mains sur les tibias, regard vers l'avant.",
+  "halfLift>plank":"Expire, pose les mains au sol et recule les pieds un par un jusqu'à la planche.",
+  "halfLift>chaturanga":"Expire, pose les mains, recule les pieds en planche, puis descends lentement, coudes serrés le long du corps.",
+  "chaturanga>upDog":"Inspire, pousse dans les mains et déroule la poitrine vers l'avant, jambes actives.",
+  "upDog>dog":"Expire, rentre les orteils et pousse le bassin vers le haut et vers l'arrière.",
+  "upDog>dolphin":"Expire, pose les avant-bras au sol et pousse le bassin vers le haut.",
+  "cobra>dog":"Expire, rentre les orteils, pousse dans les mains et monte le bassin en chien tête en bas.",
+  "cobra>dolphin":"Expire, rentre les orteils, pose les avant-bras et monte le bassin vers le haut.",
+  "sphinx>child":"Pousse dans les avant-bras, recule les fesses vers les talons et allonge le buste.",
+  "dog>warrior1":s=>`Depuis le chien, avance le pied ${s.fn} entre les mains, pose le talon arrière, et à l'inspiration redresse le buste, bras vers le ciel.`,
+  "dog>crescent":s=>`Depuis le chien, avance le pied ${s.fn} entre les mains, talon arrière décollé, et à l'inspiration redresse le buste, bras vers le ciel.`,
+  "dolphin>warrior1":s=>`Pose les mains, avance le pied ${s.fn} entre les mains, et à l'inspiration redresse le buste, bras vers le ciel.`,
+  "dolphin>crescent":s=>`Pose les mains, avance le pied ${s.fn} entre les mains, talon arrière décollé, et à l'inspiration redresse le buste.`,
+  "warrior1>warrior2":s=>`Expire, ouvre les hanches et les bras sur les côtés, genou ${s.fn} toujours fléchi, regard au-dessus de la main avant.`,
+  "crescent>warrior2":s=>`Pose le talon arrière, expire, et ouvre les hanches et les bras sur les côtés, genou ${s.fn} fléchi.`,
+  "warrior1>sideAngle":s=>`Expire, ouvre les hanches sur le côté, pose l'avant-bras ${s.fn} sur la cuisse et tends l'autre bras au-dessus de la tête.`,
+  "crescent>sideAngle":s=>`Pose le talon arrière, ouvre les hanches sur le côté, avant-bras ${s.fn} sur la cuisse, l'autre bras tendu au-dessus de la tête.`,
+  "warrior2>revWarrior":"Inspire, bascule le bras avant vers le ciel, l'autre main glisse le long de la jambe arrière.",
+  "sideAngle>revWarrior":"Inspire, remonte le buste et bascule le bras avant vers le ciel, l'autre main glisse le long de la jambe arrière.",
+  "revWarrior>triangle":s=>`Expire, tends la jambe ${s.fn}, allonge le buste vers l'avant et pose la main sur le tibia, l'autre bras vers le ciel.`,
+  "revWarrior>pyramid":s=>`Expire, rapproche légèrement le pied arrière, tends les deux jambes et penche le buste au-dessus de la jambe ${s.fn}, dos long.`,
+  "revWarrior>halfMoon":s=>`Expire, pose la main ${s.fn} au sol devant le pied, et monte la jambe arrière à l'horizontale en ouvrant l'autre bras vers le ciel.`,
+  "warrior2>triangle":s=>`Tends la jambe ${s.fn}, allonge le buste vers l'avant et pose la main sur le tibia, l'autre bras vers le ciel.`,
+  "triangle>warrior3":s=>`Reviens debout au centre du tapis, puis transfère le poids sur la jambe ${s.bn} et bascule le buste vers l'avant.`,
+  "pyramid>warrior3":s=>`Avance le poids sur la jambe ${s.bn}, et laisse la jambe ${s.fn} se soulever derrière toi en basculant le buste.`,
   "savasana>breath":"Bouge doucement les doigts et les orteils, roule sur le côté, et redresse-toi en position assise, sans te presser.",
 };
+// Position de départ de chaque posture, pour guider le passage de l'une à l'autre
+const POSBASE={};
+for(const [b,ks] of Object.entries({
+  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
+  fente:"lowlunge lizard",
+  accroupi:"malasana",
+  genoux:"camel",
+  quatre:"catcow birddog gqQuad gqQuadLeg puppy child gqChild pigeon",
+  chien:"dog dolphin pikePush",
+  planche:"plank chaturanga pushup mountainCl legPullFront gqPlankKnees",
+  ventre:"cobra upDog sphinx locust superman swimming ytw swan slKick rollQuads",
+  dos:"savasana bridge slBridge gqBridge shoulderBridge hamstring twist figure4 happyBaby legsWall deadbug hollow hundred rollUp slStretch dlStretch scissors crissCross corkscrew legCircles gqBreath gqWall fish rollBack ballBack",
+  cote:"sideKick sideLift clam sideplank",
+  assis:"breath gqElong butterfly seatedFold teaser boat rollingBall spineStretch saw spineTwist mermaid rollCalves rollGlute ballGlute gunLegs gunUpper"}))
+  for(const k of ks.split(" "))POSBASE[k]=b;
+// Passages d'une position à l'autre, sur la respiration (chemin le plus court si pas de passage direct)
+const MOVES={
+  "debout>quatre":"Expire, plie les genoux, pose les mains au sol et viens à quatre pattes.",
+  "debout>chien":"Expire, plie-toi en avant, pose les mains au sol et recule les pieds en chien tête en bas.",
+  "debout>fente":s=>`Pose les mains au sol et recule la jambe ${s.bn}, genou arrière posé au sol.`,
+  "debout>assis":"Plie les genoux, pose les mains derrière toi et assieds-toi doucement.",
+  "debout>genoux":"Pose un genou puis l'autre au sol, et redresse le buste.",
+  "quatre>debout":"Ramène les pieds vers les mains, et à l'inspiration déroule le dos jusqu'à être debout, la tête en dernier.",
+  "chien>debout":"Marche les pieds vers les mains, et à l'inspiration déroule le dos jusqu'à être debout, la tête en dernier.",
+  "fente>debout":"Pose les mains sur le genou avant, ramène le pied arrière et redresse-toi.",
+  "assis>debout":"Passe à genoux, pose un pied devant toi, et relève-toi tranquillement.",
+  "genoux>debout":"Pose un pied devant toi, et relève-toi tranquillement.",
+  "quatre>chien":"Rentre les orteils, et à l'expiration pousse le bassin vers le haut et vers l'arrière.",
+  "chien>quatre":"Pose doucement les genoux au sol, et reviens à quatre pattes.",
+  "quatre>planche":"Recule une jambe puis l'autre, et aligne-toi en planche, épaules au-dessus des poignets.",
+  "planche>quatre":"Pose doucement les genoux, et reviens à quatre pattes.",
+  "chien>planche":"Inspire, avance les épaules au-dessus des poignets, le corps aligné en planche.",
+  "planche>chien":"Expire, pousse le bassin vers le haut et vers l'arrière, en chien tête en bas.",
+  "planche>ventre":"Descends lentement, les genoux, puis la poitrine et le ventre au sol.",
+  "quatre>ventre":"Allonge les jambes derrière toi, et descends doucement à plat ventre.",
+  "ventre>quatre":"Pousse dans les mains et reviens à quatre pattes.",
+  "ventre>planche":"Mains sous les épaules, rentre les orteils et pousse jusqu'à la planche, corps aligné.",
+  "quatre>fente":s=>`Avance le pied ${s.fn} entre les mains, genou arrière au sol.`,
+  "chien>fente":s=>`Avance le pied ${s.fn} entre les mains, et pose doucement le genou arrière au sol.`,
+  "fente>quatre":"Pose les mains au sol, recule la jambe avant et reviens à quatre pattes.",
+  "fente>chien":"Pose les mains au sol, recule la jambe avant, et monte le bassin en chien tête en bas.",
+  "quatre>genoux":"Redresse le buste et viens à genoux, hanches au-dessus des genoux.",
+  "genoux>quatre":"Penche-toi en avant et pose les mains au sol, à quatre pattes.",
+  "quatre>assis":"Bascule les hanches sur le côté et assieds-toi en t'aidant des mains.",
+  "assis>quatre":"Roule sur le côté et viens à quatre pattes.",
+  "genoux>assis":"Assieds-toi sur les talons, puis bascule les hanches sur le côté.",
+  "assis>genoux":"Passe à genoux, hanches au-dessus des genoux.",
+  "assis>dos":"Expire, et déroule le dos vertèbre par vertèbre jusqu'au sol.",
+  "dos>assis":"À l'expiration, enroule le dos vertèbre par vertèbre jusqu'à t'asseoir, en t'aidant des mains si besoin.",
+  "dos>quatre":"Roule sur le côté, et viens à quatre pattes.",
+  "dos>cote":"Roule doucement sur le côté, tête posée sur le bras.",
+  "cote>dos":"Roule doucement sur le dos.",
+  "cote>assis":"Pousse dans la main et redresse-toi en position assise.",
+  "assis>cote":"Allonge-toi doucement sur le côté.",
+  "dos>ventre":"Roule sur le côté, puis sur le ventre, front posé sur les mains.",
+  "ventre>dos":"Roule sur le côté, puis sur le dos, genoux pliés.",
+  "cote>ventre":"Roule doucement sur le ventre.",
+  "ventre>cote":"Roule doucement sur le côté.",
+  "debout>accroupi":"Écarte un peu les pieds, pointes ouvertes, et descends lentement.",
+  "accroupi>debout":"Pousse dans les pieds et redresse-toi lentement, le dos long.",
+  "assis>accroupi":"Ramène les pieds près des fesses, pose les mains devant toi et monte doucement en squat.",
+  "accroupi>assis":"Pose doucement les fesses au sol derrière toi.",
+  "accroupi>quatre":"Pose les mains au sol devant toi, puis les genoux.",
+  "planche>cote":"Pose les genoux, puis allonge-toi sur le côté.",
+  "cote>quatre":"Pousse dans la main et viens à quatre pattes.",
+  "quatre>dos":"Assieds-toi sur le côté, puis déroule le dos jusqu'au sol, genoux pliés.",
+};
+const SAME={
+  debout:["Reviens au centre du tapis, pieds parallèles, et inspire profondément.","Ramène les pieds sous les hanches, relâche les épaules, et prends une respiration.","Reviens debout, bien ancré dans les pieds, et allonge-toi vers le ciel en inspirant."],
+  quatre:"Reste à quatre pattes, dos long.",
+  assis:"Reste assis, grandis-toi.",
+  dos:"Reste allongé sur le dos, relâche un instant.",
+  ventre:"Reste à plat ventre, front posé, relâche un instant.",
+  cote:"Reste sur le côté.",
+  planche:"Pose les genoux un instant, puis reprends.",
+  chien:"Pédale doucement des pieds, puis reprends.",
+};
+function moveText(prev,st,s){
+  const a=POSBASE[prev.k],b=POSBASE[st.k];if(!a||!b)return "";
+  if(a===b){const v=SAME[a];return Array.isArray(v)?v[[...prev.k+st.k].reduce((h,c)=>h+c.charCodeAt(0),0)%v.length]:(v||"")}
+  const seen={[a]:null},q=[a];
+  while(q.length){const x=q.shift();if(x===b)break;
+    for(const key of Object.keys(MOVES)){const [f,t]=key.split(">");if(f===x&&!(t in seen)){seen[t]=x;q.push(t)}}}
+  if(!(b in seen))return "";
+  const path=[];for(let x=b;seen[x]!==null;x=seen[x])path.unshift(seen[x]+">"+x);
+  return path.slice(0,3).map(k=>txt(MOVES[k],s)).join(" ");
+}
 // Types de séances : hold = tenue de base (s) ; core = bloc répétable ; opt = retiré si peu de temps ; rest = absorbe le temps restant
 const TYPES={
   mobilite:{name:"Mobilité douce : hanches et dos",desc:"Délier le dos et ouvrir les hanches, sans effort intense.",items:[
@@ -1430,14 +1546,14 @@ const TYPES={
     {k:"twist",hold:150},{k:"happyBaby",hold:120,opt:1,alt:["sphinx"]},{k:"legsWall",hold:180,opt:1},{k:"savasana",hold:240,rest:1}]},
   pilates:{name:"Pilates fondamentaux",desc:"Les exercices classiques au tapis : centre, contrôle et respiration.",items:[
     {k:"breath",hold:45,opt:1},{k:"hundred",hold:60,core:1},{k:"rollUp",hold:50,core:1,alt:["rollingBall"]},{k:"slStretch",hold:45,core:1,alt:["scissors"]},{k:"dlStretch",hold:40,core:1,min:2,alt:["crissCross"]},
-    {k:"spineStretch",hold:45,core:1,alt:["spineTwist"]},{k:"saw",hold:45,min:2,alt:["mermaid"]},{k:"legCircles",hold:40,alt:["corkscrew","shoulderBridge"]},{k:"sideKick",hold:40,opt:1,alt:["sideLift"]},{k:"swimming",hold:40,alt:["swan","slKick"]},
-    {k:"legPullFront",hold:30,min:2,opt:1},{k:"teaser",hold:30,min:3,alt:["boat"]},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+    {k:"spineStretch",hold:45,core:1,alt:["spineTwist"]},{k:"saw",hold:45,min:2,alt:["mermaid"]},{k:"teaser",hold:30,min:3,alt:["boat"]},{k:"legCircles",hold:40,alt:["corkscrew","shoulderBridge"]},{k:"sideKick",hold:40,opt:1,alt:["sideLift"]},{k:"swimming",hold:40,alt:["swan","slKick"]},
+    {k:"legPullFront",hold:30,min:2,opt:1},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
   pilatesCore:{name:"Pilates gainage profond",desc:"Stabilité du tronc, du bassin et des épaules, en douceur et avec précision.",items:[
-    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"birddog",hold:45,core:1},{k:"hundred",hold:45,core:1,alt:["scissors"]},{k:"hollow",hold:30,core:1,min:2,alt:["boat"]},
-    {k:"sideplank",hold:30,core:1,alt:["sideLift"]},{k:"bridge",hold:40,alt:["shoulderBridge"]},{k:"swimming",hold:40,alt:["swan","locust"]},{k:"plank",hold:30,min:2,alt:["legPullFront"]},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"hundred",hold:45,core:1,alt:["scissors"]},{k:"hollow",hold:30,core:1,min:2,alt:["boat"]},{k:"bridge",hold:40,alt:["shoulderBridge"]},
+    {k:"sideplank",hold:30,core:1,alt:["sideLift"]},{k:"swimming",hold:40,alt:["swan","locust"]},{k:"birddog",hold:45,core:1},{k:"plank",hold:30,min:2,alt:["legPullFront"]},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
   gasquet:{name:"Gainage doux (inspiré de Gasquet)",desc:"Abdominaux sans pression sur le périnée ni sur le dos : auto-grandissement et expiration active, jamais en apnée ni en poussant le ventre.",items:[
-    {k:"gqElong",hold:60},{k:"gqBreath",hold:90,core:1},{k:"gqWall",hold:60,core:1},{k:"gqQuad",hold:60,core:1},{k:"gqQuadLeg",hold:45,core:1},
-    {k:"gqBridge",hold:60,core:1},{k:"gqPlankKnees",hold:30,core:1,min:2},{k:"gqChild",hold:60},{k:"savasana",hold:90,rest:1}]},
+    {k:"gqElong",hold:60},{k:"gqBreath",hold:90,core:1},{k:"gqWall",hold:60,core:1},{k:"gqBridge",hold:60,core:1},{k:"gqQuad",hold:60,core:1},
+    {k:"gqQuadLeg",hold:45,core:1},{k:"gqPlankKnees",hold:30,core:1,min:2},{k:"gqChild",hold:60},{k:"savasana",hold:90,rest:1}]},
   massage:{name:"Auto-massage et relâchement",desc:"Rouleau, balle vibrante et pistolet pour récupérer, avec une respiration lente.",needAny:["rouleau","balle","pistolet"],items:[
     {k:"breath",hold:45,opt:1},{k:"ballFoot",hold:60,eq:"balle"},{k:"rollCalves",hold:75,eq:"rouleau"},{k:"gunLegs",hold:90,eq:"pistolet"},
     {k:"rollQuads",hold:75,eq:"rouleau"},{k:"rollGlute",hold:60,eq:"rouleau"},{k:"ballGlute",hold:60,eq:"balle"},
@@ -1657,10 +1773,15 @@ function animFigs(now){
   // mannequin 3D : un rendu par posture visible, recopié (en miroir pour le côté droit) dans chaque canevas
   if(MQ){
     const groups={};
-    for(const c of document.querySelectorAll("canvas.mq")){if(!vis(c))continue;if(RM&&c.dataset.drawn&&!mqDirty)continue;(groups[c.dataset.k]??=[]).push(c)}
+    const morph=SES&&SES.phase==="trans"&&!RM;
+    for(const c of document.querySelectorAll("canvas.mq")){if(!vis(c))continue;if(RM&&c.dataset.drawn&&!mqDirty)continue;
+      (groups[(morph&&c.dataset.from?c.dataset.from+">":"")+c.dataset.k]??=[]).push(c)}
     if(Object.keys(groups).length&&(RM||mqDirty||now-lastAnim>=33)){
       for(const [k,cs] of Object.entries(groups)){
-        const src=MQ.render(k,RM?0:phaseT(k,now),480,360);
+        let src;
+        if(k.includes(">")){const [f,to]=k.split(">"),el=(now-SES.t0)/1000,span=Math.max(2,Math.min(7,SES.dur*0.6)),x=Math.min(1,Math.max(0,(el-0.5)/span));
+          src=MQ.renderMorph(f,to,0.5-0.5*Math.cos(Math.PI*x),480,360)}
+        else src=MQ.render(k,RM?0:phaseT(k,now),480,360);
         for(const c of cs){const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.save();if(c.dataset.side==="R"){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,0,0,c.width,c.height);g.restore();c.dataset.drawn=1}
       }
       mqDirty=false;
@@ -1690,7 +1811,7 @@ window.__voiceCorpus=()=>{
     if(p.reps)add(p.reps.bad);
     Object.values(Object.assign({},NOTES[k]||{},p.eqNotes||{})).forEach(n=>sides.forEach(s=>add(txt(n,s))));
   }
-  Object.values(FLOW).forEach(f=>sides.forEach(s=>add(txt(f,s))));
+  Object.values(FLOW).forEach(f=>sides.forEach(s=>add(txt(f,s))));Object.values(MOVES).forEach(f=>sides.forEach(s=>add(txt(f,s))));Object.values(SAME).flat().forEach(add);sides.forEach(s=>add(`Même enchaînement, côté ${s.fn}.`));
   Object.values(LVN).forEach(o=>Object.values(o).forEach(add));
   Object.values(EQUIP).forEach(e=>add(e.drop||`Pose ${e.take}.`));
   sides.forEach(s=>add(`Même posture, côté ${s.fn}.`));
@@ -1707,7 +1828,11 @@ window.__voiceCorpus=()=>{
 // ======================================================================
 // Construction d'une séance à la durée demandée
 // ======================================================================
-const expand=its=>its.flatMap(it=>POSES[it.k].sided?[{...it,side:"L"},{...it,side:"R"}]:[{...it}]);
+// Les postures latéralisées qui se suivent s'enchaînent tout le côté gauche, puis tout le côté droit
+const expand=its=>{const out=[];let run=[];
+  const flush=()=>{if(run.length>1)for(const sd of ["L","R"])run.forEach(it=>out.push({...it,side:sd}));else run.forEach(it=>out.push({...it,side:"L"},{...it,side:"R"}));run=[]};
+  for(const it of its){if(POSES[it.k].sided)run.push(it);else{flush();out.push({...it})}}
+  flush();return out};
 // durée d'une transition : base choisie, + temps pour changer de matériel, et jamais moins que le temps de lire la consigne
 let LVL=2;try{LVL=+localStorage.getItem("sLvl")||2}catch{}
 function trSec(prev,st,TR,i){
@@ -2212,7 +2337,10 @@ $("sGo").onclick=async()=>{
 function transitionText(prev,st){
   const p=POSES[st.k],s=S(st.side||"L"),note=st.note?" "+st.note:"";
   if(prev&&prev.k===st.k&&st.side)return `Reviens doucement au centre, prends une respiration. Même posture, côté ${s.fn}. ${txt(p.entry,s)}${note}`;
-  let t=prev&&FLOW[prev.k+">"+st.k]?txt(FLOW[prev.k+">"+st.k],s):(prev?"Relâche doucement, prends ton temps. ":"")+txt(p.entry,s);
+  let t;
+  if(prev&&FLOW[prev.k+">"+st.k])t=txt(FLOW[prev.k+">"+st.k],s);
+  else{const mv=prev?moveText(prev,st,s):"";
+    t=(prev&&prev.side&&st.side&&prev.side!==st.side?`Même enchaînement, côté ${s.fn}. `:"")+(prev?(mv||"Relâche doucement, prends ton temps.")+" ":"")+txt(p.entry,s)}
   t+=note;
   if(prev&&prev.eq&&POSES[prev.k].need&&prev.eq!==st.eq)t=(EQUIP[prev.eq].drop||`Pose ${EQUIP[prev.eq].take}.`)+" "+t;
   if(SES?.cam&&p.view!=="sol"&&(!prev||POSES[prev.k].view!==p.view))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
@@ -2285,7 +2413,10 @@ function tickSession(now,ev,lm){
   $("rName").textContent=stepLabel(st);
   $("rTime").textContent=Math.ceil(rem)+" s";
   $("rArc").style.strokeDashoffset=(326.7*(1-rem/Math.max(1,SES.dur))).toFixed(1);
-  const fk=st.k+"|"+st.side;if(SES.figKey!==fk){if(MQ){MQ.setYaw(0);mqDirty=true}$("rFig").innerHTML=mediaHTML(st.k,st.side);kick($("rFig"));SES.figKey=fk}
+  const fk=st.k+"|"+st.side;if(SES.figKey!==fk){if(MQ){MQ.setYaw(0);mqDirty=true}$("rFig").innerHTML=mediaHTML(st.k,st.side);kick($("rFig"));SES.figKey=fk;
+    const pv=SES.steps[SES.i-1],c=$("rFig").querySelector("canvas.mq");
+    const ba=POSBASE[pv?.k],bb=POSBASE[st.k];
+    if(c&&SES.phase==="trans"&&pv&&MQ.has(pv.k)&&(pv.side||"L")===(st.side||"L")&&ba&&bb&&(ba===bb||MOVES[ba+">"+bb]))c.dataset.from=pv.k}
   const doneT=SES.steps.slice(0,SES.i).reduce((a,b)=>a+b.hold,0)+(SES.phase==="hold"?el:0);
   $("rBar").style.width=Math.min(100,100*doneT/SES.steps.reduce((a,b)=>a+b.hold,0))+"%";
   if(SES.paused){card({k:"Pause",n:stepLabel(st),t:"Appuie sur « Reprendre » quand tu es prêt.",fig:st.k,side:st.side});return}

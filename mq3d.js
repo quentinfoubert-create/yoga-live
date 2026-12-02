@@ -40,16 +40,15 @@ let yaw = 0; export function setYaw(v) { yaw = v; } export function getYaw() { r
 const box = new THREE.Box3(), ctr = new THREE.Vector3(), size = new THREE.Vector3();
 const DIRS = { side: [1, 0.16, 0.05], front: [0.05, 0.16, 1], three: [0.75, 0.32, 0.65] };
 
-export function render(k, t = 0, w = 480, h = 360) {
-  const { A, B, view } = postures(k);
-  const db = POSE3D[k].db; DB[0].visible = !!db; DB[1].visible = db === "hands";
-  fig.posture = B && t > 0 ? blend(A, B, t) : A;
+function draw(posture, d0, dbMode, w, h) {
+  DB[0].visible = !!dbMode; DB[1].visible = dbMode === "hands";
+  fig.posture = posture;
   fig.stepOnGround();
   fig.updateMatrixWorld(true);
   box.setFromObject(fig); box.getCenter(ctr); box.getSize(size);
   shadow.position.set(ctr.x, box.min.y + 0.002, ctr.z); shadow.scale.set(Math.max(size.x, size.z) * 0.62 + 0.2, Math.max(size.x, size.z) * 0.62 + 0.2, 1);
   if (renderer.domElement.width !== w || renderer.domElement.height !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  const d0 = DIRS[view] || DIRS.side, c = Math.cos(yaw), s = Math.sin(yaw);
+  const c = Math.cos(yaw), s = Math.sin(yaw);
   const dir = new THREE.Vector3(d0[0] * c + d0[2] * s, d0[1], -d0[0] * s + d0[2] * c).normalize();
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const ext = Math.max(size.x, size.y, size.z);
@@ -57,4 +56,15 @@ export function render(k, t = 0, w = 480, h = 360) {
   camera.position.copy(ctr).addScaledVector(dir, dist); camera.lookAt(ctr);
   renderer.render(scene, camera);
   return renderer.domElement;
+}
+export function render(k, t = 0, w = 480, h = 360) {
+  const { A, B, view } = postures(k);
+  return draw(B && t > 0 ? blend(A, B, t) : A, DIRS[view] || DIRS.side, POSE3D[k].db, w, h);
+}
+// Enchaînement : le mannequin passe de la posture « from » (position A) à la posture « to » (position de départ de sa tenue)
+export function renderMorph(from, to, t = 0, w = 480, h = 360) {
+  const P = postures(from), Q = postures(to), end = Q.B || Q.A;
+  const d1 = DIRS[P.view] || DIRS.side, d2 = DIRS[Q.view] || DIRS.side;
+  const d0 = [0, 1, 2].map((i) => d1[i] + (d2[i] - d1[i]) * t);
+  return draw(t <= 0 ? P.A : t >= 1 ? end : blend(P.A, end, t), d0, t < 0.5 ? POSE3D[from].db : POSE3D[to].db, w, h);
 }
