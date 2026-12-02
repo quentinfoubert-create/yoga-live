@@ -862,6 +862,7 @@ const txt=(x,s)=>(typeof x==="function"?x(s):(x||"")).replace(FEM,(m,n,t)=>n+(t|
 // Matériel : take = ce qu'on dit pour le prendre / le poser
 const EQUIP={
   halteres:{name:"Haltères",icon:"🏋️",take:"tes haltères"},
+  kettlebell:{name:"Kettlebell",icon:"🫖",take:"ta kettlebell"},
   elastique:{name:"Mini-bande élastique",icon:"⭕",take:"la mini-bande"},
   bande:{name:"Bande longue / sangle",icon:"🎗️",take:"la bande"},
   corde:{name:"Corde à sauter",icon:"🪢",take:"la corde à sauter"},
@@ -994,6 +995,32 @@ const POSES={
     rules:s=>[vert("Buste droit",s.fH,s.fS,15,"Reste droit, sans te pencher sur le côté")],
     entry:"Debout, un haltère dans chaque main à hauteur des épaules, abdos doucement engagés.",
     rhythm:{inn:2,out:2,inTxt:"Pousse vers le ciel",outTxt:"Redescends à hauteur d'épaules"}},
+  // ---- kettlebell ----
+  kbSwing:{name:"Swing kettlebell",view:"profil",best:true,need:"kettlebell",
+    reps:{pts:s=>[s.fS,s.fH,s.fK],dir:"min",start:150,back:165,good:120,bad:"Pousse les fesses plus en arrière, buste incliné, dos long"},
+    entry:"Pieds un peu plus larges que les hanches, kettlebell tenue à deux mains. Pousse les fesses en arrière pour qu'elle passe entre les cuisses, puis donne un coup de hanches pour la projeter à hauteur de poitrine, bras relâchés.",
+    rhythm:{inn:1,out:1,inTxt:"Fesses en arrière",outTxt:"Hanches devant, serre les fessiers"}},
+  kbDeadlift:{name:"Soulevé de terre kettlebell",view:"profil",best:true,need:"kettlebell",
+    reps:{pts:s=>[s.fS,s.fH,s.fK],dir:"min",start:150,back:165,good:110,bad:"Descends la kettlebell jusqu'au sol, dos long"},
+    entry:"Kettlebell au sol entre les pieds. Pousse les fesses en arrière, dos long, attrape la poignée, puis redresse-toi en poussant dans le sol.",
+    rhythm:{inn:3,out:2,inTxt:"Descends, fesses en arrière, dos long",outTxt:"Remonte, pousse dans le sol"}},
+  kbGoblet:{name:"Squat goblet kettlebell",view:"profil",best:true,need:"kettlebell",
+    reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:105,bad:"Descends un peu plus bas, cuisses vers l'horizontale"},
+    rules:s=>[vert("Buste",s.fH,s.fS,55,"Garde la poitrine haute et le dos long")],
+    entry:"Tiens la kettlebell par les cornes contre la poitrine, pieds un peu plus larges que le bassin, pointes légèrement ouvertes.",
+    rhythm:{inn:3,out:2,inTxt:"Descends, poitrine haute",outTxt:"Remonte, pousse dans les talons"}},
+  kbRow:{name:"Rowing kettlebell un bras",view:"profil",sided:true,need:"kettlebell",
+    entry:s=>`Main ${s.bn} posée sur la cuisse, buste penché, dos long, kettlebell dans la main ${s.fn}, bras tendu vers le sol.`,
+    rhythm:{inn:2,out:2,inTxt:"Tire le coude vers la hanche",outTxt:"Redescends lentement"},
+    rules:s=>[ang("Buste penché",s.fS,s.fH,s.fK,70,145,"Redresse un peu le buste","Penche un peu plus le buste, dos long")]},
+  kbPress:{name:"Développé kettlebell un bras",view:"face",sided:true,need:"kettlebell",
+    reps:{pts:s=>[s.fS,s.fE,s.fW],dir:"max",start:120,back:105,good:158,bad:"Tends complètement le bras en haut"},
+    rules:s=>[vert("Buste droit",s.fH,s.fS,15,"Reste droit, sans te pencher sur le côté")],
+    entry:s=>`Kettlebell contre l'épaule ${s.fn}, poignet bien aligné, ventre engagé, l'autre bras le long du corps.`,
+    rhythm:{inn:2,out:2,inTxt:"Pousse vers le ciel",outTxt:"Redescends contre l'épaule"}},
+  kbHalo:{name:"Halo kettlebell",view:"face",need:"kettlebell",
+    entry:"Debout, kettlebell tenue à l'envers par les cornes devant le visage. Fais-la tourner lentement autour de la tête, coudes près du visage.",
+    rhythm:{inn:3,out:3,inTxt:"Un tour dans un sens",outTxt:"Puis dans l'autre, ventre engagé"}},
   revlunge:{name:"Fente arrière",view:"profil",sided:true,need:"halteres",reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:110,bad:"Descends un peu plus, genou arrière vers le sol"},
     rules:s=>[vert("Buste droit",s.fH,s.fS,25,"Garde le buste bien droit")],
     entry:s=>`Debout, un haltère dans chaque main. À chaque répétition, recule le pied ${s.bn} et descends le genou vers le sol.`,
@@ -1326,6 +1353,10 @@ const LVN={
   swimming:{1:"Alterne seulement un bras et la jambe opposée."},
   teaser:{3:"Descends et remonte lentement, sans perdre l'équilibre."},
   boat:{1:"Garde les genoux fléchis, mains derrière les cuisses."},
+  kbSwing:{2:"Charge légère : la force vient des hanches, pas des bras.",3:"Marque un temps en haut, fessiers serrés, corps gainé."},
+  kbDeadlift:{1:"Garde une charge légère et pose bien la kettlebell à chaque répétition."},
+  kbGoblet:{1:"Descends seulement jusqu'où ton dos reste long.",3:"Marque deux secondes en bas."},
+  kbPress:{1:"Charge légère, et si besoin pousse un peu avec les jambes."},
   warrior3:{1:"Mains sur une chaise ou au mur pour l'équilibre."},
   halfMoon:{2:"Main posée sur une brique si le sol est loin."},
   camel:{3:"Si c'est confortable, mains sur les talons."},
@@ -1406,7 +1437,7 @@ const FLOW={
 // Position de départ de chaque posture, pour guider le passage de l'une à l'autre
 const POSBASE={};
 for(const [b,ks] of Object.entries({
-  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
+  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
   fente:"lowlunge lizard",
   accroupi:"malasana",
   genoux:"camel",
@@ -1497,7 +1528,7 @@ const TYPES={
     {k:"pigeon",hold:60,alt:["figure4"]},{k:"twist",hold:45,opt:1,alt:["spineTwist"]},{k:"hamstring",hold:45,opt:1,alt:["seatedFold","pyramid"]},{k:"fish",hold:60,eq:"brique",opt:1},{k:"savasana",hold:120,rest:1}]},
   renfo:{name:"Renforcement et gainage",desc:"Jambes, haut du corps et gainage, en circuit avec des temps de récupération.",items:[
     {k:"mountain",hold:30},
-    {k:"jump",hold:40,core:1,eq:"corde",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet",alt:["wallsit","airSquat"]}},{k:"row",hold:40,core:1,eq:"halteres",opt:1},
+    {k:"jump",hold:40,core:1,eq:"corde",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"},alt:["wallsit","airSquat","kbGoblet"]},{k:"kbSwing",hold:30,core:1,eq:"kettlebell",min:2,opt:1},{k:"row",hold:40,core:1,eq:"halteres",opt:1},
     {k:"warrior2",hold:40,core:1,alt:["altLunge","crescent"]},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"press",hold:40,core:1,eq:"halteres",opt:1},
     {k:"bandpull",hold:40,core:1,eq:"bande",opt:1},{k:"monster",hold:40,core:1,eq:"elastique",opt:1},{k:"plank",hold:30,core:1,alt:["legPullFront","mountainCl"]},
     {k:"child",hold:40,alt:["puppy"]},{k:"clam",hold:40,eq:"elastique",opt:1},{k:"bridge",hold:40,alt:["slBridge","shoulderBridge"]},{k:"dog",hold:40,opt:1,alt:["dolphin"]},{k:"cobra",hold:30,opt:1,alt:["superman","locust"]},{k:"savasana",hold:90,rest:1}]},
@@ -1514,8 +1545,8 @@ const TYPES={
     {k:"legSwings",hold:30},{k:"ankleMob",hold:30,opt:1},{k:"clam",hold:30,eq:"elastique",opt:1},{k:"monster",hold:30,eq:"elastique",opt:1},
     {k:"deadbug",hold:30,core:1,alt:["birddog"]},{k:"slBalance",hold:30,core:1,alt:["warrior3"]},{k:"pogo",hold:20,opt:1},{k:"breath",hold:30,rest:1}]},
   renfoRun:{name:"Renfo coureur et trail",desc:"Mollets, fessiers, ischios et gainage : prévention des blessures et économie de course.",items:[
-    {k:"legSwings",hold:30},{k:"calfRaise",hold:45,core:1},{k:"slBridge",hold:40,core:1,alt:["shoulderBridge"]},{k:"slRDL",hold:40,core:1,alt:["warrior3"]},{k:"sideplank",hold:30,core:1,alt:["sideLift"]},
-    {k:"wallsit",hold:40,core:1,alt:["chair","airSquat"]},{k:"pogo",hold:20,opt:1},{k:"deadbug",hold:40,opt:1,alt:["birddog","hollow"]},{k:"monster",hold:40,eq:"elastique",opt:1},
+    {k:"legSwings",hold:30},{k:"calfRaise",hold:45,core:1},{k:"slBridge",hold:40,core:1,alt:["shoulderBridge"]},{k:"slRDL",hold:40,core:1,alt:["warrior3","kbDeadlift"]},{k:"sideplank",hold:30,core:1,alt:["sideLift"]},
+    {k:"wallsit",hold:40,core:1,alt:["chair","airSquat","kbGoblet"]},{k:"pogo",hold:20,opt:1},{k:"deadbug",hold:40,opt:1,alt:["birddog","hollow"]},{k:"monster",hold:40,eq:"elastique",opt:1},
     {k:"lowlunge",hold:40,alt:["lizard","crescent"]},{k:"hamstring",hold:40,opt:1,alt:["pyramid"]},{k:"savasana",hold:60,rest:1}]},
   renfoTri:{name:"Renfo triathlète",desc:"Épaules et dos pour la nage, gainage pour le vélo, hanches et mollets pour la course.",items:[
     {k:"catcow",hold:40},{k:"ytw",hold:40,core:1,alt:["swimming","locust"]},{k:"extRot",hold:40,core:1,eq:"bande",opt:1},{k:"bandpull",hold:40,core:1,eq:"bande",opt:1},
@@ -1525,9 +1556,12 @@ const TYPES={
     {k:"catcow",hold:30,opt:1},{k:"plank",hold:30,core:1,alt:["legPullFront","mountainCl"]},{k:"sideplank",hold:25,core:1,alt:["sideLift"]},{k:"deadbug",hold:40,core:1,alt:["hollow","scissors"]},{k:"birddog",hold:40,core:1,alt:["swimming"]},
     {k:"bridge",hold:30,core:1,alt:["slBridge","shoulderBridge"]},{k:"child",hold:40},{k:"breath",hold:30,rest:1}]},
   ski:{name:"Prépa ski de rando",desc:"Cuisses, équilibre et mollets pour les montées et les descentes.",items:[
-    {k:"legSwings",hold:30},{k:"wallsit",hold:45,core:1,alt:["chair","airSquat"]},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},
+    {k:"legSwings",hold:30},{k:"wallsit",hold:45,core:1,alt:["chair","airSquat","kbGoblet"]},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},
     {k:"slBalance",hold:30,core:1,alt:["warrior3","eagle"]},{k:"calfRaise",hold:40,core:1},{k:"sideplank",hold:30,core:1},{k:"pogo",hold:20,opt:1},
     {k:"lowlunge",hold:40,alt:["lizard"]},{k:"pigeon",hold:45,opt:1,alt:["figure4"]},{k:"savasana",hold:60,rest:1}]},
+  kettlebell:{name:"Kettlebell",desc:"Circuit complet avec une kettlebell : charnière de hanche, squat, tirage et poussée. Choisis une charge qui te permet de garder une technique parfaite.",needAny:["kettlebell"],items:[
+    {k:"kbHalo",hold:40,eq:"kettlebell"},{k:"kbDeadlift",hold:45,core:1,eq:"kettlebell"},{k:"kbGoblet",hold:45,core:1,eq:"kettlebell"},{k:"kbSwing",hold:30,core:1,min:2,eq:"kettlebell"},
+    {k:"kbRow",hold:40,core:1,eq:"kettlebell"},{k:"kbPress",hold:40,core:1,eq:"kettlebell"},{k:"plank",hold:30,core:1,alt:["legPullFront"]},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
   calisthenie:{name:"Callisthénie",desc:"Circuit au poids du corps : pousser, tirer, jambes, gainage. Des versions plus faciles sont proposées à chaque exercice.",items:[
     {k:"jacks",hold:40},{k:"airSquat",hold:40,core:1},{k:"pushup",hold:40,core:1},{k:"pullup",hold:30,core:1,eq:"barre",opt:1},
     {k:"invRow",hold:40,core:1,eq:"barre",opt:1},{k:"altLunge",hold:40,core:1},{k:"dips",hold:40,core:1},{k:"hollow",hold:30,core:1,alt:["boat","legPullFront"]},
@@ -1591,6 +1625,9 @@ const FIG={
   fold:{h:[68,80],n:[66,70],e1:[69,81],w1:[68,90],e2:[71,81],w2:[70,90],p:[52,46],k1:[55,68],a1:[54,90],k2:[57,68],a2:[56,90]},
   plank:{h:[22,58],n:[30,63],e1:[30,77],w1:[30,90],e2:[33,77],w2:[33,90],p:[66,74],k1:[84,80],a1:[102,87],k2:[85,81],a2:[103,88]},
   jump:{h:[60,10],n:[60,20],e1:[51,33],w1:[47,45],e2:[69,33],w2:[73,45],p:[60,50],k1:[57,68],a1:[57,84],k2:[63,68],a2:[63,84],props:["rope"]},
+  kbSwing:{h:[30,42],n:[38,47],e1:[46,58],w1:[52,70],e2:[48,60],w2:[54,72],p:[64,56],k1:[70,72],a1:[64,90],k2:[72,73],a2:[66,90],props:["kb:w1"]},
+  kbDeadlift:{h:[34,46],n:[42,50],e1:[50,64],w1:[56,78],e2:[52,65],w2:[58,79],p:[66,54],k1:[72,72],a1:[66,90],k2:[74,73],a2:[68,90],props:["kb:w1"]},
+  kbHalo:{h:[60,14],n:[60,24],e1:[50,20],w1:[56,8],e2:[70,20],w2:[64,8],p:[60,54],k1:[57,72],a1:[56,90],k2:[63,72],a2:[64,90],props:["kb:w1"]},
   goblet:{h:[61,28],n:[60,38],e1:[68,52],w1:[66,44],e2:[66,53],w2:[64,45],p:[50,66],k1:[74,70],a1:[62,90],k2:[76,71],a2:[64,90],props:["db:w1:v"]},
   row:{h:[28,42],n:[36,46],e1:[44,58],w1:[38,68],e2:[46,60],w2:[40,70],p:[60,56],k1:[72,72],a1:[66,90],k2:[74,73],a2:[68,90],props:["db:w1"]},
   press:{h:[60,14],n:[60,24],e1:[47,22],w1:[48,7],e2:[73,22],w2:[72,7],p:[60,54],k1:[57,72],a1:[56,90],k2:[63,72],a2:[64,90],props:["db:w1","db:w2"]},
@@ -1668,6 +1705,7 @@ function figProps(f){
     if(kind==="db"){const [x,y]=pt(f,a);o+=b==="v"
       ?`<g class="pr"><line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" stroke-width="2"/><rect x="${x-3.5}" y="${y-8}" width="7" height="3.5" rx="1"/><rect x="${x-3.5}" y="${y+4.5}" width="7" height="3.5" rx="1"/></g>`
       :`<g class="pr"><line x1="${x-5}" y1="${y}" x2="${x+5}" y2="${y}" stroke-width="2"/><rect x="${x-8}" y="${y-3.5}" width="3.5" height="7" rx="1"/><rect x="${x+4.5}" y="${y-3.5}" width="3.5" height="7" rx="1"/></g>`}
+    else if(kind==="kb"){const [x,y]=pt(f,a);o+=`<g class="pr"><path d="M${x-3} ${y+1} Q${x-3} ${y-4} ${x} ${y-4} Q${x+3} ${y-4} ${x+3} ${y+1}" fill="none" stroke-width="1.8"/><circle class="pf" cx="${x}" cy="${y+5}" r="5"/></g>`}
     else if(kind==="band"){const A=pt(f,a),B=pt(f,b);o+=`<path class="bd" d="M${A[0]} ${A[1]} Q${(A[0]+B[0])/2} ${(A[1]+B[1])/2+5} ${B[0]} ${B[1]}"/>`}
     else if(kind==="anchor"){const A=pt(f,a),B=pt(f,b);o+=`<path class="bd" d="M${A[0]} ${A[1]} L${B[0]} ${B[1]}"/><circle class="pf" cx="${B[0]}" cy="${B[1]}" r="2.5"/>`}
     else if(kind==="roller"){const [x,y]=pt(f,a);o+=`<circle class="pf" cx="${x}" cy="${y}" r="6"/><circle class="pl" cx="${x}" cy="${y}" r="2.5"/>`}
@@ -1688,6 +1726,8 @@ function figProps(f){
 const FIGB={
   catcow:{h:[33,60],c:[58,40]},
   airSquat:{h:[60,10],n:[60,20],e1:[72,22],w1:[86,22],e2:[71,24],w2:[85,24],p:[58,50],k1:[60,70],a1:[62,90],k2:[62,70],a2:[64,90]},
+  kbSwing:{h:[60,12],n:[60,22],e1:[72,25],w1:[85,27],e2:[73,26],w2:[86,28],p:[60,53],k1:[60,72],a1:[60,90],k2:[62,72],a2:[62,90]},
+  kbDeadlift:{h:[60,12],n:[60,22],e1:[61,38],w1:[62,52],e2:[63,38],w2:[64,52],p:[60,53],k1:[60,72],a1:[60,90],k2:[62,72],a2:[62,90]},
   goblet:{h:[61,10],n:[60,20],e1:[68,34],w1:[66,26],e2:[66,35],w2:[64,27],p:[58,50],k1:[60,70],a1:[62,90],k2:[62,70],a2:[64,90]},
   pushup:{h:[22,58],n:[30,63],e1:[30,77],w1:[30,90],e2:[33,77],w2:[33,90],p:[66,74],k1:[84,80],a1:[102,87],k2:[85,81],a2:[103,88]},
   slBridge:{p:[54,84],k1:[72,66],a1:[80,90],k2:[66,66],a2:[78,48]},
@@ -1724,7 +1764,7 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
-Object.assign(FIG,{gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
+Object.assign(FIG,{kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
   sphinx:FIG.cobra,puppy:FIG.child,lizard:FIG.lowlunge,malasana:FIG.airSquat,warrior3:FIG.slRDL,sideAngle:FIG.warrior2,pyramid:FIG.fold,eagle:FIG.chair,locust:FIG.superman,boat:FIG.teaser,figure4:FIG.hamstring,crescent:FIG.warrior1,dolphin:FIG.dog,halfMoon:FIG.triangle,
   scissors:FIG.slStretch,crissCross:FIG.dlStretch,rollingBall:FIG.teaser,corkscrew:FIG.legsWall,slKick:FIG.cobra,swan:FIG.cobra,legPullFront:FIG.plank,mermaid:FIG.saw,spineTwist:FIG.saw,shoulderBridge:FIG.slBridge,sideLift:FIG.sideKick,
   camel:{h:[76,30],n:[66,40],c:[50,46],e1:[72,60],w1:[78,84],e2:[73,61],w2:[79,85],p:[54,64],k1:[52,90],a1:[76,90],k2:[53,90],a2:[77,90]}});FIGB.gqBridge=FIGB.bridge;
@@ -1845,7 +1885,7 @@ function trSec(prev,st,TR,i){
 const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+trSec(steps[i-1],st,TR,i),0);
 // durée maximale de tenue selon la posture (s)
 // Niveau minimum des variantes tirées au sort
-const PMIN={warrior3:2,halfMoon:2,eagle:2,camel:3,dolphin:2,boat:2,crissCross:2,corkscrew:2,legPullFront:2,scissors:2,rollingBall:1,shoulderBridge:2};
+const PMIN={kbSwing:2,warrior3:2,halfMoon:2,eagle:2,camel:3,dolphin:2,boat:2,crissCross:2,corkscrew:2,legPullFront:2,scissors:2,rollingBall:1,shoulderBridge:2};
 // Tirage reproductible (graine) : même graine = même séance, utile pour le partage
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let VSEED=Math.floor(Math.random()*1e6)+1;
@@ -1860,7 +1900,8 @@ const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90
   legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,gqPlankKnees:40,gqQuadLeg:75,chaturanga:20,upDog:45,upSalute:60,halfLift:45,warrior1:90,revWarrior:75,hundred:100,rollUp:90,slStretch:60,dlStretch:60,spineStretch:75,legCircles:75,sideKick:60,swimming:60,teaser:45,saw:75,
   jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60,
   sphinx:120,puppy:90,lizard:90,malasana:75,warrior3:40,sideAngle:60,pyramid:60,eagle:45,locust:40,boat:45,figure4:120,crescent:60,dolphin:45,camel:30,halfMoon:40,
-  scissors:60,crissCross:60,rollingBall:45,corkscrew:45,slKick:60,swan:45,legPullFront:40,mermaid:60,spineTwist:60,shoulderBridge:45,sideLift:60};
+  scissors:60,crissCross:60,rollingBall:45,corkscrew:45,slKick:60,swan:45,legPullFront:40,mermaid:60,spineTwist:60,shoulderBridge:45,sideLift:60,
+  kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
@@ -1925,13 +1966,13 @@ $("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);stopSpeech();
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn){stopSpeech();notify("Voix coupée")}else say("Voix activée",{force:1})};
 
-const ICON={mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
+const ICON={kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
 // Familles de séances : on choisit d'abord l'activité, puis la séance
 const CATS=[
   {k:"yoga",ic:"🧘",name:"Yoga",types:{flow:"Flow (salutations)",hatha:"Doux (hatha)",yin:"Yin (postures longues)",reveil:"Réveil en douceur",soir:"Détente du soir"}},
   {k:"pilates",ic:"🩰",name:"Pilates",types:{pilates:"Fondamentaux",pilatesCore:"Gainage profond"}},
   {k:"gainage",ic:"🎯",name:"Gainage",types:{gainage:"Express",gasquet:"Doux, inspiré de Gasquet",pilatesCore:"Pilates gainage profond"}},
-  {k:"renfo",ic:"💪",name:"Renforcement",types:{renfo:"Renforcement et gainage",calisthenie:"Callisthénie"}},
+  {k:"renfo",ic:"💪",name:"Renforcement",types:{renfo:"Renforcement et gainage",kettlebell:"Kettlebell",calisthenie:"Callisthénie"}},
   {k:"sport",ic:"🏃",name:"Prépa sport",types:{activation:"Activation avant course",renfoRun:"Renfo coureur et trail",renfoTri:"Renfo triathlète",ski:"Prépa ski de rando",recup:"Récupération course / ski"}},
   {k:"mobilite",ic:"🌿",name:"Mobilité",types:{mobilite:"Mobilité hanches et dos",equilibre:"Équilibre et ancrage",massage:"Auto-massage et relâchement"}}
 ];
@@ -1991,7 +2032,7 @@ function planPreview(){
   const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
   $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
   const missing=TYPES[type].needAny&&!TYPES[type].needAny.some(x=>myEq.includes(x));
-  $("sDesc").textContent=TYPES[type].desc+(missing?" ⚠️ Coche au moins un rouleau, une balle ou un pistolet dans le matériel.":"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
+  $("sDesc").textContent=TYPES[type].desc+(missing?` ⚠️ Coche ${TYPES[type].needAny.length>1?"au moins un de ces outils":"cet outil"} dans le matériel : ${TYPES[type].needAny.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
   fillPlan($("sPlan"),steps,-1);
   return {type,min,TR,steps,lvl:LVL};
 }

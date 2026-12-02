@@ -109,4 +109,15 @@ export const POSE3D = {
   spineTwist: { view: "front", j: { "l_leg.raise": 90, "r_leg.raise": 90, "l_arm.straddle": 88, "r_arm.straddle": 88 }, b: { "torso.turn": 50, "head.turn": 30 } },
   shoulderBridge: { j: { "body.bend": -118, "l_knee.bend": 105, "l_ankle.bend": 20, "r_leg.raise": 50, "l_arm.raise": -28, "r_arm.raise": -28, "head.nod": 30 }, b: { "r_leg.raise": 10 } },
   sideLift: { view: "front", j: { "body.tilt": 90, "l_leg.straddle": 35, "r_arm.straddle": 170, "r_elbow.bend": 130 }, b: { "l_leg.straddle": 0 } },
+  // ---- kettlebell ----
+  kbSwing: { db: "kb", j: { "torso.bend": 70, "l_leg.raise": 30, "r_leg.raise": 30, "l_knee.bend": 30, "r_knee.bend": 30, "l_arm.raise": 45, "r_arm.raise": 45 },
+             b: { "torso.bend": 0, "l_leg.raise": 0, "r_leg.raise": 0, "l_knee.bend": 0, "r_knee.bend": 0, "l_arm.raise": 90, "r_arm.raise": 90 } },
+  kbDeadlift: { db: "kb", j: { "torso.bend": 65, "l_leg.raise": 40, "r_leg.raise": 40, "l_knee.bend": 50, "r_knee.bend": 50, "l_ankle.bend": -12, "r_ankle.bend": -12, "l_arm.raise": 62, "r_arm.raise": 62 },
+                b: { "torso.bend": 0, "l_leg.raise": 0, "r_leg.raise": 0, "l_knee.bend": 0, "r_knee.bend": 0, "l_ankle.bend": 0, "r_ankle.bend": 0, "l_arm.raise": 0, "r_arm.raise": 0 } },
+  kbGoblet: { db: "kb", j: { "l_leg.raise": 85, "r_leg.raise": 85, "l_knee.bend": 110, "r_knee.bend": 110, "l_ankle.bend": -20, "r_ankle.bend": -20, "torso.bend": 25, "l_arm.raise": 35, "r_arm.raise": 35, "l_elbow.bend": 130, "r_elbow.bend": 130 },
+              b: { "l_leg.raise": 0, "r_leg.raise": 0, "l_knee.bend": 0, "r_knee.bend": 0, "l_ankle.bend": 0, "r_ankle.bend": 0, "torso.bend": 0 } },
+  kbRow: { db: "kb", j: { "torso.bend": 55, "l_leg.raise": 25, "r_leg.raise": 25, "l_knee.bend": 30, "r_knee.bend": 30, "l_arm.raise": 55, "r_arm.raise": 35, "r_elbow.bend": 40 },
+           b: { "l_arm.raise": 20, "l_elbow.bend": 100 } },
+  kbPress: { db: "kb", view: "front", j: { "l_arm.straddle": 172, "r_arm.straddle": 8 }, b: { "l_arm.straddle": 75, "l_arm.turn": -90, "l_elbow.bend": 125 } },
+  kbHalo: { db: "kb", view: "three", j: { "l_arm.raise": 150, "r_arm.raise": 150, "l_elbow.bend": 110, "r_elbow.bend": 110 }, b: { "l_arm.raise": 120, "r_arm.raise": 165, "l_elbow.bend": 130, "r_elbow.bend": 80, "torso.turn": 10 } },
 };

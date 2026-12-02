@@ -25,6 +25,16 @@ function dumbbell() {
   return g;
 }
 const DB = [dumbbell(), dumbbell()];
+// kettlebell : boule + poignée, tenue dans la main gauche
+function kettlebell() {
+  const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: "#2b2f31", roughness: 0.5, metalness: 0.3 });
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(3.3, 24, 18), m); ball.position.y = -4.6; g.add(ball);
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(2, 0.5, 10, 24, Math.PI), new THREE.MeshStandardMaterial({ color: "#f2a541", roughness: 0.6 }));
+  handle.rotation.z = Math.PI; handle.position.y = -1; g.add(handle);
+  return g;
+}
+const KB = kettlebell();
+try { fig.l_wrist.add(KB); KB.position.set(0, -2, 0); KB.visible = false; } catch (e) {}
 try { fig.l_wrist.add(DB[0]); fig.r_wrist.add(DB[1]); DB.forEach((d) => { d.position.set(0, -4, 0); d.visible = false; }); } catch (e) {}
 const cache = {};
 function setJoints(j) { for (const [key, v] of Object.entries(j || {})) { const [o, p] = key.split("."); fig[o][p] = v; } }
@@ -41,7 +51,7 @@ const box = new THREE.Box3(), ctr = new THREE.Vector3(), size = new THREE.Vector
 const DIRS = { side: [1, 0.16, 0.05], front: [0.05, 0.16, 1], three: [0.75, 0.32, 0.65] };
 
 function draw(posture, d0, dbMode, w, h) {
-  DB[0].visible = !!dbMode; DB[1].visible = dbMode === "hands";
+  DB[0].visible = !!dbMode && dbMode !== "kb"; DB[1].visible = dbMode === "hands"; KB.visible = dbMode === "kb";
   fig.posture = posture;
   fig.stepOnGround();
   fig.updateMatrixWorld(true);
