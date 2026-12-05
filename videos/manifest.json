@@ -4,5 +4,17 @@
     "poster": "videos/airSquat.jpg",
     "src": "IA (FLUX.1-schnell + LTX-Video)",
     "date": "2026-11-28"
+  },
+  "altLunge": {
+    "v": "videos/altLunge.mp4",
+    "poster": "videos/altLunge.jpg",
+    "src": "IA (FLUX.1-schnell + LTX-Video)",
+    "date": "2026-12-05"
+  },
+  "mountain": {
+    "v": "videos/mountain.mp4",
+    "poster": "videos/mountain.jpg",
+    "src": "IA (FLUX.1-schnell + LTX-Video)",
+    "date": "2026-12-05"
   }
 }
