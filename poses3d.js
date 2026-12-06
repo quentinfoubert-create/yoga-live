@@ -109,6 +109,7 @@ export const POSE3D = {
   spineTwist: { view: "front", j: { "l_leg.raise": 90, "r_leg.raise": 90, "l_arm.straddle": 88, "r_arm.straddle": 88 }, b: { "torso.turn": 50, "head.turn": 30 } },
   shoulderBridge: { j: { "body.bend": -118, "l_knee.bend": 105, "l_ankle.bend": 20, "r_leg.raise": 50, "l_arm.raise": -28, "r_arm.raise": -28, "head.nod": 30 }, b: { "r_leg.raise": 10 } },
   sideLift: { view: "front", j: { "body.tilt": 90, "l_leg.straddle": 35, "r_arm.straddle": 170, "r_elbow.bend": 130 }, b: { "l_leg.straddle": 0 } },
+  curl: { db: "hands", j: { "l_arm.raise": 12, "r_arm.raise": 12, "l_elbow.bend": 135, "r_elbow.bend": 135 }, b: { "l_arm.raise": 0, "r_arm.raise": 0, "l_elbow.bend": 5, "r_elbow.bend": 5 } },
   // ---- kettlebell ----
   kbSwing: { db: "kb", j: { "torso.bend": 70, "l_leg.raise": 30, "r_leg.raise": 30, "l_knee.bend": 30, "r_knee.bend": 30, "l_arm.raise": 45, "r_arm.raise": 45 },
              b: { "torso.bend": 0, "l_leg.raise": 0, "r_leg.raise": 0, "l_knee.bend": 0, "r_knee.bend": 0, "l_arm.raise": 90, "r_arm.raise": 90 } },

@@ -648,6 +648,12 @@
       "view": "front view",
       "image": "lying on her left side on a mat, head resting on the left arm, legs straight and stacked",
       "motion": "she slowly lifts the top straight leg and lowers it with control, body stays still"
+    },
+    {
+      "k": "curl",
+      "view": "side view",
+      "image": "standing upright holding a dumbbell in each hand, arms straight along the body, palms facing forward, elbows close to the torso",
+      "motion": "she slowly curls both dumbbells up to her shoulders by bending the elbows, elbows stay fixed at her sides, torso does not move, then lowers them slowly"
     }
   ],
   "status": {

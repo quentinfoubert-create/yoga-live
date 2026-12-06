@@ -16,13 +16,13 @@ La détection de pose (MediaPipe) se fait sur l'appareil : aucune image n'est en
 
 **Illustrations** : chaque posture est représentée par une silhouette générée (SVG), en miroir pour le côté droit, avec le matériel dessiné.
 
-**Corrections en direct** (caméra) : alignement des postures tenues, et pour les exercices dynamiques (squat goblet, fente arrière, soulevé de terre sur une jambe, développé, pont sur une jambe) comptage à voix haute des seules répétitions bien exécutées (amplitude suffisante et pas de défaut de posture pendant le mouvement : buste, gainage) ; les autres sont annoncées « pas comptée » avec la raison. Mode paysage adapté au téléphone posé à 2–3 m.
+**Corrections en direct** (caméra) : alignement des postures tenues, et pour les exercices dynamiques (squat goblet, fente arrière, soulevé de terre sur une jambe, développé, pont sur une jambe) comptage à voix haute des seules répétitions bien exécutées (amplitude suffisante et pas de défaut de posture pendant le mouvement : buste, gainage) ; les autres sont annoncées « pas comptée » avec la raison. Tempo de chaque répétition (descente, remontée ; un retour trop rapide n'est pas compté), jauge d'amplitude en direct, symétrie gauche-droite au développé épaules, freinage moyen au bilan. Mode paysage adapté au téléphone posé à 2–3 m.
 
 **Voix** : deux voix naturelles pré-enregistrées avec [Piper](https://github.com/OHF-Voice/piper1-gpl), Pierre (UPMC, CC-BY-SA 4.0) et Siwis (SIWIS, CC-BY 4.0), au choix dans « Séance » (voir `audio/README.md`, outil `tools/genaudio.py`). Les voix de l'appareil restent disponibles et servent de repli pour toute phrase non enregistrée.
 
 **Vidéos IA** (`videos/`) : banque constituée progressivement et gratuitement (FLUX.1-schnell puis LTX-Video sur Hugging Face, quota gratuit). Chaque clip est relu image par image et n'est publié que si l'exécution est correcte ; sinon l'appli garde la silhouette animée. Personnes fictives. File d'attente : `videos/jobs.json`, outil : `tools/genvideo.py`.
 
-**Mannequin 3D** : 95 postures sont représentées par un mannequin articulé en 3D (animé au rythme de la voix, orientable du doigt), grâce à [mannequin.js](https://github.com/boytchev/mannequin.js) de Pavel Boytchev (GPL-3.0, copie modifiée dans `vendor/mannequin`, voir `vendor/mannequin/NOTICE.md`). Angles des postures : `poses3d.js`, rendu : `mq3d.js`. Les exercices dont le matériel est essentiel gardent leur illustration dessinée.
+**Mannequin 3D** : 96 postures sont représentées par un mannequin articulé en 3D (animé au rythme de la voix, orientable du doigt), grâce à [mannequin.js](https://github.com/boytchev/mannequin.js) de Pavel Boytchev (GPL-3.0, copie modifiée dans `vendor/mannequin`, voir `vendor/mannequin/NOTICE.md`). Angles des postures : `poses3d.js`, rendu : `mq3d.js`. Les exercices dont le matériel est essentiel gardent leur illustration dessinée.
 
 ## Licence
 
