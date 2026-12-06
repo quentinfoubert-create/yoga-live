@@ -122,3 +122,16 @@ export const POSE3D = {
   kbPress: { db: "kb", view: "front", j: { "l_arm.straddle": 172, "r_arm.straddle": 8 }, b: { "l_arm.straddle": 75, "l_arm.turn": -90, "l_elbow.bend": 125 } },
   kbHalo: { db: "kb", view: "three", j: { "l_arm.raise": 150, "r_arm.raise": 150, "l_elbow.bend": 110, "r_elbow.bend": 110 }, b: { "l_arm.raise": 120, "r_arm.raise": 165, "l_elbow.bend": 130, "r_elbow.bend": 80, "torso.turn": 10 } },
 };
+// Économie de course : force lourde et pliométrie
+Object.assign(POSE3D, {
+  heavySquat: POSE3D.goblet,
+  bulgarian: { db: "hands", j: { "l_leg.raise": 80, "l_knee.bend": 95, "r_leg.raise": -45, "r_knee.bend": 115, "r_ankle.bend": 40, "l_arm.straddle": 6, "r_arm.straddle": 6 }, b: { "l_leg.raise": 25, "l_knee.bend": 25, "r_leg.raise": -25, "r_knee.bend": 60 } },
+  rdl: { db: "hands", j: { "torso.bend": 75, "l_leg.raise": 30, "r_leg.raise": 30, "l_knee.bend": 20, "r_knee.bend": 20, "l_arm.raise": 72, "r_arm.raise": 72 }, b: { "torso.bend": 0, "l_leg.raise": 0, "r_leg.raise": 0, "l_knee.bend": 5, "r_knee.bend": 5, "l_arm.raise": 0, "r_arm.raise": 0 } },
+  calfStraight: { db: "chest", j: { "l_ankle.bend": 35, "r_leg.raise": -15, "r_knee.bend": 80, "r_arm.raise": 70 }, b: { "l_ankle.bend": -15 } },
+  calfBent: { db: "chest", j: { "l_ankle.bend": 30, "l_knee.bend": 30, "l_leg.raise": 15, "r_leg.raise": -15, "r_knee.bend": 80, "r_arm.raise": 70 }, b: { "l_ankle.bend": -10 } },
+  restSet: POSE3D.mountain,
+  restPlyo: POSE3D.mountain,
+  plyoPogo: POSE3D.pogo,
+  plyoRope: POSE3D.pogo,
+  slHop: { view: "three", j: { "r_leg.raise": 20, "r_knee.bend": 95, "l_knee.bend": 18, "l_ankle.bend": 10, "l_arm.straddle": 20, "r_arm.straddle": 20 }, b: { "l_knee.bend": 4, "l_ankle.bend": 38 } },
+});

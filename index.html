@@ -1000,6 +1000,43 @@ const POSES={
     rules:s=>[vert("Coude fixe",s.fE,s.fS,25,"Garde les coudes le long du corps"),vert("Buste immobile",s.fH,s.fS,12,"Ne balance pas le buste")],
     entry:"Debout, un haltère dans chaque main, bras le long du corps, paumes vers l'avant, coudes collés au corps.",
     rhythm:{inn:2,out:2,inTxt:"Monte en pliant les coudes",outTxt:"Redescends lentement"}},
+  // ---- économie de course : force lourde ----
+  heavySquat:{name:"Squat lourd",view:"profil",best:true,
+    reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:105,bad:"Descends un peu plus bas, cuisses vers l'horizontale"},
+    rules:s=>[vert("Buste",s.fH,s.fS,55,"Garde la poitrine haute et le dos long")],
+    entry:"Charge lourde : haltères, kettlebell ou barre. 4 à 6 répétitions lentes et contrôlées, qui doivent être difficiles en fin de série.",
+    rhythm:{inn:3,out:2,inTxt:"Descends lentement, poitrine haute",outTxt:"Pousse fort dans les pieds"}},
+  bulgarian:{name:"Fente bulgare",view:"profil",sided:true,
+    reps:{pts:s=>[s.fH,s.fK,s.fA],dir:"min",start:150,back:160,good:105,bad:"Descends un peu plus, cuisse avant vers l'horizontale"},
+    rules:s=>[vert("Buste",s.fH,s.fS,30,"Garde le buste plus droit")],
+    entry:s=>`Pied arrière posé sur une chaise ou un canapé, pied ${s.fn} devant, haltères en main. 6 répétitions lentes : descends le genou arrière vers le sol.`,
+    rhythm:{inn:3,out:2,inTxt:"Descends lentement",outTxt:"Remonte en poussant dans le talon avant"}},
+  rdl:{name:"Soulevé de terre roumain",view:"profil",best:true,
+    reps:{pts:s=>[s.fS,s.fH,s.fK],dir:"min",start:155,back:165,good:115,bad:"Pousse un peu plus les fesses en arrière, dos long"},
+    entry:"Haltères ou kettlebell devant les cuisses, genoux légèrement fléchis. Pousse les fesses en arrière, dos long, jusqu'à mi-tibia, puis remonte en serrant les fessiers. 6 répétitions.",
+    rhythm:{inn:3,out:2,inTxt:"Fesses en arrière, dos long",outTxt:"Remonte, serre les fessiers"}},
+  calfStraight:{name:"Mollet sur une jambe, genou tendu",view:"profil",sided:true,
+    entry:s=>`Avant du pied ${s.fn} sur une marche, genou tendu, haltère dans la main ${s.fn}, l'autre main au mur. 6 à 8 répétitions lentes, talon qui descend sous la marche.`,
+    rhythm:{inn:1,out:3,inTxt:"Monte haut sur la pointe",outTxt:"Redescends lentement, talon sous la marche"}},
+  calfBent:{name:"Mollet sur une jambe, genou fléchi",view:"profil",sided:true,
+    entry:s=>`Même position sur le pied ${s.fn}, mais genou fléchi d'environ 30 degrés tout au long du mouvement : c'est le soléaire qui travaille.`,
+    rhythm:{inn:1,out:3,inTxt:"Monte, genou toujours fléchi",outTxt:"Redescends lentement"}},
+  restSet:{name:"Récupération entre les séries",view:"face",
+    entry:"Récupère vraiment : marche tranquillement, respire, secoue les jambes. La série suivante doit être lourde.",
+    cues:["Respire lentement","Bois une gorgée d'eau","Prépare-toi pour une série lourde et propre"],cueEvery:30},
+  // ---- économie de course : pliométrie (appuis comptés par la caméra) ----
+  plyoPogo:{name:"Pogos",view:"face",hops:1,
+    entry:"Petits rebonds sur l'avant des pieds, jambes presque tendues, contact au sol le plus court possible.",
+    cues:["Rebondis comme un ressort","Contact bref, chevilles toniques","Arrête-toi si le tendon d'Achille ou le mollet tire"],cueEvery:6},
+  plyoRope:{name:"Corde à sauter, rebonds",view:"face",hops:1,need:"corde",
+    entry:"Corde à sauter, petits sauts rapides sur l'avant des pieds, poignets qui tournent.",
+    cues:["Saute bas","Contact bref","Garde le rythme"],cueEvery:6},
+  slHop:{name:"Sauts sur une jambe",view:"face",sided:true,hops:1,
+    entry:s=>`Sur le pied ${s.fn}, petits sauts sur place, genou souple, réception sur l'avant du pied, bassin horizontal.`,
+    cues:["Réception douce et silencieuse","Le genou reste dans l'axe du pied","Contact bref"],cueEvery:5},
+  restPlyo:{name:"Récupération",view:"face",
+    entry:"Marche tranquillement et laisse les mollets se relâcher.",
+    cues:["Respire","Relâche les chevilles"],cueEvery:20},
   // ---- kettlebell ----
   kbSwing:{name:"Swing kettlebell",view:"profil",best:true,need:"kettlebell",
     reps:{eccMin:0,pts:s=>[s.fS,s.fH,s.fK],dir:"min",start:150,back:165,good:120,bad:"Pousse les fesses plus en arrière, buste incliné, dos long"},
@@ -1359,6 +1396,9 @@ const LVN={
   teaser:{3:"Descends et remonte lentement, sans perdre l'équilibre."},
   boat:{1:"Garde les genoux fléchis, mains derrière les cuisses."},
   curl:{3:"Trois secondes pour redescendre."},
+  heavySquat:{1:"Commence plus léger : 6 répétitions propres avant d'alourdir."},
+  bulgarian:{1:"Sans charge au début, une main sur un mur si besoin."},
+  slHop:{1:"Sauts très bas, quelques centimètres suffisent."},
   kbSwing:{2:"Charge légère : la force vient des hanches, pas des bras.",3:"Marque un temps en haut, fessiers serrés, corps gainé."},
   kbDeadlift:{1:"Garde une charge légère et pose bien la kettlebell à chaque répétition."},
   kbGoblet:{1:"Descends seulement jusqu'où ton dos reste long.",3:"Marque deux secondes en bas."},
@@ -1443,7 +1483,7 @@ const FLOW={
 // Position de départ de chaque posture, pour guider le passage de l'une à l'autre
 const POSBASE={};
 for(const [b,ks] of Object.entries({
-  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
+  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop restPlyo kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
   fente:"lowlunge lizard",
   accroupi:"malasana",
   genoux:"camel",
@@ -1565,6 +1605,17 @@ const TYPES={
     {k:"legSwings",hold:30},{k:"wallsit",hold:45,core:1,alt:["chair","airSquat","kbGoblet"]},{k:"revlunge",hold:40,core:1,eq:"halteres",opt:1},{k:"chair",hold:30,core:1,swap:{halteres:"goblet"}},
     {k:"slBalance",hold:30,core:1,alt:["warrior3","eagle"]},{k:"calfRaise",hold:40,core:1},{k:"sideplank",hold:30,core:1},{k:"pogo",hold:20,opt:1},
     {k:"lowlunge",hold:40,alt:["lizard"]},{k:"pigeon",hold:45,opt:1,alt:["figure4"]},{k:"savasana",hold:60,rest:1}]},
+  force:{name:"Force coureur (économie de course)",sets:1,desc:"Force lourde, le levier le plus solide pour l'économie de course : 3 à 4 séries de 4 à 6 répétitions lourdes, lentes et contrôlées, avec 2 minutes de récupération. 2 fois par semaine, à distance des séances clés.",needAny:["halteres","kettlebell"],items:[
+    {k:"legSwings",hold:40},{k:"airSquat",hold:40},
+    {k:"heavySquat",hold:40},{k:"restSet",hold:120},{k:"heavySquat",hold:40},{k:"restSet",hold:120},{k:"heavySquat",hold:40},{k:"restSet",hold:120,min:2},{k:"heavySquat",hold:40,min:2},{k:"restSet",hold:90},
+    {k:"bulgarian",hold:40},{k:"restSet",hold:90},{k:"bulgarian",hold:40},{k:"restSet",hold:90},{k:"bulgarian",hold:40,opt:1},{k:"restSet",hold:90,opt:1},
+    {k:"calfStraight",hold:35},{k:"calfBent",hold:35},{k:"restSet",hold:60},{k:"calfStraight",hold:35},{k:"calfBent",hold:35},{k:"restSet",hold:60},{k:"calfStraight",hold:35,opt:1},{k:"calfBent",hold:35,opt:1},{k:"restSet",hold:60,opt:1},
+    {k:"rdl",hold:40},{k:"restSet",hold:90},{k:"rdl",hold:40},{k:"restSet",hold:90},{k:"rdl",hold:40,opt:1},
+    {k:"lowlunge",hold:40}]},
+  plyo:{name:"Pliométrie coureur",sets:1,desc:"10 à 12 minutes après un footing : pogos, corde, sauts sur une jambe. Environ 80 appuis au niveau débutant, 100 en intermédiaire, 120 en avancé : monte de niveau sur 6 semaines. La caméra compte les appuis et mesure le temps de contact. Arrête-toi à la moindre gêne au tendon d'Achille ou au mollet.",items:[
+    {k:"ankleMob",hold:30},{k:"plyoPogo",hold:10},{k:"restPlyo",hold:45},{k:"plyoPogo",hold:10,swap:{corde:"plyoRope"}},{k:"restPlyo",hold:45},{k:"plyoPogo",hold:10,min:2},{k:"restPlyo",hold:45,min:2},
+    {k:"slHop",hold:8},{k:"restPlyo",hold:45,min:3},{k:"slHop",hold:8,min:3},
+    {k:"dog",hold:40},{k:"breath",hold:30}]},
   kettlebell:{name:"Kettlebell",desc:"Circuit complet avec une kettlebell : charnière de hanche, squat, tirage et poussée. Choisis une charge qui te permet de garder une technique parfaite.",needAny:["kettlebell"],items:[
     {k:"kbHalo",hold:40,eq:"kettlebell"},{k:"kbDeadlift",hold:45,core:1,eq:"kettlebell"},{k:"kbGoblet",hold:45,core:1,eq:"kettlebell"},{k:"kbSwing",hold:30,core:1,min:2,eq:"kettlebell"},
     {k:"kbRow",hold:40,core:1,eq:"kettlebell"},{k:"kbPress",hold:40,core:1,eq:"kettlebell"},{k:"plank",hold:30,core:1,alt:["legPullFront"]},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
@@ -1772,7 +1823,7 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
-Object.assign(FIG,{kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
+Object.assign(FIG,{heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,slHop:FIG.slBalance,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
   sphinx:FIG.cobra,puppy:FIG.child,lizard:FIG.lowlunge,malasana:FIG.airSquat,warrior3:FIG.slRDL,sideAngle:FIG.warrior2,pyramid:FIG.fold,eagle:FIG.chair,locust:FIG.superman,boat:FIG.teaser,figure4:FIG.hamstring,crescent:FIG.warrior1,dolphin:FIG.dog,halfMoon:FIG.triangle,
   scissors:FIG.slStretch,crissCross:FIG.dlStretch,rollingBall:FIG.teaser,corkscrew:FIG.legsWall,slKick:FIG.cobra,swan:FIG.cobra,legPullFront:FIG.plank,mermaid:FIG.saw,spineTwist:FIG.saw,shoulderBridge:FIG.slBridge,sideLift:FIG.sideKick,
   camel:{h:[76,30],n:[66,40],c:[50,46],e1:[72,60],w1:[78,84],e2:[73,61],w2:[79,85],p:[54,64],k1:[52,90],a1:[76,90],k2:[53,90],a2:[77,90]}});FIGB.gqBridge=FIGB.bridge;
@@ -1869,7 +1920,7 @@ window.__voiceCorpus=()=>{
    "Bonjour. Installe-toi confortablement, et prends une grande inspiration."].forEach(add);
   Object.values(TYPES).forEach(t=>{for(let m=5;m<=60;m+=5)add(`${t.name}, ${m} minutes.`)});
   for(let n=5;n<=900;n+=5)add(`${n} secondes.`);
-  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
+  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");for(let n=1;n<=200;n++)add(`${n} appuis.`);for(let a=2;a<=6;a++)for(let n=1;n<=a;n++)add(`Série ${n} sur ${a}.`);["Pose la charge doucement.","Reprends ta charge.","Stop.","On repart."].forEach(add);["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
   Object.values(NAMES).forEach(n=>add(`Je ne vois pas ton ${n}`));
   return [...out].map(t=>({t,h:h32(t)}));
 };
@@ -1909,7 +1960,7 @@ const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90
   jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60,
   sphinx:120,puppy:90,lizard:90,malasana:75,warrior3:40,sideAngle:60,pyramid:60,eagle:45,locust:40,boat:45,figure4:120,crescent:60,dolphin:45,camel:30,halfMoon:40,
   scissors:60,crissCross:60,rollingBall:45,corkscrew:45,slKick:60,swan:45,legPullFront:40,mermaid:60,spineTwist:60,shoulderBridge:45,sideLift:60,
-  curl:60,kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
+  curl:60,heavySquat:45,bulgarian:45,rdl:45,calfStraight:40,calfBent:40,restSet:150,plyoPogo:10,plyoRope:12,slHop:8,restPlyo:60,kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
@@ -1974,14 +2025,14 @@ $("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);stopSpeech();
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn){stopSpeech();notify("Voix coupée")}else say("Voix activée",{force:1})};
 
-const ICON={kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
+const ICON={force:"🏔️",plyo:"⚡",kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
 // Familles de séances : on choisit d'abord l'activité, puis la séance
 const CATS=[
   {k:"yoga",ic:"🧘",name:"Yoga",types:{flow:"Flow (salutations)",hatha:"Doux (hatha)",yin:"Yin (postures longues)",reveil:"Réveil en douceur",soir:"Détente du soir"}},
   {k:"pilates",ic:"🩰",name:"Pilates",types:{pilates:"Fondamentaux",pilatesCore:"Gainage profond"}},
   {k:"gainage",ic:"🎯",name:"Gainage",types:{gainage:"Express",gasquet:"Doux, inspiré de Gasquet",pilatesCore:"Pilates gainage profond"}},
   {k:"renfo",ic:"💪",name:"Renforcement",types:{renfo:"Renforcement et gainage",kettlebell:"Kettlebell",calisthenie:"Callisthénie"}},
-  {k:"sport",ic:"🏃",name:"Prépa sport",types:{activation:"Activation avant course",renfoRun:"Renfo coureur et trail",renfoTri:"Renfo triathlète",ski:"Prépa ski de rando",recup:"Récupération course / ski"}},
+  {k:"sport",ic:"🏃",name:"Prépa sport",types:{force:"Force coureur (économie)",plyo:"Pliométrie coureur",activation:"Activation avant course",renfoRun:"Renfo coureur et trail",renfoTri:"Renfo triathlète",ski:"Prépa ski de rando",recup:"Récupération course / ski"}},
   {k:"mobilite",ic:"🌿",name:"Mobilité",types:{mobilite:"Mobilité hanches et dos",equilibre:"Équilibre et ancrage",massage:"Auto-massage et relâchement"}}
 ];
 for(const t of Object.keys(TYPES))if(!CATS.some(c=>t in c.types))CATS[CATS.length-1].types[t]=TYPES[t].name;
@@ -2315,6 +2366,7 @@ function drawPose(lm,ev){
   return px;
 }
 const fmtS=x=>x.toFixed(1).replace(".",",")+" s";
+const fmtMs=x=>Math.round(x*100)*10+" ms";
 // Jauge d'amplitude de la répétition en cours (comme une barre de progression), à droite de l'image
 function drawRepGauge(){
   if(!SES||SES.phase!=="hold"||!SES.rt||SES.rt.frac==null)return;
@@ -2369,6 +2421,7 @@ function camStatus(st,lm){
   if(!SES.cam){t=camErr?camErr:"Contrôle vidéo désactivé";b="Activer la caméra";cls=camErr?"bad":""}
   else{b="Couper";
     if(SES.phase==="trans")t="Caméra prête · mets-toi en place";
+    else if(p.hops)t="Analyse en direct · appuis au sol et temps de contact";
     else if(!p.rules&&!p.reps)t=p.view==="sol"?"Posture au sol : guidage à la voix, pas d'analyse vidéo":"Pas d'analyse vidéo pour cet exercice : suis la voix";
     else if(!lm){t="Je ne te vois pas : recule pour être vu en entier";cls="bad"}
     else{t="Analyse en direct · "+(p.reps?"répétitions et amplitude":p.rules(S(st.side||"L")).length+" point(s) contrôlé(s)");cls="ok"}}
@@ -2396,6 +2449,8 @@ function transitionText(prev,st){
   const p=POSES[st.k],s=S(st.side||"L"),note=st.note?" "+st.note:"";
   if(prev&&prev.k===st.k&&st.side)return `Reviens doucement au centre, prends une respiration. Même posture, côté ${s.fn}. ${txt(p.entry,s)}${note}`;
   let t;
+  if(st.k==="restSet"||st.k==="restPlyo")return (prev&&POSES[prev.k].hops?"Stop. ":"Pose la charge doucement. ")+txt(p.entry,s);
+  if(prev&&(prev.k==="restSet"||prev.k==="restPlyo"))return (POSES[st.k].hops?"On repart. ":"Reprends ta charge. ")+txt(p.entry,s)+note;
   if(prev&&FLOW[prev.k+">"+st.k])t=txt(FLOW[prev.k+">"+st.k],s);
   else{const mv=prev?moveText(prev,st,s):"";
     t=(prev&&prev.side&&st.side&&prev.side!==st.side?`Même enchaînement, côté ${s.fn}. `:"")+(prev?(mv||"Relâche doucement, prends ton temps.")+" ":"")+txt(p.entry,s)}
@@ -2408,14 +2463,16 @@ function enterTransition(i){
   const prev=SES.steps[i-1],st=SES.steps[i];
   SES.i=i;SES.phase="trans";SES.t0=performance.now();
   SES.dur=trSec(prev,st,SES.TR,i);
-  SES.trText=(i===0?`Bienvenue. ${TYPES[SES.type].name}, ${SES.min} minutes. `:"")+transitionText(prev,st);
+  let serie="";
+  if(TYPES[SES.type].sets&&!/^rest/.test(st.k)){const same=SES.steps.filter(x=>x.k===st.k&&x.side===st.side),n=SES.steps.slice(0,i+1).filter(x=>x.k===st.k&&x.side===st.side).length;if(same.length>1)serie=`Série ${n} sur ${same.length}. `}
+  SES.trText=(i===0?`Bienvenue. ${TYPES[SES.type].name}, ${SES.min} minutes. `:"")+serie+transitionText(prev,st);
   resetSmooth();
   say(SES.trText,{cancel:1});
   fillPlan($("rPlan"),SES.steps,i);
 }
 function enterHold(){
   const st=SES.steps[SES.i],p=POSES[st.k];
-  SES.phase="hold";SES.rt=null;SES.repN=0;SES.repTot=0;SES.lastWhy=null;SES.whySaid=null;SES.tempo=null;SES.lastRepOk=null;SES.t0=performance.now();SES.dur=st.hold;SES.said10=false;SES.cyc=-1;SES.lastCue=performance.now();SES.cueIdx=0;SES.badSince=0;
+  SES.phase="hold";SES.rt=null;SES.repN=0;SES.repTot=0;SES.lastWhy=null;SES.whySaid=null;SES.tempo=null;SES.hop=null;SES.lastRepOk=null;SES.t0=performance.now();SES.dur=st.hold;SES.said10=false;SES.cyc=-1;SES.lastCue=performance.now();SES.cueIdx=0;SES.badSince=0;
   chime();
   say(`${p.name}${st.side?", côté "+S(st.side).fn:""}. ${st.hold} secondes.${p.rhythm?"":" Respire tranquillement."}`,{cancel:1});
 }
@@ -2426,12 +2483,13 @@ function finish(){
   say("La séance est terminée. Prends un instant pour remarquer comment tu te sens. Merci pour ce moment.",{cancel:1});
   showSection("done");
   const real=(performance.now()-s.startedAt)/1000;
-  $("dTxt").textContent=`${TYPES[s.type].name} · ${fmtMin(real)}.`+(s.cam?" Pourcentage du temps de tenue en bon alignement, pour les postures analysées :":"");
+  const hopsTot=s.stats.reduce((a,x)=>a+(x.hops||0),0);
+  $("dTxt").textContent=`${TYPES[s.type].name} · ${fmtMin(real)}.`+(hopsTot?` ${hopsTot} appuis au sol au total.`:"")+(s.cam?" Pourcentage du temps de tenue en bon alignement, pour les postures analysées :":"");
   const ul=$("dList");ul.innerHTML="";
   s.steps.forEach((st,i)=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
     a.textContent=stepLabel(st);const x=s.stats[i];
     b.className="v "+(x.seen>60?(x.ok/x.seen>=0.7?"ok":"bad"):"mut");
-    b.textContent=x.rn?`${x.rok||0} bonne${(x.rok||0)>1?"s":""} rép.`+(x.eccN?` · freinage ${fmtS(x.eccSum/x.eccN)}`:"")+(x.rn>(x.rok||0)?` (${x.rn-(x.rok||0)} non comptée${x.rn-(x.rok||0)>1?"s":""})`:""):x.seen>60?Math.round(100*x.ok/x.seen)+" %":`${st.hold} s`;
+    b.textContent=x.hops?`${x.hops} appuis`+(x.cAvg?` · contact moyen ${fmtMs(x.cAvg)}`:""):x.rn?`${x.rok||0} bonne${(x.rok||0)>1?"s":""} rép.`+(x.eccN?` · freinage ${fmtS(x.eccSum/x.eccN)}`:"")+(x.rn>(x.rok||0)?` (${x.rn-(x.rok||0)} non comptée${x.rn-(x.rok||0)>1?"s":""})`:""):x.seen>60?Math.round(100*x.ok/x.seen)+" %":`${st.hold} s`;
     if(x.rn)b.className="v "+((x.rok||0)/x.rn>=0.7?"ok":"bad");li.append(a,b);ul.append(li)});
   card({k:"Namasté",n:"Séance terminée",t:"Prends un instant pour remarquer comment tu te sens.",fig:"savasana"});
 }
@@ -2470,6 +2528,16 @@ function repTrack(lm,st,ev,now=performance.now()){
       const why=ok?null:!amp?R.bad:!form?T.faultMsg:!sym?"Monte les deux bras de la même façon":(R.ecc==="out"?"Redescends plus lentement, en contrôlant":"Contrôle la descente, plus lentement");
       return {done:1,count:T.count,good:T.good,ok,why,ext:Math.round(T.ext),ecc,conc}}}
   return {live:Math.round(v)};
+}
+// Appuis au sol : décollage / réception des chevilles, temps de contact et de vol
+function hopTrack(lm,now){
+  const ids=[23,24,27,28];if(ids.some(i=>(lm[i].visibility??1)<VIS))return null;
+  const ank=Math.max(lm[27].y,lm[28].y),leg=Math.abs((lm[23].y+lm[24].y)/2-ank)||0.3;
+  const H=SES.hop||(SES.hop={base:ank,air:false,n:0,tLand:0,tOff:0,cSum:0,cN:0,fSum:0,fN:0,lastC:null,lastF:null});
+  H.base=Math.max(H.base-0.0004,ank);
+  if(!H.air&&ank<H.base-0.04*leg){H.air=true;H.tOff=now;if(H.tLand){const c=(now-H.tLand)/1000;if(c<1){H.cSum+=c;H.cN++;H.lastC=c}}}
+  else if(H.air&&ank>H.base-0.02*leg){H.air=false;H.n++;const f=(now-H.tOff)/1000;if(f<1){H.fSum+=f;H.fN++;H.lastF=f}H.tLand=now;return {landed:1,...H}}
+  return H;
 }
 function tickSession(now,ev,lm){
   const st=SES.steps[SES.i],p=POSES[st.k],sd=st.side?S(st.side):null;
@@ -2514,6 +2582,11 @@ function tickSession(now,ev,lm){
     }
     if(ev.bad)cueShown=ev.bad.msg;else if(ev.missing)cueShown=`Je ne vois pas ton ${NAMES[ev.missing.missing]}`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
   }
+  if(SES.cam&&lm&&p.hops){
+    const h=hopTrack(lm,now),x=SES.stats[SES.i];
+    if(h){x.hops=h.n;x.cAvg=h.cN?h.cSum/h.cN:null;
+      if(h.n)cueShown=`${h.n} appui${h.n>1?"s":""}`+(h.lastC!=null?` · contact ${fmtMs(h.lastC)}`:"")+(h.lastF!=null?` · vol ${fmtMs(h.lastF)}`:"")}
+  }
   if(SES.cam&&lm&&p.reps){
     const r=repTrack(lm,st,ev,now),x=SES.stats[SES.i];
     if(r&&r.done){
@@ -2533,6 +2606,7 @@ function tickSession(now,ev,lm){
   renderChecks($("rChecks"),SES.cam?ev:null);
   card(SES.cam?{banner:1,n:stepLabel(st),c:Math.ceil(rem)+" s",t:p.reps&&SES.repTot?`${SES.repN} bonne${SES.repN>1?"s":""} répétition${SES.repN>1?"s":""} · ${nextTxt}`:nextTxt}
               :{k:"Tiens la posture",n:stepLabel(st),t:cueShown||SES.lastCueTxt||txt(p.entry,sd||S("L")),c:Math.ceil(rem)+" s",fig:st.k,side:st.side});
+  if(rem<=0&&SES.cam&&p.hops&&SES.hop&&SES.hop.n)say(`${SES.hop.n} appuis.`,{cancel:1});
   if(rem<=0){if(SES.cam&&p.reps&&SES.repTot)say(`${SES.repN} répétition${SES.repN>1?"s":""} bien faite${SES.repN>1?"s":""}.`,{cancel:1});chime(true);nextStep()}
 }
 
