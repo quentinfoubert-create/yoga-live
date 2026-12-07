@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { Female, getStage, blend } from "./vendor/mannequin/mannequin.js";
 import { POSE3D } from "./poses3d.js";
+import { OutlineEffect } from "three/addons/effects/OutlineEffect.js";
 
 const { renderer, scene, camera } = getStage();
 const fig = new Female();
@@ -10,6 +11,19 @@ const fig = new Female();
 fig.recolor("#eadccb", "#2a3033", "#1d2629", "#cbb9a4", "#eadccb", "#2f7a72", "#cbb9a4");
 for (const p of ["l_leg", "r_leg", "l_knee", "r_knee"]) try { fig[p].recolor("#1d2629", "#26353a"); } catch (e) {}
 const DEF = JSON.parse(fig.postureString);
+// ---- deux styles : « classique » (bois et tissu) et « dessin animé » (aplats, contours noirs) ----
+const GM = new THREE.DataTexture(new Uint8Array([95, 95, 95, 255, 185, 185, 185, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+GM.minFilter = GM.magFilter = THREE.NearestFilter; GM.needsUpdate = true;
+const TOON_COL = { head: "#f3dcc4", neck: "#f3dcc4", torso: "#9fb3ba", pelvis: "#2e3439", l_leg: "#2e3439", r_leg: "#2e3439", l_knee: "#2e3439", r_knee: "#2e3439",
+  l_ankle: "#f7f7f7", r_ankle: "#f7f7f7", l_arm: "#f3dcc4", r_arm: "#f3dcc4", l_elbow: "#f3dcc4", r_elbow: "#f3dcc4", l_wrist: "#f3dcc4", r_wrist: "#f3dcc4" };
+const PARTS = new Set(Object.keys(TOON_COL).map((k) => fig[k]).filter(Boolean));
+function toonOf(m, col) { if (!m.userData.cls) m.userData.cls = m.material; if (!m.userData.toon) m.userData.toon = new THREE.MeshToonMaterial({ color: col || (m.material.color ? m.material.color.clone() : 0xffffff), gradientMap: GM }); return m.userData.toon; }
+function paintPart(o, col, toon) { for (const ch of o.children) { if (PARTS.has(ch) || ch === band) continue; if (ch.isMesh) ch.material = toon ? toonOf(ch, col) : (ch.userData.cls || ch.material); paintPart(ch, col, toon); } }
+function paintAll(o, toon) { o.traverse((m) => { if (m.isMesh) m.material = toon ? toonOf(m) : (m.userData.cls || m.material); }); }
+const band = new THREE.Mesh(new THREE.TorusGeometry(5.3, 0.8, 10, 32), new THREE.MeshToonMaterial({ color: "#e23b3b", gradientMap: GM }));
+try { fig.head.add(band); band.rotation.x = Math.PI / 2; band.position.set(0, 5.2, -0.6); band.visible = false; } catch (e) {}
+const effect = new OutlineEffect(renderer, { defaultThickness: 0.011, defaultColor: [0.07, 0.07, 0.07] });
+let style = "classic";
 // les textures (data URL) se décodent de façon asynchrone : attendre avant le premier rendu fixe
 export const ready = new Promise((r) => { const m = THREE.DefaultLoadingManager; if (m.itemsTotal && m.itemsLoaded >= m.itemsTotal) r(); else { const prev = m.onLoad; m.onLoad = () => { prev && prev(); r(); }; setTimeout(r, 1500); } });
 
@@ -35,6 +49,14 @@ function kettlebell() {
 }
 const KB = kettlebell();
 try { fig.l_wrist.add(KB); KB.position.set(0, -2, 0); KB.visible = false; } catch (e) {}
+export function setStyle(v) {
+  style = v === "toon" ? "toon" : "classic"; const t = style === "toon";
+  for (const [k, c] of Object.entries(TOON_COL)) if (fig[k]) paintPart(fig[k], c, t);
+  DB.forEach((d) => paintAll(d, t)); paintAll(KB, t);
+  if (t) { DB.forEach((d) => d.traverse((m) => { if (m.isMesh && m.userData.toon && m.geometry.parameters && m.geometry.parameters.radiusTop > 2) m.userData.toon.color.set("#2f6fd6"); })); KB.traverse((m) => { if (m.isMesh && m.userData.toon && m.geometry.type === "SphereGeometry") m.userData.toon.color.set("#e23b3b"); }); }
+  band.visible = t;
+}
+export const getStyle = () => style;
 try { fig.l_wrist.add(DB[0]); fig.r_wrist.add(DB[1]); DB.forEach((d) => { d.position.set(0, -4, 0); d.visible = false; }); } catch (e) {}
 const cache = {};
 function setJoints(j) { for (const [key, v] of Object.entries(j || {})) { const [o, p] = key.split("."); fig[o][p] = v; } }
@@ -46,7 +68,7 @@ function postures(k) {
   return (cache[k] = { A, B, view: P.view || "side" });
 }
 export const has = (k) => !!POSE3D[k];
-let yaw = 0; export function setYaw(v) { yaw = v; } export function getYaw() { return yaw; }
+let yaw = 0, auto = 0; export function setYaw(v) { yaw = v; } export function getYaw() { return yaw; } export function setAuto(v) { auto = v; }
 const box = new THREE.Box3(), ctr = new THREE.Vector3(), size = new THREE.Vector3();
 const DIRS = { side: [1, 0.16, 0.05], front: [0.05, 0.16, 1], three: [0.75, 0.32, 0.65] };
 
@@ -58,13 +80,13 @@ function draw(posture, d0, dbMode, w, h) {
   box.setFromObject(fig); box.getCenter(ctr); box.getSize(size);
   shadow.position.set(ctr.x, box.min.y + 0.002, ctr.z); shadow.scale.set(Math.max(size.x, size.z) * 0.62 + 0.2, Math.max(size.x, size.z) * 0.62 + 0.2, 1);
   if (renderer.domElement.width !== w || renderer.domElement.height !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
-  const c = Math.cos(yaw), s = Math.sin(yaw);
+  const c = Math.cos(yaw + auto), s = Math.sin(yaw + auto);
   const dir = new THREE.Vector3(d0[0] * c + d0[2] * s, d0[1], -d0[0] * s + d0[2] * c).normalize();
   const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const ext = Math.max(size.x, size.y, size.z);
   const dist = Math.max((size.y / 2) / tan, (ext / 2) / (tan * camera.aspect)) * 1.25 + ext * 0.4;
   camera.position.copy(ctr).addScaledVector(dir, dist); camera.lookAt(ctr);
-  renderer.render(scene, camera);
+  if (style === "toon") effect.render(scene, camera); else renderer.render(scene, camera);
   return renderer.domElement;
 }
 export function render(k, t = 0, w = 480, h = 360) {
