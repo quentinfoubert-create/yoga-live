@@ -1394,6 +1394,33 @@ const POSES={
     entry:"Assieds-toi sur les talons, genoux écartés, et allonge le buste vers l'avant, front au sol.",
     rhythm:{inn:4,out:6,inTxt:"Inspire dans le dos",outTxt:"Expire longuement, le bas du ventre rentre doucement"}},
 };
+// Analyse caméra ajoutée aux postures de yoga, Pilates et renforcement les plus fréquentes
+const MORE_RULES={
+  child:{best:1,rules:s=>[ang("Fesses vers les talons",s.fS,s.fH,s.fK,0,75,"","Recule les fesses vers les talons, front vers le sol")]},
+  puppy:{best:1,rules:s=>[vert("Hanches au-dessus des genoux",s.fK,s.fH,20,"Recule les hanches juste au-dessus des genoux"),ang("Bras allongés",s.fH,s.fS,s.fE,140,200,"Avance encore les mains et laisse la poitrine descendre","")]},
+  sphinx:{best:1,rules:s=>[vert("Coudes sous les épaules",s.fE,s.fS,25,"Place les coudes juste sous les épaules")]},
+  dolphin:{best:1,rules:s=>[ang("Hanche (V inversé)",s.fS,s.fH,s.fK,55,105,"Recule un peu les pieds","Monte le bassin vers le plafond"),ang("Genou",s.fH,s.fK,s.fA,140,190,"Tends un peu les jambes si c'est confortable","")]},
+  legPullFront:{best:1,rules:s=>[ang("Alignement du corps",s.fS,s.fH,s.fK,155,200,"Aligne le bassin avec les épaules, ne le laisse pas tomber","")]},
+  shoulderBridge:{rules:s=>[ang("Bassin haut",s.bS,s.bH,s.bK,145,200,"Monte le bassin et serre les fessiers","")]},
+  hamstring:{rules:s=>[ang("Jambe tendue",s.fH,s.fK,s.fA,150,190,"Tends la jambe, quitte à la descendre un peu",""),ang("Jambe vers le plafond",s.fS,s.fH,s.fK,0,120,"","Ramène doucement la jambe vers toi")]},
+  seatedFold:{best:1,rules:s=>[ang("Pli de hanche",s.fS,s.fH,s.fK,0,85,"","Penche-toi un peu plus depuis les hanches, dos long"),ang("Jambes",s.fH,s.fK,s.fA,140,190,"Tends un peu les jambes si l'arrière des cuisses le permet","")]},
+  boat:{best:1,rules:s=>[ang("V du bateau",s.fS,s.fH,s.fK,55,115,"Ouvre un peu : penche le buste en arrière, dos long","Rapproche les jambes de la poitrine")]},
+  teaser:{best:1,rules:s=>[ang("V du teaser",s.fS,s.fH,s.fK,55,115,"Ouvre un peu : penche le buste en arrière, dos long","Monte les jambes ou redresse le buste")]},
+  warrior3:{rules:s=>[ang(`Jambe d'appui (${s.bn})`,s.bH,s.bK,s.bA,150,190,"Tends un peu la jambe d'appui",""),ang("Corps en T",s.fS,s.fH,s.fA,150,200,"Monte la jambe arrière dans le prolongement du buste","")]},
+  crescent:{rules:s=>[ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,75,120,"Avance un peu le pied avant, genou au-dessus de la cheville","Fléchis davantage le genou avant"),ang(`Jambe arrière (${s.bn})`,s.bH,s.bK,s.bA,150,190,"Tends la jambe arrière, talon vers le plafond",""),ang("Bras levés",s.fH,s.fS,s.fE,135,200,"Lève les bras vers le ciel","")]},
+  lizard:{rules:s=>[ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,55,110,"Avance le pied avant, genou au-dessus de la cheville","Descends les hanches un peu plus bas")]},
+  sideAngle:{rules:s=>[ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,75,120,"Remonte un peu, genou au-dessus de la cheville","Fléchis davantage le genou avant, vise 90 degrés"),ang(`Jambe arrière (${s.bn})`,s.bH,s.bK,s.bA,155,190,"Tends la jambe arrière","")]},
+  pyramid:{rules:s=>[ang(`Jambe avant (${s.fn})`,s.fH,s.fK,s.fA,155,190,"Tends la jambe avant, sans verrouiller le genou",""),ang("Pli de hanche",s.fS,s.fH,s.fK,0,115,"","Penche le buste plus loin au-dessus de la jambe avant, dos long")]},
+  halfMoon:{rules:s=>[ang(`Jambe d'appui (${s.bn})`,s.bH,s.bK,s.bA,155,190,"Tends la jambe d'appui",""),level("Jambe à l'horizontale",s.fH,s.fA,0.1,"Monte la jambe levée à hauteur de hanche")]},
+  eagle:{rules:s=>[ang(`Genou d'appui (${s.bn})`,s.bH,s.bK,s.bA,100,165,"Remonte un peu","Fléchis davantage, comme pour t'asseoir")]},
+  camel:{best:1,rules:s=>[vert("Hanches au-dessus des genoux",s.fK,s.fH,15,"Avance les hanches au-dessus des genoux")]},
+  malasana:{best:1,rules:s=>[ang("Profondeur du squat",s.fH,s.fK,s.fA,0,95,"","Descends plus bas, talons au sol")]},
+  calfStraight:{rules:s=>[ang("Genou tendu",s.fH,s.fK,s.fA,160,190,"Garde le genou tendu","")]},
+  calfBent:{rules:s=>[ang("Genou fléchi",s.fH,s.fK,s.fA,125,168,"Plie un peu moins le genou","Fléchis un peu plus le genou, environ 30 degrés")]},
+  kbDeadlift:{rules:s=>[ang("Genoux souples",s.fH,s.fK,s.fA,95,185,"Ne descends pas en squat : pousse les fesses en arrière","")]},
+  rdl:{rules:s=>[ang("Genoux presque tendus",s.fH,s.fK,s.fA,130,185,"Garde les genoux presque tendus, ce sont les hanches qui plient","")]},
+};
+for(const [k,v] of Object.entries(MORE_RULES))if(POSES[k]&&!POSES[k].rules)Object.assign(POSES[k],v);
 // Consignes selon le niveau (1 débutant, 3 avancé), ajoutées à la mise en place
 const LVN={
   plank:{1:"Genoux au sol si besoin, c'est tout aussi utile.",3:"Lève un pied de quelques centimètres, en alternant."},
@@ -1939,7 +1966,7 @@ window.__voiceCorpus=()=>{
   for(const [k,p] of Object.entries(POSES)){
     sides.forEach(s=>{add(txt(p.entry,s));add(`${p.name}${p.sided?", côté "+s.fn:""}.`)});
     (p.cues||[]).forEach(add);if(p.rhythm){add(p.rhythm.inTxt);add(p.rhythm.outTxt)}
-    if(p.rules)sides.forEach(s=>p.rules(s).forEach(r=>{add(r.low);add(r.high);add(r.msg)}));
+    if(p.rules)sides.forEach(s=>p.rules(s).forEach(r=>{for(const x of [r.low,r.high,r.msg])if(x){add(x);add(x+".")}}));
     if(p.reps)add(p.reps.bad);
     Object.values(Object.assign({},NOTES[k]||{},p.eqNotes||{})).forEach(n=>sides.forEach(s=>add(txt(n,s))));
   }
@@ -1953,7 +1980,7 @@ window.__voiceCorpus=()=>{
    "Bonjour. Installe-toi confortablement, et prends une grande inspiration."].forEach(add);
   Object.values(TYPES).forEach(t=>{for(let m=5;m<=60;m+=5)add(`${t.name}, ${m} minutes.`)});
   for(let n=5;n<=900;n+=5)add(`${n} secondes.`);
-  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");for(let n=1;n<=200;n++)add(`${n} appuis.`);for(let a=2;a<=6;a++)for(let n=1;n<=a;n++)add(`Série ${n} sur ${a}.`);["Pose la charge doucement.","Reprends ta charge.","Stop.","On repart.","Stop, récupère en marchant."].forEach(add);sides.forEach(s=>add(`Change de jambe : sur le pied ${s.fn}.`));Object.values(POSES).filter(p=>p.hops).forEach(p=>add(`Prochaine série : ${p.name.toLowerCase()}.`));Object.values(POSES).filter(p=>p.drill).forEach(p=>add(`Enchaîne : ${p.name.toLowerCase()}.`));["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
+  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");for(let n=5;n<=60;n+=5)add(`Encore environ ${n} degrés.`);["Encore un peu.","Prends ton temps, ajuste doucement.","Très bien, garde cette position."].forEach(add);for(let n=1;n<=200;n++)add(`${n} appuis.`);for(let a=2;a<=6;a++)for(let n=1;n<=a;n++)add(`Série ${n} sur ${a}.`);["Pose la charge doucement.","Reprends ta charge.","Stop.","On repart.","Stop, récupère en marchant."].forEach(add);sides.forEach(s=>add(`Change de jambe : sur le pied ${s.fn}.`));Object.values(POSES).filter(p=>p.hops).forEach(p=>add(`Prochaine série : ${p.name.toLowerCase()}.`));Object.values(POSES).filter(p=>p.drill).forEach(p=>add(`Enchaîne : ${p.name.toLowerCase()}.`));["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
   Object.values(NAMES).forEach(n=>add(`Je ne vois pas ton ${n}`));
   return [...out].map(t=>({t,h:h32(t)}));
 };
@@ -2521,7 +2548,7 @@ function transitionText(prev,st){
     t=(prev&&prev.side&&st.side&&prev.side!==st.side?`Même enchaînement, côté ${s.fn}. `:"")+(prev?(mv||"Relâche doucement, prends ton temps.")+" ":"")+txt(p.entry,s)}
   t+=note;
   if(prev&&prev.eq&&POSES[prev.k].need&&prev.eq!==st.eq)t=(EQUIP[prev.eq].drop||`Pose ${EQUIP[prev.eq].take}.`)+" "+t;
-  if(SES?.cam&&p.view!=="sol"&&(!prev||POSES[prev.k].view!==p.view))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
+  if(SES?.cam&&(p.view!=="sol"||p.rules)&&(!prev||POSES[prev.k].view!==p.view||!POSES[prev.k].rules))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
   return t;
 }
 function enterTransition(i){
@@ -2640,12 +2667,19 @@ function tickSession(now,ev,lm){
   if(SES.cam&&ev){
     if(!ev.missing){SES.stats[SES.i].seen++;if(ev.allOk)SES.stats[SES.i].ok++}
     if(ev.bad||ev.missing){if(!SES.badSince)SES.badSince=now}
-    else if(SES.badSince){SES.badSince=0;if(now-SES.lastCorr<10000&&now-SES.lastPraise>20000){say("Voilà, c'est ça");SES.lastPraise=now}}
-    if(SES.badSince&&now-SES.badSince>2500&&now-SES.lastCorr>9000&&el>5&&!(p.reps&&SES.repTot&&!ev.missing)){
-      const m=ev.missing?"Recule un peu, je ne te vois pas entièrement":ev.bad.msg;
-      if(say(m)){SES.lastCorr=now;corrected=true}
+    else if(SES.badSince){SES.badSince=0;SES.faultN=0;if(now-SES.lastCorr<10000&&now-SES.lastPraise>12000){if(say("Voilà, c'est ça"))SES.lastPraise=now}}
+    if(SES.badSince&&now-SES.badSince>1500&&now-SES.lastCorr>5500&&el>3&&!(p.reps&&SES.repTot&&!ev.missing)){
+      let m;
+      let fn=0,lab=null;
+      if(ev.missing)m="Recule un peu, je ne te vois pas entièrement";
+      if(!ev.missing){const b=ev.bad;fn=SES.lastFault===b.r.label?(SES.faultN||0)+1:1;lab=b.r.label;m=b.msg;
+        // si le défaut persiste : on précise de combien corriger
+        if(fn>=2){if(b.r.type==="angle"&&b.v!=null){const d=b.v<b.r.min?b.r.min-b.v:b.v-b.r.max;m+=`. Encore environ ${Math.min(60,Math.max(5,Math.round(d/5)*5))} degrés.`}else m+=". Encore un peu."}
+        if(fn>=4)m+=" Prends ton temps, ajuste doucement.";}
+      if(say(m)){SES.lastCorr=now;corrected=true;if(lab){SES.faultN=fn;SES.lastFault=lab}}
     }
-    if(ev.bad)cueShown=ev.bad.msg;else if(ev.missing)cueShown=`Je ne vois pas ton ${NAMES[ev.missing.missing]}`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
+    else if(ev.allOk&&!SES.badSince&&el>8&&now-SES.lastPraise>25000&&now-SES.lastCorr>8000&&!p.reps){if(say("Très bien, garde cette position."))SES.lastPraise=now}
+    if(ev.bad)cueShown=ev.bad.msg+(ev.bad.r.type==="angle"&&ev.bad.v!=null?` (${Math.round(ev.bad.v)}° → ${ev.bad.v<ev.bad.r.min?ev.bad.r.min:ev.bad.r.max}°)`:"");else if(ev.missing)cueShown=`Je ne vois pas ton ${NAMES[ev.missing.missing]}`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
   }
   if(SES.cam&&lm&&p.hops){
     const h=hopTrack(lm,now),x=SES.stats[SES.i];
