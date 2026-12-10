@@ -37,3 +37,7 @@ Coach Yoga Live est distribué sous licence **GPL-3.0** (voir `LICENSE`).
 - **Android** : une application (APK) est compilée automatiquement par GitHub Actions (`.github/workflows/android.yml`, enveloppe [Capacitor](https://capacitorjs.com/) dans `app/`) à chaque mise à jour du site, et publiée dans les Releases. Lien de téléchargement stable : https://github.com/quentinfoubert-create/yoga-live/releases/latest/download/coach-yoga-live.apk. Le site, les voix et les vidéos publiées sont inclus ; la caméra (MediaPipe) et le mannequin 3D se chargent depuis Internet. Signature : secrets `ANDROID_KEYSTORE_B64` et `ANDROID_KEYSTORE_PASSWORD` (sans eux, clé temporaire à chaque compilation).
 - **iPhone** : Safari → Partager → « Sur l'écran d'accueil » (application web en plein écran). Une application dans l'App Store demanderait un compte Apple Developer payant.
 - Bouton « Installer » sur le site : instructions selon le téléphone et QR code de téléchargement.
+
+## Voix personnelle (privée)
+
+Réglage « Importer ma voix… » : l'appli accepte un fichier `.voix` (fabriqué avec `tools/packvoice.py` à partir de phrases enregistrées ou clonées) et le garde **uniquement sur l'appareil** (IndexedDB), sans jamais l'envoyer ni le publier. La voix apparaît alors dans la liste « Voix » (« Ma voix · … (privée) ») et peut être supprimée à tout moment. Les fichiers `.voix` sont exclus du dépôt (`.gitignore`).

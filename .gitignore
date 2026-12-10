@@ -1,0 +1,3 @@
+# Voix personnelles : privées, jamais dans le dépôt
+*.voix
+voix-perso/

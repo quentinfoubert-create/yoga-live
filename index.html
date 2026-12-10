@@ -764,6 +764,11 @@
           <button type="button" id="sVoiceTest" title="Écouter">▶</button>
         </span>
       </label>
+      <div class="persorow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+        <button type="button" id="persoImp">Importer ma voix…</button><button type="button" id="persoDel" hidden>Supprimer ma voix</button>
+        <input type="file" id="persoFile" accept=".voix,application/octet-stream" hidden>
+      </div>
+      <div id="persoInfo" class="desc mut">Ta voix reste uniquement sur cet appareil : elle n'est jamais envoyée ni publiée.</div>
       <div class="lbl">Mannequin 3D</div>
       <div class="seg" id="sMqStyle"><button type="button" data-st="toon">Dessin animé</button><button type="button" data-st="classic">Classique</button></div>
       <div id="sVoiceTip" class="desc mut" hidden>Pour une voix plus naturelle sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, télécharge « Amélie » ou « Audrey » en version <b>améliorée</b> ou <b>premium</b>, puis recharge la page.</div>
@@ -2053,6 +2058,14 @@ const setBtn=()=>{$("mirror").classList.toggle("on",mirror);$("voice").classList
 setBtn();
 $("mirror").onclick=()=>{mirror=!mirror;store.set("mirror",mirror?"1":"0");setBtn();notify(mirror?"Mode miroir activé":"Mode miroir désactivé")};
 $("sVoice").onchange=()=>{store.set("voiceName",$("sVoice").value);stopSpeech();pickVoice()};
+$("persoImp").onclick=()=>$("persoFile").click();
+$("persoFile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const v=parseVoix(await f.arrayBuffer());await idbPut(v);try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
+    store.set("voiceName","piper:perso");usePerso(v);notify(`Voix importée : ${Object.keys(v.items).length} phrases`);unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})}
+  catch(err){notify(err.message||"Import impossible")}};
+$("persoDel").onclick=async()=>{if(!(await askConfirm("Supprimer ma voix ?","Ta voix sera effacée de cet appareil. Tu pourras la réimporter avec le fichier .voix.","Supprimer")))return;
+  await idbPut(null);if(store.get("voiceName","")==="piper:perso")store.set("voiceName","piper:pierre");usePerso(null);notify("Voix supprimée de cet appareil")};
+idbGet().then(v=>{if(v&&v.buf)usePerso(v)});
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
 for(const b of $("sMqStyle").children)b.onclick=()=>{MQSTYLE=b.dataset.st;store.set("mqStyle",MQSTYLE);applyMqStyle()};
 applyMqStyle();
@@ -2277,7 +2290,21 @@ let piperVoice=null;const PIDX={};
 const splitS=t=>t.replace(/([.!?…:])\s+/g,"$1\n").split("\n").map(x=>x.trim()).filter(Boolean);
 const normS=t=>t.trim().replace(/\s+/g," ");
 function h32(str){let h=0x811c9dc5;for(const b of new TextEncoder().encode(str)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0")}
-function loadPiper(v){if(!v||PIDX[v])return;PIDX[v]={};fetch(`audio/${v}/index.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PIDX[v]=j||{}}).catch(()=>{})}
+function loadPiper(v){if(!v||PIDX[v]||v==="perso")return;PIDX[v]={};fetch(`audio/${v}/index.json`,{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PIDX[v]=j||{}}).catch(()=>{})}
+// Voix personnelle PRIVÉE : importée depuis un fichier .voix, gardée uniquement sur cet appareil (IndexedDB), jamais publiée
+let PERSO=null;const persoURL={};
+function idb(){return new Promise((ok,ko)=>{const r=indexedDB.open("cyl-voix",1);r.onupgradeneeded=()=>r.result.createObjectStore("v");r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)})}
+async function idbGet(){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction("v").objectStore("v").get("perso");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch{return null}}
+async function idbPut(v){const db=await idb();return new Promise((ok,ko)=>{const tx=db.transaction("v","readwrite");if(v)tx.objectStore("v").put(v,"perso");else tx.objectStore("v").delete("perso");tx.oncomplete=()=>ok();tx.onerror=()=>ko(tx.error)})}
+function parseVoix(buf){const u=new Uint8Array(buf);
+  if(buf.byteLength<10||new TextDecoder().decode(u.slice(0,6))!=="CYLV1\n")throw new Error("Ce fichier n'est pas une voix Coach Yoga Live.");
+  const n=new DataView(buf).getUint32(6,true),head=JSON.parse(new TextDecoder().decode(u.slice(10,10+n)));
+  if(!head.items||!Object.keys(head.items).length)throw new Error("Ce fichier de voix est vide.");
+  return {name:String(head.name||"Ma voix").slice(0,40),items:head.items,base:10+n,buf}}
+function usePerso(v){PERSO=v;for(const k in persoURL){URL.revokeObjectURL(persoURL[k]);delete persoURL[k]}
+  if(v){PIPER.perso=`Ma voix · ${v.name} (privée)`;PIDX.perso=Object.fromEntries(Object.keys(v.items).map(h=>[h,1]))}else{delete PIPER.perso;delete PIDX.perso}
+  pickVoice();const d=$("persoDel");if(d){d.hidden=!v;$("persoInfo").textContent=v?`${v.name} · ${Object.keys(v.items).length} phrases, gardées uniquement sur cet appareil.`:"Ta voix reste uniquement sur cet appareil : elle n'est jamais envoyée ni publiée."}}
+function persoSrc(h){if(persoURL[h])return persoURL[h];const [o,l]=PERSO.items[h];return persoURL[h]=URL.createObjectURL(new Blob([new Uint8Array(PERSO.buf,PERSO.base+o,l)],{type:"audio/mp4"}))}
 function pickVoice(){
   const v=("speechSynthesis" in window)?speechSynthesis.getVoices().filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a)):[];
   const want=store.get("voiceName","piper:pierre");
@@ -2311,7 +2338,7 @@ function say(t,{force=0,cancel=0}={}){
   if(cancel)stopSpeech(); else if(!force&&isSpeaking())return false;
   t=t.replace(/[✔✘]|⚠️/g,"").trim();
   const idx=piperVoice&&PIDX[piperVoice];
-  for(const part of splitS(t)){const h=h32(normS(part));AQ.push({text:part,url:idx&&idx[h]?`audio/${piperVoice}/${h}.m4a`:null})}
+  for(const part of splitS(t)){const h=h32(normS(part));AQ.push({text:part,url:idx&&idx[h]?(piperVoice==="perso"?persoSrc(h):`audio/${piperVoice}/${h}.m4a`):null})}
   if(!aCur)nextQ();
   return true;
 }
