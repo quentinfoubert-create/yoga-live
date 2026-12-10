@@ -1040,6 +1040,15 @@ const POSES={
   slHop:{name:"Sauts sur une jambe",view:"face",sided:true,hops:1,
     entry:s=>`Sur le pied ${s.fn}, petits sauts sur place, genou souple, réception sur l'avant du pied, bassin horizontal.`,
     cues:["Réception douce et silencieuse","Le genou reste dans l'axe du pied","Contact bref"],cueEvery:5},
+  highKnees:{name:"Montées de genoux",view:"profil",drill:1,
+    entry:"Sur place, montées de genoux rapides et légères, sur l'avant des pieds, bras qui accompagnent comme en courant.",
+    cues:["Pied qui se pose sous le bassin","Buste droit, regard devant","Reste léger"],cueEvery:8},
+  buttKicks:{name:"Talons-fesses",view:"profil",drill:1,
+    entry:"Sur place, ramène les talons vers les fesses, en restant sur l'avant des pieds, buste droit.",
+    cues:["Rythme rapide, appuis légers","Genoux vers le sol","Bras relâchés"],cueEvery:8},
+  ankleHops:{name:"Sauts de cheville avant-arrière",view:"profil",hops:1,
+    entry:"Pieds joints, petits sauts rapides vers l'avant puis vers l'arrière d'une dizaine de centimètres, en rebondissant sur les chevilles.",
+    cues:["Contact bref","Genoux presque tendus","Reste bien gainé"],cueEvery:6},
   restPlyo:{name:"Récupération",view:"face",
     entry:"Marche tranquillement et laisse les mollets se relâcher.",
     cues:["Respire","Relâche les chevilles"],cueEvery:20},
@@ -1489,7 +1498,7 @@ const FLOW={
 // Position de départ de chaque posture, pour guider le passage de l'une à l'autre
 const POSBASE={};
 for(const [b,ks] of Object.entries({
-  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop restPlyo kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
+  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop restPlyo highKnees buttKicks ankleHops kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
   fente:"lowlunge lizard",
   accroupi:"malasana",
   genoux:"camel",
@@ -1618,10 +1627,13 @@ const TYPES={
     {k:"calfStraight",hold:35},{k:"calfBent",hold:35},{k:"restSet",hold:60},{k:"calfStraight",hold:35},{k:"calfBent",hold:35},{k:"restSet",hold:60},{k:"calfStraight",hold:35,opt:1},{k:"calfBent",hold:35,opt:1},{k:"restSet",hold:60,opt:1},
     {k:"rdl",hold:40},{k:"restSet",hold:90},{k:"rdl",hold:40},{k:"restSet",hold:90},{k:"rdl",hold:40,opt:1},
     {k:"lowlunge",hold:40}]},
-  plyo:{name:"Pliométrie coureur",sets:1,desc:"10 à 12 minutes après un footing : pogos, corde, sauts sur une jambe. Environ 80 appuis au niveau débutant, 100 en intermédiaire, 120 en avancé : monte de niveau sur 6 semaines. La caméra compte les appuis et mesure le temps de contact. Arrête-toi à la moindre gêne au tendon d'Achille ou au mollet.",items:[
-    {k:"ankleMob",hold:30},{k:"plyoPogo",hold:10},{k:"restPlyo",hold:45},{k:"plyoPogo",hold:10,swap:{corde:"plyoRope"}},{k:"restPlyo",hold:45},{k:"plyoPogo",hold:10,min:2},{k:"restPlyo",hold:45,min:2},
-    {k:"slHop",hold:8},{k:"restPlyo",hold:45,min:3},{k:"slHop",hold:8,min:3},
-    {k:"dog",hold:40},{k:"breath",hold:30}]},
+  plyo:{name:"Pliométrie coureur",sets:1,desc:"Après un footing : éducatifs, puis séries de 6 à 20 secondes (pogos ou corde, sauts sur une jambe, sauts de cheville) avec une récupération courte en marchant (30 s en débutant, 25 s en intermédiaire, 20 s en avancé). Environ 80 appuis au niveau débutant, 100 en intermédiaire, 120 en avancé : monte de niveau sur 6 semaines. La caméra compte les appuis et mesure le temps de contact. Arrête-toi à la moindre gêne au tendon d'Achille ou au mollet.",items:[
+    {k:"ankleMob",hold:30,fix:1},{k:"highKnees",hold:30,fix:1},{k:"buttKicks",hold:30,fix:1},{k:"highKnees",hold:30,fix:1},{k:"buttKicks",hold:30,fix:1},
+    {k:"plyoPogo",hold:15,fix:1,max:1,swap:{corde:"plyoRope"}},{k:"plyoPogo",hold:20,fix:1,min:2,swap:{corde:"plyoRope"}},
+    {k:"slHop",hold:6,fix:1},
+    {k:"ankleHops",hold:12,fix:1,max:1},{k:"ankleHops",hold:15,fix:1,min:2},
+    {k:"slHop",hold:6,fix:1,min:3},
+    {k:"dog",hold:40,fix:1},{k:"breath",hold:40,fix:1}]},
   kettlebell:{name:"Kettlebell",desc:"Circuit complet avec une kettlebell : charnière de hanche, squat, tirage et poussée. Choisis une charge qui te permet de garder une technique parfaite.",needAny:["kettlebell"],items:[
     {k:"kbHalo",hold:40,eq:"kettlebell"},{k:"kbDeadlift",hold:45,core:1,eq:"kettlebell"},{k:"kbGoblet",hold:45,core:1,eq:"kettlebell"},{k:"kbSwing",hold:30,core:1,min:2,eq:"kettlebell"},
     {k:"kbRow",hold:40,core:1,eq:"kettlebell"},{k:"kbPress",hold:40,core:1,eq:"kettlebell"},{k:"plank",hold:30,core:1,alt:["legPullFront"]},{k:"child",hold:40},{k:"savasana",hold:60,rest:1}]},
@@ -1829,7 +1841,7 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
-Object.assign(FIG,{heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,slHop:FIG.slBalance,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
+Object.assign(FIG,{heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,ankleHops:FIG.pogo,highKnees:FIG.slBalance,buttKicks:FIG.slBalance,slHop:FIG.slBalance,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
   sphinx:FIG.cobra,puppy:FIG.child,lizard:FIG.lowlunge,malasana:FIG.airSquat,warrior3:FIG.slRDL,sideAngle:FIG.warrior2,pyramid:FIG.fold,eagle:FIG.chair,locust:FIG.superman,boat:FIG.teaser,figure4:FIG.hamstring,crescent:FIG.warrior1,dolphin:FIG.dog,halfMoon:FIG.triangle,
   scissors:FIG.slStretch,crissCross:FIG.dlStretch,rollingBall:FIG.teaser,corkscrew:FIG.legsWall,slKick:FIG.cobra,swan:FIG.cobra,legPullFront:FIG.plank,mermaid:FIG.saw,spineTwist:FIG.saw,shoulderBridge:FIG.slBridge,sideLift:FIG.sideKick,
   camel:{h:[76,30],n:[66,40],c:[50,46],e1:[72,60],w1:[78,84],e2:[73,61],w2:[79,85],p:[54,64],k1:[52,90],a1:[76,90],k2:[53,90],a2:[77,90]}});FIGB.gqBridge=FIGB.bridge;
@@ -1936,7 +1948,7 @@ window.__voiceCorpus=()=>{
    "Bonjour. Installe-toi confortablement, et prends une grande inspiration."].forEach(add);
   Object.values(TYPES).forEach(t=>{for(let m=5;m<=60;m+=5)add(`${t.name}, ${m} minutes.`)});
   for(let n=5;n<=900;n+=5)add(`${n} secondes.`);
-  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");for(let n=1;n<=200;n++)add(`${n} appuis.`);for(let a=2;a<=6;a++)for(let n=1;n<=a;n++)add(`Série ${n} sur ${a}.`);["Pose la charge doucement.","Reprends ta charge.","Stop.","On repart."].forEach(add);["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
+  for(let n=1;n<=100;n++){add(String(n));add(`${n} répétition${n>1?"s":""} bien faite${n>1?"s":""}.`)}add("Pas comptée.");for(let n=1;n<=200;n++)add(`${n} appuis.`);for(let a=2;a<=6;a++)for(let n=1;n<=a;n++)add(`Série ${n} sur ${a}.`);["Pose la charge doucement.","Reprends ta charge.","Stop.","On repart.","Stop, récupère en marchant."].forEach(add);sides.forEach(s=>add(`Change de jambe : sur le pied ${s.fn}.`));Object.values(POSES).filter(p=>p.hops).forEach(p=>add(`Prochaine série : ${p.name.toLowerCase()}.`));Object.values(POSES).filter(p=>p.drill).forEach(p=>add(`Enchaîne : ${p.name.toLowerCase()}.`));["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
   Object.values(NAMES).forEach(n=>add(`Je ne vois pas ton ${n}`));
   return [...out].map(t=>({t,h:h32(t)}));
 };
@@ -1950,7 +1962,10 @@ const expand=its=>{const out=[];let run=[];
   flush();return out};
 // durée d'une transition : base choisie, + temps pour changer de matériel, et jamais moins que le temps de lire la consigne
 let LVL=2;try{LVL=+localStorage.getItem("sLvl")||2}catch{}
+const PLYOREC=()=>LVL===1?30:LVL===3?20:25;
 function trSec(prev,st,TR,i){
+  if(prev&&POSES[prev.k].hops&&POSES[st.k].hops)return prev.k===st.k?10:PLYOREC();
+  if(prev&&POSES[prev.k].drill&&POSES[st.k].drill)return 12;
   let d=i===0?Math.max(TR,20):(prev&&prev.k===st.k?Math.round(TR*0.75):TR);
   if(i>0)d=Math.max(10,d+(LVL===1?5:LVL===3?-3:0)); // plus de récupération en débutant, moins en avancé
   if(prev&&(prev.eq||st.eq)&&prev.eq!==st.eq&&(POSES[st.k].need||POSES[prev.k].need))d+=5;
@@ -1976,10 +1991,10 @@ const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90
   jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60,
   sphinx:120,puppy:90,lizard:90,malasana:75,warrior3:40,sideAngle:60,pyramid:60,eagle:45,locust:40,boat:45,figure4:120,crescent:60,dolphin:45,camel:30,halfMoon:40,
   scissors:60,crissCross:60,rollingBall:45,corkscrew:45,slKick:60,swan:45,legPullFront:40,mermaid:60,spineTwist:60,shoulderBridge:45,sideLift:60,
-  curl:60,heavySquat:45,bulgarian:45,rdl:45,calfStraight:40,calfBent:40,restSet:150,plyoPogo:10,plyoRope:12,slHop:8,restPlyo:60,kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
+  curl:60,heavySquat:45,bulgarian:45,rdl:45,calfStraight:40,calfBent:40,restSet:150,plyoPogo:20,plyoRope:20,slHop:8,ankleHops:15,highKnees:30,buttKicks:30,restPlyo:60,kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
-  const sum=f=>st.reduce((a,x)=>a+(x.rest?0:capH(x.k,x.hold*f)),0);
+  const sum=f=>st.reduce((a,x)=>a+(x.rest?0:x.fix?x.hold:capH(x.k,x.hold*f)),0);
   let lo=0.3,hi=5;for(let i=0;i<30;i++){const m=(lo+hi)/2;if(sum(m)<avail)lo=m;else hi=m}
   return {f:lo,saturated:sum(5)<avail};
 }
@@ -2011,7 +2026,7 @@ function buildSession(type,minutes,TR,eq=[],lvl=LVL,seed=0){
   }
   const {st,avail,f}=plan(items);
   const steps=st.map(x=>{const e=eqFor(x.k,eq),ln=LVN[x.k]?.[lvl];const note=[e?.note,ln].filter(Boolean).join(" ")||null;
-    return {k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,hold:x.rest?0:capH(x.k,x.hold*f),eq:e?.id||null,note}});
+    return {k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,fix:!!x.fix,hold:x.rest?0:x.fix?x.hold:capH(x.k,x.hold*f),eq:e?.id||null,note}});
   // la relaxation prend le temps restant pour tomber juste (entre 30 s et 15 min)
   const r=steps.find(x=>x.rest);
   if(r){const left=T-trDur(steps,TR)-steps.reduce((a,b)=>a+b.hold,0);r.hold=Math.min(900,Math.max(30,Math.round(left/5)*5))}
@@ -2465,8 +2480,13 @@ $("sGo").onclick=async()=>{
 };
 function transitionText(prev,st){
   const p=POSES[st.k],s=S(st.side||"L"),note=st.note?" "+st.note:"";
+  if(prev&&POSES[prev.k].hops&&p.hops&&prev.k===st.k)return `Change de jambe : sur le pied ${s.fn}.`;
+  if(prev&&POSES[prev.k].drill&&p.drill)return `Enchaîne : ${p.name.toLowerCase()}. `+txt(p.entry,s);
   if(prev&&prev.k===st.k&&st.side)return `Reviens doucement au centre, prends une respiration. Même posture, côté ${s.fn}. ${txt(p.entry,s)}${note}`;
   let t;
+  if(prev&&POSES[prev.k].hops&&p.hops){
+    if(prev.k===st.k)return `Change de jambe : sur le pied ${s.fn}.`;
+    return `Stop, récupère en marchant. Prochaine série : ${p.name.toLowerCase()}. `+txt(p.entry,s)}
   if(st.k==="restSet"||st.k==="restPlyo")return (prev&&POSES[prev.k].hops?"Stop. ":"Pose la charge doucement. ")+txt(p.entry,s);
   if(prev&&(prev.k==="restSet"||prev.k==="restPlyo"))return (POSES[st.k].hops?"On repart. ":"Reprends ta charge. ")+txt(p.entry,s)+note;
   if(prev&&FLOW[prev.k+">"+st.k])t=txt(FLOW[prev.k+">"+st.k],s);
