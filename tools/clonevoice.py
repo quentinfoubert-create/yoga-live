@@ -39,11 +39,21 @@ def main():
     m = ChatterboxMultilingualTTS.from_pretrained(device="cpu")
     t_end = time.time() + a.minutes * 60
     done = 0
+    failed = []
     for c in todo:
         if time.time() > t_end:
             break
         assert fnv(c["t"]) == c["h"], c
-        wav = m.generate(c["t"], language_id="fr", audio_prompt_path=a.ref, exaggeration=0.45, cfg_weight=0.5)
+        wav = None
+        for attempt in range(3):  # l'échantillonnage est aléatoire : un plantage ponctuel passe souvent au 2e essai
+            try:
+                wav = m.generate(c["t"], language_id="fr", audio_prompt_path=a.ref, exaggeration=0.45, cfg_weight=0.5)
+                break
+            except Exception as e:
+                print(f"échec essai {attempt + 1} pour {c['t']!r} : {e}", flush=True)
+        if wav is None:
+            failed.append(c["t"])
+            continue
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             ta.save(tmp.name, wav, m.sr)
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp.name, "-af", "apad=pad_dur=0.12", "-ac", "1", "-ar", "22050",
@@ -52,7 +62,9 @@ def main():
         if done % 25 == 0:
             print(f"{done} générées", flush=True)
     left = len(todo) - done
-    print(f"passage terminé : {done} générées, {left} restantes", flush=True)
+    print(f"passage terminé : {done} générées, {left} restantes ({len(failed)} en échec)", flush=True)
+    for t in failed:
+        print("  échec :", t, flush=True)
     sys.exit(0 if left == 0 else 2)
 
 
