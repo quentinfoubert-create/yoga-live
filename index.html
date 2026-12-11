@@ -1079,6 +1079,12 @@ const POSES={
   ankleHops:{name:"Sauts de cheville avant-arrière",view:"profil",hops:1,
     entry:"Pieds joints, petits sauts rapides vers l'avant puis vers l'arrière d'une dizaine de centimètres, en rebondissant sur les chevilles.",
     cues:["Contact bref","Genoux presque tendus","Reste bien gainé"],cueEvery:6},
+  boundHold:{name:"Bonds tenus",view:"face",hops:1,land:1,
+    entry:"Bondis latéralement d'une jambe sur l'autre, réceptionne-toi sur une seule jambe et tiens deux secondes, genou fléchi dans l'axe du pied, avant de repartir de l'autre côté.",
+    cues:["Tiens deux secondes à chaque réception","Genou dans l'axe du pied, bassin horizontal","Pousse fort, réception silencieuse"],cueEvery:6},
+  splitJump:{name:"Fentes sautées",view:"profil",hops:1,
+    entry:"En fente, saute et change de jambe en l'air, réception souple en fente, buste droit. Rebondis sans t'écraser.",
+    cues:["Buste droit, regard devant","Réception souple, genou avant au-dessus du pied","Arrête la série si tu t'écrases à la réception"],cueEvery:6},
   restPlyo:{name:"Récupération",view:"face",
     entry:"Marche tranquillement et laisse les mollets se relâcher.",
     cues:["Respire","Relâche les chevilles"],cueEvery:20},
@@ -1471,6 +1477,8 @@ const LVN={
   heavySquat:{1:"Commence plus léger : 6 répétitions propres avant d'alourdir."},
   bulgarian:{1:"Sans charge au début, une main sur un mur si besoin."},
   slHop:{1:"Sauts très bas, quelques centimètres suffisent."},
+  boundHold:{1:"Petits bonds : la réception stable compte plus que la distance.",3:"Bondis loin, et tiens trois secondes."},
+  splitJump:{3:"Saute plus haut, en gardant la réception silencieuse."},
   kbSwing:{2:"Charge légère : la force vient des hanches, pas des bras.",3:"Marque un temps en haut, fessiers serrés, corps gainé."},
   kbDeadlift:{1:"Garde une charge légère et pose bien la kettlebell à chaque répétition."},
   kbGoblet:{1:"Descends seulement jusqu'où ton dos reste long.",3:"Marque deux secondes en bas."},
@@ -1555,7 +1563,7 @@ const FLOW={
 // Position de départ de chaque posture, pour guider le passage de l'une à l'autre
 const POSBASE={};
 for(const [b,ks] of Object.entries({
-  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop restPlyo highKnees buttKicks ankleHops kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
+  debout:"mountain upSalute fold halfLift chair warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop boundHold splitJump restPlyo highKnees buttKicks ankleHops kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
   fente:"lowlunge lizard",
   accroupi:"malasana",
   genoux:"camel",
@@ -1684,10 +1692,12 @@ const TYPES={
     {k:"calfStraight",hold:35},{k:"calfBent",hold:35},{k:"restSet",hold:60},{k:"calfStraight",hold:35},{k:"calfBent",hold:35},{k:"restSet",hold:60},{k:"calfStraight",hold:35,opt:1},{k:"calfBent",hold:35,opt:1},{k:"restSet",hold:60,opt:1},
     {k:"rdl",hold:40},{k:"restSet",hold:90},{k:"rdl",hold:40},{k:"restSet",hold:90},{k:"rdl",hold:40,opt:1},
     {k:"lowlunge",hold:40}]},
-  plyo:{name:"Pliométrie coureur",sets:1,desc:"Après un footing : éducatifs, puis séries de 6 à 20 secondes (pogos ou corde, sauts sur une jambe, sauts de cheville) avec une récupération courte en marchant (30 s en débutant, 25 s en intermédiaire, 20 s en avancé). Environ 80 appuis au niveau débutant, 100 en intermédiaire, 120 en avancé : monte de niveau sur 6 semaines. La caméra compte les appuis et mesure le temps de contact. Arrête-toi à la moindre gêne au tendon d'Achille ou au mollet.",items:[
+  plyo:{name:"Pliométrie coureur",sets:1,desc:"Après un footing : éducatifs, puis séries de 6 à 24 secondes (pogos ou corde, fentes sautées à partir du niveau intermédiaire, sauts sur une jambe, bonds tenus, sauts de cheville) avec une récupération courte en marchant (30 s en débutant, 25 s en intermédiaire, 20 s en avancé). Environ 80 appuis au niveau débutant, 100 en intermédiaire, 120 en avancé : monte de niveau sur 6 semaines. La caméra compte les appuis, mesure le temps de contact et vérifie la stabilité des réceptions des bonds tenus. Arrête-toi à la moindre gêne au tendon d'Achille ou au mollet.",items:[
     {k:"ankleMob",hold:30,fix:1},{k:"highKnees",hold:30,fix:1},{k:"buttKicks",hold:30,fix:1},{k:"highKnees",hold:30,fix:1},{k:"buttKicks",hold:30,fix:1},
     {k:"plyoPogo",hold:15,fix:1,max:1,swap:{corde:"plyoRope"}},{k:"plyoPogo",hold:20,fix:1,min:2,swap:{corde:"plyoRope"}},
+    {k:"splitJump",hold:15,fix:1,min:2},
     {k:"slHop",hold:6,fix:1},
+    {k:"boundHold",hold:20,fix:1,max:1},{k:"boundHold",hold:24,fix:1,min:2},
     {k:"ankleHops",hold:12,fix:1,max:1},{k:"ankleHops",hold:15,fix:1,min:2},
     {k:"slHop",hold:6,fix:1,min:3},
     {k:"dog",hold:40,fix:1},{k:"breath",hold:40,fix:1}]},
@@ -1898,7 +1908,7 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
-Object.assign(FIG,{heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,ankleHops:FIG.pogo,highKnees:FIG.slBalance,buttKicks:FIG.slBalance,slHop:FIG.slBalance,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
+Object.assign(FIG,{heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,ankleHops:FIG.pogo,highKnees:FIG.slBalance,buttKicks:FIG.slBalance,slHop:FIG.slBalance,boundHold:FIG.slBalance,splitJump:FIG.altLunge||FIG.revlunge,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
   sphinx:FIG.cobra,puppy:FIG.child,lizard:FIG.lowlunge,malasana:FIG.airSquat,warrior3:FIG.slRDL,sideAngle:FIG.warrior2,pyramid:FIG.fold,eagle:FIG.chair,locust:FIG.superman,boat:FIG.teaser,figure4:FIG.hamstring,crescent:FIG.warrior1,dolphin:FIG.dog,halfMoon:FIG.triangle,
   scissors:FIG.slStretch,crissCross:FIG.dlStretch,rollingBall:FIG.teaser,corkscrew:FIG.legsWall,slKick:FIG.cobra,swan:FIG.cobra,legPullFront:FIG.plank,mermaid:FIG.saw,spineTwist:FIG.saw,shoulderBridge:FIG.slBridge,sideLift:FIG.sideKick,
   camel:{h:[76,30],n:[66,40],c:[50,46],e1:[72,60],w1:[78,84],e2:[73,61],w2:[79,85],p:[54,64],k1:[52,90],a1:[76,90],k2:[53,90],a2:[77,90]}});FIGB.gqBridge=FIGB.bridge;
@@ -2048,7 +2058,7 @@ const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90
   jacks:60,airSquat:60,pushup:60,pullup:45,invRow:60,altLunge:60,dips:45,hollow:45,mountainCl:40,pikePush:45,burpee:40,deadHang:45,superman:60,
   sphinx:120,puppy:90,lizard:90,malasana:75,warrior3:40,sideAngle:60,pyramid:60,eagle:45,locust:40,boat:45,figure4:120,crescent:60,dolphin:45,camel:30,halfMoon:40,
   scissors:60,crissCross:60,rollingBall:45,corkscrew:45,slKick:60,swan:45,legPullFront:40,mermaid:60,spineTwist:60,shoulderBridge:45,sideLift:60,
-  curl:60,heavySquat:45,bulgarian:45,rdl:45,calfStraight:40,calfBent:40,restSet:150,plyoPogo:20,plyoRope:20,slHop:8,ankleHops:15,highKnees:30,buttKicks:30,restPlyo:60,kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
+  curl:60,heavySquat:45,bulgarian:45,rdl:45,calfStraight:40,calfBent:40,restSet:150,plyoPogo:20,plyoRope:20,slHop:8,boundHold:30,splitJump:20,ankleHops:15,highKnees:30,buttKicks:30,restPlyo:60,kbSwing:40,kbDeadlift:60,kbGoblet:60,kbRow:60,kbPress:50,kbHalo:60};
 const capH=(k,h)=>Math.min(MAXH[k]||240,Math.max(15,Math.round(h/5)*5));
 function fitHolds(st,avail){ // cherche le facteur d'échelle qui remplit le temps disponible
   const sum=f=>st.reduce((a,x)=>a+(x.rest?0:x.fix?x.hold:capH(x.k,x.hold*f)),0);
@@ -2617,7 +2627,7 @@ function enterTransition(i){
 }
 function enterHold(){
   const st=SES.steps[SES.i],p=POSES[st.k];
-  SES.phase="hold";SES.rt=null;SES.repN=0;SES.repTot=0;SES.lastWhy=null;SES.whySaid=null;SES.tempo=null;SES.hop=null;SES.lastRepOk=null;SES.t0=performance.now();SES.dur=st.hold;SES.said10=false;SES.cyc=-1;SES.lastCue=performance.now();SES.cueIdx=0;SES.badSince=0;
+  SES.phase="hold";SES.rt=null;SES.repN=0;SES.repTot=0;SES.lastWhy=null;SES.whySaid=null;SES.tempo=null;SES.hop=null;SES.land=null;SES.lastRepOk=null;SES.t0=performance.now();SES.dur=st.hold;SES.said10=false;SES.cyc=-1;SES.lastCue=performance.now();SES.cueIdx=0;SES.badSince=0;
   chime();
   say(`${p.name}${st.side?", côté "+S(st.side).fn:""}. ${st.hold} secondes.${p.rhythm?"":" Respire tranquillement."}`,{cancel:1});
 }
@@ -2634,7 +2644,7 @@ function finish(){
   s.steps.forEach((st,i)=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
     a.textContent=stepLabel(st);const x=s.stats[i];
     b.className="v "+(x.seen>60?(x.ok/x.seen>=0.7?"ok":"bad"):"mut");
-    b.textContent=x.hops?`${x.hops} appuis`+(x.cAvg?` · contact moyen ${fmtMs(x.cAvg)}`:""):x.rn?`${x.rok||0} bonne${(x.rok||0)>1?"s":""} rép.`+(x.eccN?` · freinage ${fmtS(x.eccSum/x.eccN)}`:"")+(x.rn>(x.rok||0)?` (${x.rn-(x.rok||0)} non comptée${x.rn-(x.rok||0)>1?"s":""})`:""):x.seen>60?Math.round(100*x.ok/x.seen)+" %":`${st.hold} s`;
+    b.textContent=x.ln?`${x.lok||0}/${x.ln} réceptions tenues · ${x.hops} appuis`:x.hops?`${x.hops} appuis`+(x.cAvg?` · contact moyen ${fmtMs(x.cAvg)}`:""):x.rn?`${x.rok||0} bonne${(x.rok||0)>1?"s":""} rép.`+(x.eccN?` · freinage ${fmtS(x.eccSum/x.eccN)}`:"")+(x.rn>(x.rok||0)?` (${x.rn-(x.rok||0)} non comptée${x.rn-(x.rok||0)>1?"s":""})`:""):x.seen>60?Math.round(100*x.ok/x.seen)+" %":`${st.hold} s`;
     if(x.rn)b.className="v "+((x.rok||0)/x.rn>=0.7?"ok":"bad");li.append(a,b);ul.append(li)});
   card({k:"Namasté",n:"Séance terminée",t:"Prends un instant pour remarquer comment tu te sens.",fig:"savasana"});
 }
@@ -2683,6 +2693,21 @@ function hopTrack(lm,now){
   if(!H.air&&ank<H.base-0.04*leg){H.air=true;H.tOff=now;if(H.tLand){const c=(now-H.tLand)/1000;if(c<1){H.cSum+=c;H.cN++;H.lastC=c}}}
   else if(H.air&&ank>H.base-0.02*leg){H.air=false;H.n++;const f=(now-H.tOff)/1000;if(f<1){H.fSum+=f;H.fN++;H.lastF=f}H.tLand=now;return {landed:1,...H}}
   return H;
+}
+// Bonds tenus : à chaque réception, genou dans l'axe et tenue d'au moins 1,5 s
+function landTrack(lm,now,h){
+  const L=SES.land||(SES.land={good:0,n:0,cur:null,why:null});
+  const fin=held=>{const c=L.cur;L.cur=null;L.n++;const ok=held&&c.med<0.08;if(ok)L.good++;
+    L.why=ok?null:!held?"Tiens deux secondes avant de repartir":"Genou dans l'axe du pied, ne le laisse pas rentrer";return {done:1,ok,...L}};
+  if(h.landed){const st=lm[27].y>lm[28].y?0:1,[hp,kn,an]=st?[24,26,28]:[23,25,27];
+    L.cur={t:now,hp,kn,an,med:0};return null}
+  const c=L.cur;if(!c)return null;
+  if(h.air)return fin(now-c.t>=1500);
+  if(now-c.t<900){const H=lm[c.hp],K=lm[c.kn],A=lm[c.an],mid=(lm[23].x+lm[24].x)/2,leg=Math.hypot(H.x-A.x,H.y-A.y)||0.3;
+    const f=(K.y-H.y)/((A.y-H.y)||1e-3),lineX=H.x+(A.x-H.x)*f,side=Math.sign(H.x-mid)||1;
+    c.med=Math.max(c.med,(knee=>(lineX-knee)*side/leg)(K.x))}
+  else if(now-c.t>=1500)return fin(true);
+  return null;
 }
 function tickSession(now,ev,lm){
   const st=SES.steps[SES.i],p=POSES[st.k],sd=st.side?S(st.side):null;
@@ -2737,7 +2762,12 @@ function tickSession(now,ev,lm){
   if(SES.cam&&lm&&p.hops){
     const h=hopTrack(lm,now),x=SES.stats[SES.i];
     if(h){x.hops=h.n;x.cAvg=h.cN?h.cSum/h.cN:null;
-      if(h.n)cueShown=`${h.n} appui${h.n>1?"s":""}`+(h.lastC!=null?` · contact ${fmtMs(h.lastC)}`:"")+(h.lastF!=null?` · vol ${fmtMs(h.lastF)}`:"")}
+      if(h.n)cueShown=`${h.n} appui${h.n>1?"s":""}`+(h.lastC!=null?` · contact ${fmtMs(h.lastC)}`:"")+(h.lastF!=null?` · vol ${fmtMs(h.lastF)}`:"")
+      if(p.land){const r=landTrack(lm,now,h);
+        if(r){x.ln=r.n;x.lok=r.good;
+          if(r.ok){say(String(r.good),{cancel:1});corrected=true}
+          else{const full=r.why!==SES.whySaid||now-SES.lastCorr>8000;if(say(full?"Pas comptée. "+r.why:"Pas comptée.",{cancel:1})){corrected=true;if(full){SES.lastCorr=now;SES.whySaid=r.why}}}}
+        if(SES.land&&SES.land.n){const L=SES.land,miss=L.n-L.good;cueShown=`✔ ${L.good} bonne${L.good>1?"s":""} réception${L.good>1?"s":""}`+(miss?` · ${miss} non comptée${miss>1?"s":""}`:"")+(L.why&&miss?` · ${L.why}`:"")}}}
   }
   if(SES.cam&&lm&&p.reps){
     const r=repTrack(lm,st,ev,now),x=SES.stats[SES.i];
@@ -2758,7 +2788,8 @@ function tickSession(now,ev,lm){
   renderChecks($("rChecks"),SES.cam?ev:null);
   card(SES.cam?{banner:1,n:stepLabel(st),c:Math.ceil(rem)+" s",t:p.reps&&SES.repTot?`${SES.repN} bonne${SES.repN>1?"s":""} répétition${SES.repN>1?"s":""} · ${nextTxt}`:nextTxt}
               :{k:"Tiens la posture",n:stepLabel(st),t:cueShown||SES.lastCueTxt||txt(p.entry,sd||S("L")),c:Math.ceil(rem)+" s",fig:st.k,side:st.side});
-  if(rem<=0&&SES.cam&&p.hops&&SES.hop&&SES.hop.n)say(`${SES.hop.n} appuis.`,{cancel:1});
+  if(rem<=0&&SES.cam&&p.land&&SES.land&&SES.land.n)say(`${SES.land.good} réception${SES.land.good>1?"s":""} bien tenue${SES.land.good>1?"s":""}.`,{cancel:1});
+  else if(rem<=0&&SES.cam&&p.hops&&SES.hop&&SES.hop.n)say(`${SES.hop.n} appuis.`,{cancel:1});
   if(rem<=0){if(SES.cam&&p.reps&&SES.repTot)say(`${SES.repN} répétition${SES.repN>1?"s":""} bien faite${SES.repN>1?"s":""}.`,{cancel:1});chime(true);nextStep()}
 }
 

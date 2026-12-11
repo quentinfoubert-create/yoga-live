@@ -138,5 +138,9 @@ Object.assign(POSE3D, {
   restPlyo: POSE3D.mountain,
   plyoPogo: POSE3D.pogo,
   plyoRope: POSE3D.pogo,
+  boundHold: { view: "three", j: { "torso.bend": 18, "l_leg.raise": 40, "l_knee.bend": 55, "l_ankle.bend": 20, "r_leg.raise": -10, "r_knee.bend": 75, "r_leg.straddle": -12, "l_arm.raise": -35, "r_arm.raise": 55, "l_elbow.bend": 70, "r_elbow.bend": 80 },
+    b: { "torso.bend": 18, "r_leg.raise": 40, "r_knee.bend": 55, "r_ankle.bend": 20, "l_leg.raise": -10, "l_knee.bend": 75, "l_leg.straddle": -12, "r_arm.raise": -35, "l_arm.raise": 55, "l_elbow.bend": 80, "r_elbow.bend": 70 } },
+  splitJump: { j: { "l_leg.raise": 70, "l_knee.bend": 80, "r_leg.raise": -30, "r_knee.bend": 85, "r_ankle.bend": 30, "l_arm.raise": -30, "r_arm.raise": 45, "l_elbow.bend": 60, "r_elbow.bend": 80 },
+    b: { "r_leg.raise": 70, "r_knee.bend": 80, "l_leg.raise": -30, "l_knee.bend": 85, "l_ankle.bend": 30, "r_arm.raise": -30, "l_arm.raise": 45, "r_elbow.bend": 60, "l_elbow.bend": 80 } },
   slHop: { view: "three", j: { "r_leg.raise": 20, "r_knee.bend": 95, "l_knee.bend": 18, "l_ankle.bend": 10, "l_arm.straddle": 20, "r_arm.straddle": 20 }, b: { "l_knee.bend": 4, "l_ankle.bend": 38 } },
 });
