@@ -21,6 +21,10 @@ def fnv(s):
     return f"{h:08x}"
 
 
+# Chatterbox plante sur un texte d'un seul caractère : on lui fait lire le nombre écrit en toutes lettres.
+NUM_FR = {"1": "Un !", "2": "Deux.", "3": "Trois.", "4": "Quatre.", "5": "Cinq.", "6": "Six.", "7": "Sept.", "8": "Huit.", "9": "Neuf."}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ref"); ap.add_argument("corpus"); ap.add_argument("out")
@@ -47,7 +51,7 @@ def main():
         wav = None
         for attempt in range(3):  # l'échantillonnage est aléatoire : un plantage ponctuel passe souvent au 2e essai
             try:
-                wav = m.generate(c["t"], language_id="fr", audio_prompt_path=a.ref, exaggeration=0.45, cfg_weight=0.5)
+                wav = m.generate(NUM_FR.get(c["t"], c["t"]), language_id="fr", audio_prompt_path=a.ref, exaggeration=0.45, cfg_weight=0.5)
                 break
             except Exception as e:
                 print(f"échec essai {attempt + 1} pour {c['t']!r} : {e}", flush=True)
