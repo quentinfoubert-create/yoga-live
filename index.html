@@ -927,7 +927,7 @@ let fHold=null,fLastOk=0,fBest=0,fLastSay=0,fLastTxt="",cardFigKey="";
 // Postures
 // ======================================================================
 const P={LS:11,RS:12,LE:13,RE:14,LW:15,RW:16,LH:23,RH:24,LK:25,RK:26,LA:27,RA:28};
-const nmArt=i=>(/^(épaule|hanche|cheville)/.test(NAMES[i])?"ta ":"ton ")+NAMES[i],nmIs=i=>{const t=nmArt(i);return t[0].toUpperCase()+t.slice(1)};
+const nmArt=i=>(/^(hanche|cheville)/.test(NAMES[i])?"ta ":"ton ")+NAMES[i],nmIs=i=>{const t=nmArt(i);return t[0].toUpperCase()+t.slice(1)};
 const NAMES={11:"épaule gauche",12:"épaule droite",13:"coude gauche",14:"coude droit",15:"poignet gauche",16:"poignet droit",23:"hanche gauche",24:"hanche droite",25:"genou gauche",26:"genou droit",27:"cheville gauche",28:"cheville droite"};
 // f = côté choisi (jambe avant / d'appui), b = l'autre
 const S=side=>side==="R"
