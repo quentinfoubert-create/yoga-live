@@ -927,6 +927,7 @@ let fHold=null,fLastOk=0,fBest=0,fLastSay=0,fLastTxt="",cardFigKey="";
 // Postures
 // ======================================================================
 const P={LS:11,RS:12,LE:13,RE:14,LW:15,RW:16,LH:23,RH:24,LK:25,RK:26,LA:27,RA:28};
+const nmArt=i=>(/^(épaule|hanche|cheville)/.test(NAMES[i])?"ta ":"ton ")+NAMES[i],nmIs=i=>{const t=nmArt(i);return t[0].toUpperCase()+t.slice(1)};
 const NAMES={11:"épaule gauche",12:"épaule droite",13:"coude gauche",14:"coude droit",15:"poignet gauche",16:"poignet droit",23:"hanche gauche",24:"hanche droite",25:"genou gauche",26:"genou droit",27:"cheville gauche",28:"cheville droite"};
 // f = côté choisi (jambe avant / d'appui), b = l'autre
 const S=side=>side==="R"
@@ -2068,7 +2069,7 @@ window.__voiceCorpus=()=>{
   for(let n=5;n<=900;n+=5)add(`${n} secondes.`);
   for(let n=1;n<=100;n++){add(String(n));add(`Sur ${n} ${plur(n,"répétition")} :`);add(`${n} ${plur(n,"bonne")}.`)}
   for(let n=1;n<=40;n++){add(`Sur ${n} ${plur(n,"réception")} :`);add(`${n} ${plur(n,"tenue")}.`)}["Aucune bonne.","Aucune tenue.","Parfait !"].forEach(add);add("Pas comptée.");[3,5,10].forEach(m=>add(`Cohérence cardiaque, ${m} minutes.`));["Assieds-toi le dos droit, pose les mains sur les cuisses, et suis le cercle.","Inspire","Expire","C'est terminé.","Reprends une respiration naturelle, et prends le temps de remarquer comment tu te sens."].forEach(add);for(let n=5;n<=60;n+=5)add(`Encore environ ${n} degrés.`);["Encore un peu.","Prends ton temps, ajuste doucement.","Très bien, garde cette position."].forEach(add);for(let n=1;n<=200;n++)add(`${n} appuis.`);for(let a=2;a<=6;a++)for(let n=1;n<=a;n++)add(`Série ${n} sur ${a}.`);["Pose la charge doucement.","Reprends ta charge.","Stop.","On repart.","Stop, récupère en marchant."].forEach(add);sides.forEach(s=>add(`Change de jambe : sur le pied ${s.fn}.`));Object.values(POSES).filter(p=>p.hops).forEach(p=>add(`Prochaine série : ${p.name.toLowerCase()}.`));Object.values(POSES).filter(p=>p.drill).forEach(p=>add(`Enchaîne : ${p.name.toLowerCase()}.`));["Monte les deux bras de la même façon","Redescends plus lentement, en contrôlant","Contrôle la descente, plus lentement"].forEach(add);
-  Object.values(NAMES).forEach(n=>add(`Je ne vois pas ton ${n}`));
+  Object.keys(NAMES).forEach(i=>add(`Je ne vois pas ${nmArt(i)}`));add("Tourne-toi un peu vers la caméra");
   return [...out].map(t=>({t,h:h32(t)}));
 };
 // ======================================================================
@@ -2510,7 +2511,9 @@ async function ensureCamera(){
       const {PoseLandmarker,FilesetResolver}=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
       const fs=await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
       const variant=/iPhone|iPad|Android/i.test(navigator.userAgent)?"lite":"full";
-      const opts=d=>({baseOptions:{modelAssetPath:`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${variant}/float16/1/pose_landmarker_${variant}.task`,delegate:d},runningMode:"VIDEO",numPoses:1});
+      const opts=d=>({baseOptions:{modelAssetPath:`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${variant}/float16/1/pose_landmarker_${variant}.task`,delegate:d},runningMode:"VIDEO",numPoses:1,
+        // seuils abaissés (0,5 par défaut) : la personne reste détectée au sol, à l'envers ou de profil
+        minPoseDetectionConfidence:0.35,minPosePresenceConfidence:0.35,minTrackingConfidence:0.35});
       try{landmarker=await PoseLandmarker.createFromOptions(fs,opts("GPU"))}catch{landmarker=await PoseLandmarker.createFromOptions(fs,opts("CPU"))}
     }
     await startCam(); await listCams(); camOn=true; $("overlay").style.display="none"; return true;
@@ -2534,6 +2537,11 @@ $("fStart").onclick=async()=>{unlockAudio();setLive(true);$("overlay").style.dis
 // Analyse de pose
 // ======================================================================
 const VIS=0.5;
+// Un point « caché » (membre du côté opposé à la caméra, de profil) a une visibilité basse mais reste bien estimé :
+// on ne demande de reculer que s'il sort vraiment du cadre ; sinon on l'utilise (seuil bas) ou on ignore le contrôle.
+const VIS_LO=0.15,inFrame=q=>q.x>-0.03&&q.x<1.03&&q.y>-0.03&&q.y<1.03;
+const outOf=(lm,i)=>!inFrame(lm[i])||(lm[i].presence??1)<0.35;
+const usable=(lm,i)=>!outOf(lm,i)&&(lm[i].visibility??1)>VIS_LO;
 let smooth={};const resetSmooth=()=>{smooth={}};
 const sm=(k,v)=>smooth[k]=(smooth[k]===undefined?v:smooth[k]*0.7+v*0.3);
 function angle(a,b,c){const r=cv.width/cv.height,abx=(a.x-b.x)*r,aby=a.y-b.y,cbx=(c.x-b.x)*r,cby=c.y-b.y;
@@ -2544,7 +2552,8 @@ function evalPose(lm,k,side){
   let sd=side||"L";
   if(!pose.sided&&pose.best){const v=ids=>ids.reduce((a,i)=>a+(lm[i].visibility??1),0);sd=v([11,13,23,25,27])>=v([12,14,24,26,28])?"L":"R"}
   const results=pose.rules(S(sd)).map(r=>{
-    const miss=r.pts.find(i=>!vis(i)); if(miss!==undefined)return {r,missing:miss};
+    const miss=r.pts.find(i=>outOf(lm,i)); if(miss!==undefined)return {r,missing:miss};
+    if(r.pts.some(i=>!usable(lm,i)))return {r,hidden:true};
     const key=r.label+sd;
     if(r.type==="angle"){const v=sm(key,angle(...r.pts.map(i=>lm[i])));const ok=v>=r.min&&v<=r.max;
       return {r,v,ok,msg:ok?"":((v<r.min?r.low:r.high)||r.low||r.high)}}
@@ -2553,8 +2562,10 @@ function evalPose(lm,k,side){
     const dev=sm(key,Math.acos(Math.max(-1,Math.min(1,-dy/(Math.hypot(dx,dy)||1))))*180/Math.PI);
     return {r,v:dev,ok:dev<=r.tol,msg:r.msg};
   });
-  const missing=results.find(x=>x.missing!==undefined), bad=results.find(x=>x.ok===false);
-  return {results,missing,bad,allOk:!missing&&!bad&&results.length>0};
+  // exercices à répétitions : les points qui servent à compter doivent aussi être dans le cadre
+  if(pose.reps){const pr=pose.reps.pts(S(sd)),m=pr.find(i=>outOf(lm,i));if(m!==undefined)results.push({r:{label:"Mouvement compté",pts:pr},missing:m})}
+  const missing=results.find(x=>x.missing!==undefined), bad=results.find(x=>x.ok===false), n=results.filter(x=>x.ok!==undefined).length;
+  return {results,missing,bad,n,allOk:!missing&&!bad&&n>0};
 }
 const EDGES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[28,30],[27,31],[28,32],[29,31],[30,32]];
 function drawPose(lm,ev){
@@ -2582,8 +2593,8 @@ function label(p,t,c){const f=Math.max(16,cv.width/50);ctx.font=`700 ${f}px syst
 function renderChecks(ul,ev){
   ul.innerHTML="";if(!ev)return;
   for(const x of ev.results){const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
-    a.textContent=x.r.label;b.className="v "+(x.missing!==undefined?"mut":x.ok?"ok":"bad");
-    b.textContent=x.missing!==undefined?"non visible":x.r.type==="angle"?`${Math.round(x.v)}° ${x.ok?"✔":"✘"}`:(x.ok?"✔":"✘");
+    a.textContent=x.r.label;b.className="v "+(x.missing!==undefined||x.hidden?"mut":x.ok?"ok":"bad");
+    b.textContent=x.missing!==undefined?"hors cadre":x.hidden?"caché, tourne-toi un peu":x.r.type==="angle"?`${Math.round(x.v)}° ${x.ok?"✔":"✘"}`:(x.ok?"✔":"✘");
     li.append(a,b);ul.append(li)}
 }
 const FREE_ANGLES=[["Genou G",P.LH,P.LK,P.LA],["Genou D",P.RH,P.RK,P.RA],["Hanche G",P.LS,P.LH,P.LK],["Hanche D",P.RS,P.RH,P.RK],
@@ -2625,7 +2636,8 @@ function camStatus(st,lm){
     if(SES.phase==="trans")t="Caméra prête · mets-toi en place";
     else if(p.hops)t="Analyse en direct · appuis au sol et temps de contact";
     else if(!p.rules&&!p.reps)t=p.view==="sol"?"Posture au sol : guidage à la voix, pas d'analyse vidéo":"Pas d'analyse vidéo pour cet exercice : suis la voix";
-    else if(!lm){t="Je ne te vois pas : recule pour être vu en entier";cls="bad"}
+    else if(!lm&&performance.now()-(SES.lmAt||0)>1500){t="Je ne te détecte pas : reste face ou de profil à la caméra, corps entier dans l'image";cls="bad"}
+    else if(!lm){t="Analyse en direct";cls="ok"}
     else{t="Analyse en direct · "+(p.reps?"répétitions et amplitude":p.rules(S(st.side||"L")).length+" point(s) contrôlé(s)");cls="ok"}}
   const box=$("rCam");if(box.className!=="camstat "+cls)box.className="camstat "+cls;
   if($("rCamTxt").textContent!==t)$("rCamTxt").textContent=t;if($("rCamBtn").textContent!==b)$("rCamBtn").textContent=b;
@@ -2721,12 +2733,12 @@ function repTrack(lm,st,ev,now=performance.now()){
   const p=POSES[st.k],R=p.reps;if(!R)return null;
   let sd=st.side||"L";
   if(!p.sided&&!R.sym){const v=ids=>ids.reduce((a,i)=>a+(lm[i].visibility??1),0);sd=v([11,13,23,25,27])>=v([12,14,24,26,28])?"L":"R"}
-  const pts=R.pts(S(sd));if(pts.some(i=>(lm[i].visibility??1)<VIS))return null;
+  const pts=R.pts(S(sd));if(pts.some(i=>!usable(lm,i)))return null;
   const v=sm("rep"+sd,angle(...pts.map(i=>lm[i])));
   // amplitude parcourue (0 = départ, 1 = amplitude visée), pour la jauge
   const frac=Math.max(0,Math.min(1.15,(R.dir==="min"?R.start+10-v:v-R.start+10)/Math.abs(R.start+10-R.good)));
   const T=SES.rt||(SES.rt={phase:"rest",ext:null,count:0,good:0});T.frac=frac;
-  let v2=null;if(R.sym){const p2=R.pts(S(sd==="L"?"R":"L"));if(!p2.some(i=>(lm[i].visibility??1)<VIS))v2=sm("rep2"+sd,angle(...p2.map(i=>lm[i])))}
+  let v2=null;if(R.sym){const p2=R.pts(S(sd==="L"?"R":"L"));if(!p2.some(i=>!usable(lm,i)))v2=sm("rep2"+sd,angle(...p2.map(i=>lm[i])))}
   const into=R.dir==="min"?v<R.start:v>R.start, out=R.dir==="min"?v>R.back:v<R.back;
   const better=(a,b)=>R.dir==="min"?Math.min(a,b):Math.max(a,b);
   if(T.phase==="rest"&&into){T.phase="move";T.ext=v;T.ext2=v2;T.faultN=0;T.faultMsg=null;T.t0=now;T.tExt=now}
@@ -2745,7 +2757,7 @@ function repTrack(lm,st,ev,now=performance.now()){
 }
 // Appuis au sol : décollage / réception des chevilles, temps de contact et de vol
 function hopTrack(lm,now){
-  const ids=[23,24,27,28];if(ids.some(i=>(lm[i].visibility??1)<VIS))return null;
+  const ids=[23,24,27,28];if(ids.some(i=>!usable(lm,i)))return null;
   const ank=Math.max(lm[27].y,lm[28].y),leg=Math.abs((lm[23].y+lm[24].y)/2-ank)||0.3;
   const H=SES.hop||(SES.hop={base:ank,air:false,n:0,tLand:0,tOff:0,cSum:0,cN:0,fSum:0,fN:0,lastC:null,lastF:null});
   H.base=Math.max(H.base-0.0004,ank);
@@ -2847,10 +2859,10 @@ function tickSession(now,ev,lm){
   // corrections caméra
   let corrected=false;
   if(SES.cam&&ev){
-    if(!ev.missing){SES.stats[SES.i].seen++;if(ev.allOk)SES.stats[SES.i].ok++}
+    if(!ev.missing&&ev.n){SES.stats[SES.i].seen++;if(ev.allOk)SES.stats[SES.i].ok++}
     if(ev.bad||ev.missing){if(!SES.badSince)SES.badSince=now}
     else if(SES.badSince){SES.badSince=0;SES.faultN=0;if(now-SES.lastCorr<10000&&now-SES.lastPraise>12000){if(say("Voilà, c'est ça"))SES.lastPraise=now}}
-    if(SES.badSince&&now-SES.badSince>1500&&now-SES.lastCorr>5500&&el>3&&!(p.reps&&SES.repTot&&!ev.missing)){
+    if(SES.badSince&&now-SES.badSince>(ev.missing?3000:1500)&&now-SES.lastCorr>5500&&el>3&&!(p.reps&&SES.repTot&&!ev.missing)){
       let m;
       let fn=0,lab=null;
       if(ev.missing)m="Recule un peu, je ne te vois pas entièrement";
@@ -2861,7 +2873,7 @@ function tickSession(now,ev,lm){
       if(say(m)){SES.lastCorr=now;corrected=true;if(lab){SES.faultN=fn;SES.lastFault=lab}}
     }
     else if(ev.allOk&&!SES.badSince&&el>8&&now-SES.lastPraise>25000&&now-SES.lastCorr>8000&&!p.reps){if(say("Très bien, garde cette position."))SES.lastPraise=now}
-    if(ev.bad)cueShown=ev.bad.msg+(ev.bad.r.type==="angle"&&ev.bad.v!=null?` (${Math.round(ev.bad.v)}° → ${ev.bad.v<ev.bad.r.min?ev.bad.r.min:ev.bad.r.max}°)`:"");else if(ev.missing)cueShown=`Je ne vois pas ton ${NAMES[ev.missing.missing]}`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
+    if(ev.bad)cueShown=ev.bad.msg+(ev.bad.r.type==="angle"&&ev.bad.v!=null?` (${Math.round(ev.bad.v)}° → ${ev.bad.v<ev.bad.r.min?ev.bad.r.min:ev.bad.r.max}°)`:"");else if(ev.missing)cueShown=ev.missing.nolm?"Je ne te vois plus : reste dans le cadre":`${nmIs(ev.missing.missing)} hors du cadre`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
   }
   if(SES.cam&&lm&&p.hops){
     const h=hopTrack(lm,now),x=SES.stats[SES.i];
@@ -2915,8 +2927,9 @@ function tickFree(now,lm){
   }
   const ev=evalPose(lm,k,$("fSide").value);drawPose(lm,ev);renderChecks($("fChecks"),ev);
   let msg,cls;
-  if(ev.missing){msg=`Je ne vois pas ton ${NAMES[ev.missing.missing]}`;cls="bad"}
-  else if(ev.allOk){msg="✔ Posture validée, respire";cls="ok"}else{msg=ev.bad.msg;cls="bad"}
+  if(ev.missing){msg=`Je ne vois pas ${nmArt(ev.missing.missing)}`;cls="bad"}
+  else if(!ev.n){msg="Tourne-toi un peu vers la caméra";cls="bad"}
+  else if(ev.allOk){msg="✔ Posture validée, respire";cls="ok"}else if(ev.bad){msg=ev.bad.msg;cls="bad"}
   $("fStatus").textContent=msg;$("fStatus").className="big "+cls;
   if(now-fLastSay>5000&&!(msg===fLastTxt&&now-fLastSay<10000)){if(say(msg)){fLastSay=now;fLastTxt=msg}}
   if(ev.allOk){fLastOk=now;if(fHold===null)fHold=now}else if(fHold!==null&&now-fLastOk>1000)fHold=null;
@@ -2943,7 +2956,8 @@ function loop(){
   if(mode==="session"&&SES){
     const st=SES.steps[SES.i];let ev=null;
     if(SES.cam&&lm){ev=SES.phase==="hold"?evalPose(lm,st.k,st.side):null;drawPose(lm,ev);if(POSES[st.k].reps)drawRepGauge()}
-    if(SES.cam&&!lm&&SES.phase==="hold"&&POSES[st.k].rules)ev={results:[],missing:{missing:23},bad:null,allOk:false};
+    if(lm)SES.lmAt=now;
+    if(SES.cam&&!lm&&SES.phase==="hold"&&POSES[st.k].rules&&now-(SES.lmAt||0)>800)ev={results:[],missing:{missing:23,nolm:1},bad:null,allOk:false};
     tickSession(now,ev,lm);
   }else if(mode==="free"){tickFree(now,lm)}
   else if(lm){drawPose(lm,null)}
