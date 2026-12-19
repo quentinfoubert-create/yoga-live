@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { Female, getStage, blend } from "./vendor/mannequin/mannequin.js";
 import { POSE3D } from "./poses3d.js";
+import { CLIP3D } from "./clips3d.js";
 import { OutlineEffect } from "three/addons/effects/OutlineEffect.js";
 
 const { renderer, scene, camera } = getStage();
@@ -72,13 +73,17 @@ let yaw = 0, auto = 0; export function setYaw(v) { yaw = v; } export function ge
 const box = new THREE.Box3(), ctr = new THREE.Vector3(), size = new THREE.Vector3();
 const DIRS = { side: [1, 0.16, 0.05], front: [0.05, 0.16, 1], three: [0.75, 0.32, 0.65] };
 
-function draw(posture, d0, dbMode, w, h) {
+// frame : cadre fixe (Box3) pour les mouvements capturés, pour que la caméra ne suive pas le saut ; lift : hauteur du saut
+function draw(posture, d0, dbMode, w, h, frame = null, lift = 0) {
   DB[0].visible = !!dbMode && dbMode !== "kb"; DB[1].visible = dbMode === "hands"; KB.visible = dbMode === "kb";
   fig.posture = posture;
   fig.stepOnGround();
   fig.updateMatrixWorld(true);
   box.setFromObject(fig); box.getCenter(ctr); box.getSize(size);
-  shadow.position.set(ctr.x, box.min.y + 0.002, ctr.z); shadow.scale.set(Math.max(size.x, size.z) * 0.62 + 0.2, Math.max(size.x, size.z) * 0.62 + 0.2, 1);
+  const sh = Math.max(size.x, size.z) * 0.62 + 0.2, fade = Math.max(0.45, 1 - lift * 2.2);
+  shadow.position.set(ctr.x, box.min.y + 0.002, ctr.z); shadow.scale.set(sh * fade, sh * fade, 1); shadow.material.opacity = 0.16 * fade;
+  if (lift) { fig.position.y += lift; fig.updateMatrixWorld(true); }
+  if (frame) { frame.getCenter(ctr); frame.getSize(size); }
   if (renderer.domElement.width !== w || renderer.domElement.height !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
   const c = Math.cos(yaw + auto), s = Math.sin(yaw + auto);
   const dir = new THREE.Vector3(d0[0] * c + d0[2] * s, d0[1], -d0[0] * s + d0[2] * c).normalize();
@@ -89,8 +94,34 @@ function draw(posture, d0, dbMode, w, h) {
   if (style === "toon") effect.render(scene, camera); else renderer.render(scene, camera);
   return renderer.domElement;
 }
-export function render(k, t = 0, w = 480, h = 360) {
+// ---- mouvements capturés (clips3d.js) ----
+const LEG = 0.74; // longueur de jambe du mannequin (unités de la scène)
+const clipCache = {};
+function clipOf(k) {
+  const C = CLIP3D[k]; if (!C) return null;
+  if (clipCache[k]) return clipCache[k];
+  const P = C.f.map((row) => { fig.postureString = JSON.stringify(DEF); const j = {}; C.v.forEach((n, i) => (j[n] = row[i])); setJoints(j); return JSON.parse(fig.postureString); });
+  // cadre commun à toutes les images, saut compris
+  const fb = new THREE.Box3(), tmp = new THREE.Box3();
+  P.forEach((p, i) => { fig.posture = p; fig.stepOnGround(); fig.position.y += (C.y ? C.y[i] : 0) * LEG; fig.updateMatrixWorld(true); tmp.setFromObject(fig); fb.union(tmp); });
+  return (clipCache[k] = { C, P, frame: fb });
+}
+export const hasClip = (k) => !!CLIP3D[k];
+// position (en images, non entière) dans le clip : rep = calé sur le rythme (u = avancement du cycle, ua = part de la descente)
+function clipPos(C, n, m) {
+  if (C.mode === "rep") { const u = m.u ?? 0, ua = m.ua ?? 0.5, mid = C.mid; return u < ua ? (mid * u) / ua : mid + ((n - 1 - mid) * (u - ua)) / (1 - ua); }
+  const x = (m.now / 1000) * C.fps;
+  if (C.mode === "pingpong") { const p = x % (2 * (n - 1)); return p < n - 1 ? p : 2 * (n - 1) - p; }
+  return x % n;
+}
+export function render(k, t = 0, w = 480, h = 360, m = null) {
   const { A, B, view } = postures(k);
+  const cl = m && clipOf(k);
+  if (cl) {
+    const { C, P, frame } = cl, n = P.length, x = clipPos(C, n, m), i = Math.floor(x) % n, j = C.mode === "loop" ? (i + 1) % n : Math.min(i + 1, n - 1), f = x - Math.floor(x);
+    const lift = C.y ? (C.y[i] + (C.y[j] - C.y[i]) * f) * LEG : 0;
+    return draw(blend(P[i], P[j], f), DIRS[view] || DIRS.side, POSE3D[k].db, w, h, frame, lift);
+  }
   return draw(B && t > 0 ? blend(A, B, t) : A, DIRS[view] || DIRS.side, POSE3D[k].db, w, h);
 }
 // Enchaînement : le mannequin passe de la posture « from » (position A) à la posture « to » (position de départ de sa tenue)

@@ -1,0 +1,57 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script></head><body><script type="module">
+import * as THREE from "three";
+import { Female, getStage } from "./vendor/mannequin/mannequin.js";
+getStage(); const f=new Female(); const DEF=f.postureString;
+const q=new URLSearchParams(location.search); const src=q.get("src"), a=+q.get("a"), b=+q.get("b"), rest=+(q.get("rest")||6), mirror=q.get("mirror")==="1";
+const D=await (await fetch(src+".json")).json(); const N=D.names, I=n=>N.indexOf(n);
+const V=(x)=>new THREE.Vector3(x[0],x[1],x[2]);
+// repère du sujet : gauche moyenne des hanches sur le clip
+const fr=D.frames.slice(a,b+1);
+let Lx=0,Lz=0; for(const F of fr){Lx+=F[I("LeftUpLeg")][0]-F[I("RightUpLeg")][0];Lz+=F[I("LeftUpLeg")][2]-F[I("RightUpLeg")][2]}
+const L=new THREE.Vector3(Lx,0,Lz).normalize(), U=new THREE.Vector3(0,1,0), Fw=new THREE.Vector3().crossVectors(L,U);
+const toM=v=>{const w=new THREE.Vector3(v.dot(L),v.dot(U),v.dot(Fw)); if(mirror) w.x=-w.x; return w};
+const SL=mirror?["R","L"]:["L","R"];
+const seg=(F,p,c)=>toM(V(F[I(c)]).sub(V(F[I(p)]))).normalize();
+function targets(F){const t={};
+  t.spine=seg(F,"Hips","Neck1"); t.head=seg(F,"Neck1","Head"); t.hips=toM(V(F[I("LeftUpLeg")]).sub(V(F[I("RightUpLeg")]))).normalize(); if(mirror)t.hips.negate();
+  t.sh=toM(V(F[I("LeftArm")]).sub(V(F[I("RightArm")]))).normalize(); if(mirror)t.sh.negate();
+  for(const [s,S] of [["l",mirror?"Right":"Left"],["r",mirror?"Left":"Right"]]){
+    t[s+"th"]=seg(F,S+"UpLeg",S+"Leg"); t[s+"sh"]=seg(F,S+"Leg",S+"Foot"); t[s+"ft"]=seg(F,S+"Foot",S+"ToeBase");
+    t[s+"ua"]=seg(F,S+"Arm",S+"ForeArm"); t[s+"fa"]=seg(F,S+"ForeArm",S+"Hand");}
+  return t}
+const P=(j,x=0)=>f[j].point(x,0,0);
+const d=(p,c)=>c.clone().sub(p).normalize();
+function model(){f.updateMatrixWorld(true);const m={};
+  m.spine=d(P("pelvis"),P("neck")); m.head=d(P("neck"),f.head.point(0,3,0)); m.hips=d(P("r_leg"),P("l_leg")); m.sh=d(P("r_arm"),P("l_arm"));
+  for(const s of ["l","r"]){m[s+"th"]=d(P(s+"_leg"),P(s+"_knee"));m[s+"sh"]=d(P(s+"_knee"),P(s+"_ankle"));m[s+"ft"]=d(P(s+"_ankle"),P(s+"_ankle",5));
+    m[s+"ua"]=d(P(s+"_arm"),P(s+"_elbow"));m[s+"fa"]=d(P(s+"_elbow"),P(s+"_wrist"));}
+  return m}
+const W={spine:3,head:0.5,hips:2,sh:1.5,lth:2,rth:2,lsh:2,rsh:2,lft:0.8,rft:0.8,lua:1.2,rua:1.2,lfa:1,rfa:1};
+const VARS=["body.bend","body.tilt","body.turn","torso.bend","torso.tilt","torso.turn","head.nod","head.turn"];
+for(const s of ["l","r"]) VARS.push(s+"_leg.raise",s+"_leg.straddle",s+"_leg.turn",s+"_knee.bend",s+"_ankle.bend",s+"_arm.raise",s+"_arm.straddle",s+"_arm.turn",s+"_elbow.bend");
+const get=k=>{const [o,p]=k.split(".");return f[o][p]}, set=(k,v)=>{const [o,p]=k.split(".");f[o][p]=v};
+let ftOff={l:0,r:0}, useFt=false;
+const DEFP=JSON.parse(DEF);function loss(t,x){f.posture=DEFP;for(let i=0;i<VARS.length;i++)set(VARS[i],x[i]);const m=model();let e=0;
+  for(const k in W){if(!useFt&&k.endsWith("ft"))continue; e+=W[k]*(1-m[k].dot(t[k]))}
+  for(let i=0;i<VARS.length;i++){const k=VARS[i]; if(k.endsWith("turn")) e+=2e-5*x[i]*x[i]}
+  return e}
+function fit(t,x0){const x=x0.slice();let e=loss(t,x);
+  for(const st of [16,8,4,2,1,0.5]){let imp=true,it=0;while(imp&&it++<12){imp=false;
+    for(let i=0;i<VARS.length;i++){if(!useFt&&VARS[i].includes("ankle"))continue;for(const sg of [1,-1]){const y=x.slice();y[i]+=sg*st;const ey=loss(t,y);if(ey<e-1e-7){e=ey;x[i]=y[i];imp=true;break}}}}}
+  f.posture=DEFP;for(let i=0;i<VARS.length;i++)set(VARS[i],x[i]); return {x,e}}
+
+// calibrage cheville sur une image debout (rest)
+f.postureString=DEF; let x0=VARS.map(get);
+let r=fit(targets(D.frames[rest]),x0); useFt=true;
+const ai=VARS.indexOf("l_ankle.bend"), bi=VARS.indexOf("r_ankle.bend");
+// angle du pied au repos chez le sujet → on le soustrait pour qu'un pied posé à plat reste à 0
+r=fit(targets(D.frames[rest]),r.x); ftOff={l:r.x[ai],r:r.x[bi]};
+const footMin=F=>Math.min(F[I("LeftToeBase")][1],F[I("RightToeBase")][1],F[I("LeftFoot")][1]-0.4,F[I("RightFoot")][1]-0.4);
+const legLen=V(D.frames[rest][I("LeftUpLeg")]).distanceTo(V(D.frames[rest][I("LeftLeg")]))+V(D.frames[rest][I("LeftLeg")]).distanceTo(V(D.frames[rest][I("LeftFoot")]));
+const ground=Math.min(...fr.map(footMin));
+const out=[],errs=[];let x=r.x;
+for(const F of fr){const t=targets(F);const s=fit(t,x);x=s.x;errs.push(s.e);
+  const o=x.map((v,i)=>i===ai?v-ftOff.l:i===bi?v-ftOff.r:v).map(v=>Math.round(v));
+  out.push({p:o,y:+((footMin(F)-ground)/legLen).toFixed(3)});}
+window.OUT={vars:VARS,fps:D.fps,frames:out,err:{max:Math.max(...errs).toFixed(3),mean:(errs.reduce((a,b)=>a+b)/errs.length).toFixed(3)},ftOff};
+</script></body></html>

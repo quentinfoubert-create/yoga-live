@@ -2007,6 +2007,11 @@ function phaseT(k,now){ // 1 -> 0 pendant la phase « in » (vers la position A)
   const ph=(now-base)%(inn+out),ease=x=>0.5-0.5*Math.cos(Math.PI*x);
   return ph<inn?1-ease(ph/inn):ease((ph-inn)/out);
 }
+function cycInfo(k,now){ // pour les mouvements capturés : avancement du cycle (u), part de la descente (ua), temps écoulé
+  const R=POSES[k]?.rhythm,inn=(R?R.inn:1.2)*1000,out=(R?R.out:1.2)*1000;
+  const base=(SES&&SES.phase==="hold"&&SES.steps[SES.i]?.k===k&&!SES.paused)?SES.t0:0;
+  return {u:((now-base)%(inn+out))/(inn+out),ua:inn/(inn+out),now:now-base};
+}
 let mqDirty=true;
 function animFigs(now){
   const vis=el=>el.isConnected&&!el.closest("[hidden]")&&el.getClientRects().length>0;
@@ -2021,7 +2026,7 @@ function animFigs(now){
         let src;
         if(k.includes(">")){const [f,to]=k.split(">"),el=(now-SES.t0)/1000,span=Math.max(2,Math.min(7,SES.dur*0.6)),x=Math.min(1,Math.max(0,(el-0.5)/span));
           src=MQ.renderMorph(f,to,0.5-0.5*Math.cos(Math.PI*x),480,360)}
-        else{if(MQSTYLE==="toon"&&!mqDrag&&!RM)MQ.setAuto(0.38*Math.sin(now/3800));src=MQ.render(k,RM?0:phaseT(k,now),480,360)}
+        else{if(MQSTYLE==="toon"&&!mqDrag&&!RM)MQ.setAuto(0.38*Math.sin(now/3800));src=MQ.render(k,RM?0:phaseT(k,now),480,360,RM?null:cycInfo(k,now))}
         for(const c of cs){const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.save();if(c.dataset.side==="R"){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,0,0,c.width,c.height);g.restore();c.dataset.drawn=1}
       }
       mqDirty=false;

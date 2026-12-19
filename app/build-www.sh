@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 rm -rf www && mkdir -p www
-cp ../index.html ../manifest.webmanifest ../mq3d.js ../poses3d.js ../LICENSE www/
+cp ../index.html ../manifest.webmanifest ../mq3d.js ../poses3d.js ../clips3d.js ../LICENSE www/
 cp -r ../icons ../vendor ../audio www/
 mkdir -p www/videos && cp ../videos/manifest.json www/videos/
 # vidéos publiées seulement (pas la file d'attente)

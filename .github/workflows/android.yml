@@ -3,7 +3,7 @@ name: Application Android
 on:
   push:
     branches: [main]
-    paths: ["index.html", "mq3d.js", "poses3d.js", "audio/**", "videos/manifest.json", "icons/**", "app/**", ".github/workflows/android.yml"]
+    paths: ["index.html", "mq3d.js", "poses3d.js", "clips3d.js", "audio/**", "videos/manifest.json", "icons/**", "app/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
   contents: write
