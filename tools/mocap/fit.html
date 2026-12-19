@@ -6,9 +6,9 @@ const q=new URLSearchParams(location.search); const src=q.get("src"), a=+q.get("
 const D=await (await fetch(src+".json")).json(); const N=D.names, I=n=>N.indexOf(n);
 const V=(x)=>new THREE.Vector3(x[0],x[1],x[2]);
 // repère du sujet : gauche moyenne des hanches sur le clip
-const fr=D.frames.slice(a,b+1);
+const fr=D.frames.slice(a,b+1).filter((_,i)=>i%(+(q.get("step")||1))===0);
 let Lx=0,Lz=0; for(const F of fr){Lx+=F[I("LeftUpLeg")][0]-F[I("RightUpLeg")][0];Lz+=F[I("LeftUpLeg")][2]-F[I("RightUpLeg")][2]}
-const L=new THREE.Vector3(Lx,0,Lz).normalize(), U=new THREE.Vector3(0,1,0), Fw=new THREE.Vector3().crossVectors(L,U);
+const yw=(+(q.get("yaw")||0))*Math.PI/180;const L=new THREE.Vector3(Lx*Math.cos(yw)-Lz*Math.sin(yw),0,Lx*Math.sin(yw)+Lz*Math.cos(yw)).normalize(), U=new THREE.Vector3(0,1,0), Fw=new THREE.Vector3().crossVectors(L,U);
 const toM=v=>{const w=new THREE.Vector3(v.dot(L),v.dot(U),v.dot(Fw)); if(mirror) w.x=-w.x; return w};
 const SL=mirror?["R","L"]:["L","R"];
 const seg=(F,p,c)=>toM(V(F[I(c)]).sub(V(F[I(p)]))).normalize();

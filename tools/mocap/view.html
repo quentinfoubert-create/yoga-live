@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<style>body{margin:0;background:#eceef0;font:11px system-ui}#g{display:grid;grid-template-columns:repeat(10,1fr);gap:2px}.c{background:#f6f7f8;text-align:center}canvas{width:100%;display:block}</style></head><body><div id="g"></div><script type="module">
+import * as M from "./mq3d.js";import {POSE3D} from "./poses3d.js";await M.ready;M.setStyle("toon");
+const q=new URLSearchParams(location.search);const d=await (await fetch(q.get("fit"))).json();const every=+(q.get("every")||1);
+const views=(q.get("views")||"side").split(",");
+for(let i=0;i<d.frames.length;i+=every){for(const v of views){const k="__"+i+v;const j={};d.vars.forEach((n,x)=>j[n]=d.frames[i].p[x]);POSE3D[k]={view:v,j};
+ const src=M.render(k,0,240,240);const c=document.createElement("canvas");c.width=240;c.height=240;c.getContext("2d").drawImage(src,0,0);
+ const e=document.createElement("div");e.className="c";e.append(c,(+q.get("a")+i*1)+" "+v);document.getElementById("g").append(e)}}
+window.OUT=true;
+</script></body></html>

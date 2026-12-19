@@ -100,7 +100,9 @@ const clipCache = {};
 function clipOf(k) {
   const C = CLIP3D[k]; if (!C) return null;
   if (clipCache[k]) return clipCache[k];
-  const P = C.f.map((row) => { fig.postureString = JSON.stringify(DEF); const j = {}; C.v.forEach((n, i) => (j[n] = row[i])); setJoints(j); return JSON.parse(fig.postureString); });
+  // keep : angles repris de la posture dessinée (ex. mains jointes de l'arbre)
+  const keep = {}; for (const n of C.keep || []) keep[n] = (POSE3D[k].j || {})[n] ?? 0;
+  const P = C.f.map((row) => { fig.postureString = JSON.stringify(DEF); const j = {}; C.v.forEach((n, i) => (j[n] = row[i])); setJoints({ ...j, ...keep }); return JSON.parse(fig.postureString); });
   // cadre commun à toutes les images, saut compris
   const fb = new THREE.Box3(), tmp = new THREE.Box3();
   P.forEach((p, i) => { fig.posture = p; fig.stepOnGround(); fig.position.y += (C.y ? C.y[i] : 0) * LEG; fig.updateMatrixWorld(true); tmp.setFromObject(fig); fb.union(tmp); });
