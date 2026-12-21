@@ -142,5 +142,15 @@ Object.assign(POSE3D, {
     b: { "torso.bend": 18, "r_leg.raise": 40, "r_knee.bend": 55, "r_ankle.bend": 20, "l_leg.raise": -10, "l_knee.bend": 75, "l_leg.straddle": -12, "r_arm.raise": -35, "l_arm.raise": 55, "l_elbow.bend": 80, "r_elbow.bend": 70 } },
   splitJump: { j: { "l_leg.raise": 70, "l_knee.bend": 80, "r_leg.raise": -30, "r_knee.bend": 85, "r_ankle.bend": 30, "l_arm.raise": -30, "r_arm.raise": 45, "l_elbow.bend": 60, "r_elbow.bend": 80 },
     b: { "r_leg.raise": 70, "r_knee.bend": 80, "l_leg.raise": -30, "l_knee.bend": 85, "l_ankle.bend": 30, "r_arm.raise": -30, "l_arm.raise": 45, "r_elbow.bend": 60, "l_elbow.bend": 80 } },
+  // ---- torsions (côté gauche : le buste tourne vers la gauche) ----
+  chairTwist: { view: "three", j: { "l_leg.raise": 65, "r_leg.raise": 65, "l_knee.bend": 85, "r_knee.bend": 85, "l_ankle.bend": -20, "r_ankle.bend": -20, "torso.bend": 35, "torso.turn": 45, "head.turn": 25,
+    "l_arm.raise": 45, "r_arm.raise": 45, "l_arm.straddle": -10, "r_arm.straddle": -10, "l_elbow.bend": 115, "r_elbow.bend": 115 } },
+  lungeTwist: { view: "three", j: { "l_leg.raise": 85, "l_knee.bend": 90, "r_leg.raise": -45, "r_knee.bend": 8, "r_ankle.bend": 30, "torso.bend": 25, "torso.turn": 60, "head.turn": 25,
+    "l_arm.raise": 45, "r_arm.raise": 45, "l_arm.straddle": -10, "r_arm.straddle": -10, "l_elbow.bend": 115, "r_elbow.bend": 115 } },
+  revTriangle: { view: "three", j: { "l_leg.raise": 30, "r_leg.raise": -30, "torso.bend": 75, "torso.turn": 70, "l_arm.straddle": 85, "r_arm.straddle": 85, "head.turn": 30 } },
+  halfLord: { view: "front", j: { "l_leg.raise": 140, "l_knee.bend": 140, "l_leg.straddle": -10, "r_leg.raise": 90, "r_leg.straddle": 40, "r_leg.turn": 70, "r_knee.bend": 150,
+    "torso.turn": 50, "head.turn": 30, "r_arm.raise": 55, "r_elbow.bend": 95, "r_arm.straddle": -20, "l_arm.raise": -35, "l_arm.straddle": 10 } },
+  threadNeedle: { view: "side", j: { "body.bend": 90, "l_leg.raise": 90, "r_leg.raise": 90, "l_knee.bend": 90, "r_knee.bend": 90, "torso.bend": 70, "torso.turn": -60, "head.nod": 0, "head.turn": -30,
+    "r_arm.raise": 90, "r_elbow.bend": 60, "l_arm.raise": 90, "l_arm.straddle": -80 } },
   slHop: { view: "three", j: { "r_leg.raise": 20, "r_knee.bend": 95, "l_knee.bend": 18, "l_ankle.bend": 10, "l_arm.straddle": 20, "r_arm.straddle": 20 }, b: { "l_knee.bend": 4, "l_ankle.bend": 38 } },
 });
