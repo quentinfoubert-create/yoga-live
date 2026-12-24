@@ -152,5 +152,18 @@ Object.assign(POSE3D, {
     "torso.turn": 50, "head.turn": 30, "r_arm.raise": 55, "r_elbow.bend": 95, "r_arm.straddle": -20, "l_arm.raise": -35, "l_arm.straddle": 10 } },
   threadNeedle: { view: "side", j: { "body.bend": 90, "l_leg.raise": 90, "r_leg.raise": 90, "l_knee.bend": 90, "r_knee.bend": 90, "torso.bend": 70, "torso.turn": -60, "head.nod": 0, "head.turn": -30,
     "r_arm.raise": 90, "r_elbow.bend": 60, "l_arm.raise": 90, "l_arm.straddle": -80 } },
+  // ---- nuque (côté gauche : l'oreille gauche descend, la tête tourne vers la gauche) ----
+  shoulderRoll: { view: "three", j: { "torso.bend": -4, "l_arm.raise": 10, "r_arm.raise": 10, "l_arm.straddle": 14, "r_arm.straddle": 14 },
+    b: { "torso.bend": 4, "l_arm.raise": -12, "r_arm.raise": -12, "l_arm.straddle": 6, "r_arm.straddle": 6 } },
+  neckChin: { view: "side", j: { "head.nod": -12, "l_arm.straddle": 8, "r_arm.straddle": 8 }, b: { "head.nod": 16, "l_arm.straddle": 8, "r_arm.straddle": 8 } },
+  neckRot: { view: "three", j: { "head.turn": 65, "l_arm.straddle": 8, "r_arm.straddle": 8 }, b: { "head.turn": -65, "l_arm.straddle": 8, "r_arm.straddle": 8 } },
+  neckSide: { view: "front", j: { "head.tilt": 40, "l_arm.straddle": 8, "r_arm.straddle": 5, "l_arm.raise": 0 } },
+  levator: { view: "three", j: { "head.turn": 40, "head.nod": 40, "torso.nod": 0, "l_arm.straddle": 8, "r_arm.straddle": 5 } },
+  neckIso: { view: "three", j: { "r_arm.raise": 120, "r_arm.straddle": 15, "r_elbow.bend": 140, "l_arm.straddle": 8 } },
+  scapRetract: { view: "front", j: { "l_elbow.bend": 90, "r_elbow.bend": 90, "l_arm.raise": 0, "r_arm.raise": 0, "l_arm.straddle": 10, "r_arm.straddle": 10, "l_arm.turn": 0, "r_arm.turn": 0 },
+    b: { "l_elbow.bend": 90, "r_elbow.bend": 90, "l_arm.straddle": 14, "r_arm.straddle": 14, "l_arm.turn": 70, "r_arm.turn": 70 } },
+  wallAngel: { view: "front", j: { "l_arm.straddle": 80, "r_arm.straddle": 80, "l_elbow.bend": 95, "r_elbow.bend": 95, "l_arm.turn": 90, "r_arm.turn": 90 },
+    b: { "l_arm.turn": 0, "r_arm.turn": 0, "l_arm.straddle": 0, "r_arm.straddle": 0, "l_arm.raise": 170, "r_arm.raise": 170, "l_elbow.bend": 10, "r_elbow.bend": 10 } },
+  pecDoor: { view: "three", j: { "l_arm.straddle": 90, "l_elbow.bend": 90, "l_arm.turn": 90, "l_leg.raise": 20, "r_leg.raise": -10, "torso.turn": -15, "r_arm.straddle": 8 } },
   slHop: { view: "three", j: { "r_leg.raise": 20, "r_knee.bend": 95, "l_knee.bend": 18, "l_ankle.bend": 10, "l_arm.straddle": 20, "r_arm.straddle": 20 }, b: { "l_knee.bend": 4, "l_ankle.bend": 38 } },
 });

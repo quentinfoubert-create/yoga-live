@@ -926,15 +926,16 @@ let fHold=null,fLastOk=0,fBest=0,fLastSay=0,fLastTxt="",cardFigKey="";
 // ======================================================================
 // Postures
 // ======================================================================
-const P={LS:11,RS:12,LE:13,RE:14,LW:15,RW:16,LH:23,RH:24,LK:25,RK:26,LA:27,RA:28};
+const P={LEar:7,REar:8,LS:11,RS:12,LE:13,RE:14,LW:15,RW:16,LH:23,RH:24,LK:25,RK:26,LA:27,RA:28};
 const nmArt=i=>(/^(hanche|cheville)/.test(NAMES[i])?"ta ":"ton ")+NAMES[i],nmIs=i=>{const t=nmArt(i);return t[0].toUpperCase()+t.slice(1)};
-const NAMES={11:"épaule gauche",12:"épaule droite",13:"coude gauche",14:"coude droit",15:"poignet gauche",16:"poignet droit",23:"hanche gauche",24:"hanche droite",25:"genou gauche",26:"genou droit",27:"cheville gauche",28:"cheville droite"};
+const NAMES={0:"visage",7:"oreille gauche",8:"oreille droite",11:"épaule gauche",12:"épaule droite",13:"coude gauche",14:"coude droit",15:"poignet gauche",16:"poignet droit",23:"hanche gauche",24:"hanche droite",25:"genou gauche",26:"genou droit",27:"cheville gauche",28:"cheville droite"};
 // f = côté choisi (jambe avant / d'appui), b = l'autre
 const S=side=>side==="R"
-  ?{fS:P.RS,fE:P.RE,fW:P.RW,fH:P.RH,fK:P.RK,fA:P.RA,bS:P.LS,bE:P.LE,bW:P.LW,bH:P.LH,bK:P.LK,bA:P.LA,fn:"droit",bn:"gauche",fe:"droite",be:"gauche"}
-  :{fS:P.LS,fE:P.LE,fW:P.LW,fH:P.LH,fK:P.LK,fA:P.LA,bS:P.RS,bE:P.RE,bW:P.RW,bH:P.RH,bK:P.RK,bA:P.RA,fn:"gauche",bn:"droit",fe:"gauche",be:"droite"};
+  ?{fS:P.RS,fE:P.RE,fW:P.RW,fH:P.RH,fK:P.RK,fA:P.RA,bS:P.LS,bE:P.LE,bW:P.LW,bH:P.LH,bK:P.LK,bA:P.LA,fn:"droit",bn:"gauche",fe:"droite",be:"gauche",fEar:8,bEar:7}
+  :{fS:P.LS,fE:P.LE,fW:P.LW,fH:P.LH,fK:P.LK,fA:P.LA,bS:P.RS,bE:P.RE,bW:P.RW,bH:P.RH,bK:P.RK,bA:P.RA,fn:"gauche",bn:"droit",fe:"gauche",be:"droite",fEar:7,bEar:8};
 const ang=(label,a,b,c,min,max,low,high)=>({type:"angle",label,pts:[a,b,c],min,max,low,high});
 const level=(label,a,b,tol,msg)=>({type:"level",label,pts:[a,b],tol,msg});
+const tilt=(label,a,b,min,max,low,high)=>({type:"tilt",label,pts:[a,b],min,max,low,high}); // inclinaison de la ligne a-b par rapport à l'horizontale
 const vert=(label,a,b,tol,msg)=>({type:"vert",label,pts:[a,b],tol,msg}); // a→b vers le haut
 // accord au féminin : « jambe droite », « main droite »…
 const FEM=/\b(jambe|cheville|main|hanche|fesse|épaule|cuisse|oreille|paume|plante)( tendue)? droit\b/g;
@@ -1460,6 +1461,34 @@ const POSES={
   sideLift:{name:"Jambes levées sur le côté",view:"sol",sided:true,
     entry:s=>`Allongé sur le côté ${s.bn}, tête sur le bras. Monte la jambe ${s.fe} tendue, puis redescends lentement.`,
     rhythm:{inn:2,out:2,inTxt:"Monte la jambe",outTxt:"Redescends lentement"}},
+  // ---- nuque et cervicales (cervicalgie commune) ----
+  shoulderRoll:{name:"Enroulements d'épaules",view:"face",
+    entry:"Debout ou assis, dos long, bras relâchés le long du corps. Tu vas faire de grands cercles lents avec les épaules, vers l'arrière.",
+    rhythm:{inn:3,out:3,inTxt:"Monte les épaules vers les oreilles, puis ramène-les en arrière",outTxt:"Laisse-les redescendre, loin des oreilles"}},
+  neckChin:{name:"Rentré de menton",view:"profil",best:true,
+    entry:"Debout ou assis, de profil à la caméra, regard droit devant. Sans baisser la tête, recule le menton comme pour faire un double menton : l'arrière du crâne s'allonge vers le haut.",
+    rhythm:{inn:3,out:5,inTxt:"Relâche, regard à l'horizontale",outTxt:"Recule doucement le menton, la nuque s'allonge, tiens"}},
+  neckRot:{name:"Rotations lentes de la tête",view:"face",
+    entry:"Face à la caméra, épaules basses et immobiles. Tourne lentement la tête d'un côté puis de l'autre, seulement jusqu'à la première gêne.",
+    rhythm:{inn:4,out:4,inTxt:"Tourne lentement la tête vers la gauche, regard à l'horizontale",outTxt:"Repasse par le centre et tourne vers la droite"}},
+  neckSide:{name:"Inclinaison latérale de la nuque",view:"face",sided:true,
+    entry:s=>`Face à la caméra. Incline l'oreille ${s.fe} vers l'épaule ${s.fe}, sans tourner le visage. L'épaule ${s.be} reste basse : tu peux tenir le bord de ta chaise avec la main ${s.be}.`,
+    cues:[s=>`Laisse l'épaule ${s.be} descendre vers le sol`,"Le visage reste face à la caméra, ne tourne pas","Respire dans le côté du cou qui s'étire","Tu peux poser la main sur la tête, sans tirer : son poids suffit"],cueEvery:12},
+  levator:{name:"Étirement de l'élévateur de l'omoplate",view:"face",sided:true,
+    entry:s=>`Tourne la tête d'environ 45 degrés vers la ${s.fe}, puis baisse le nez vers ton aisselle ${s.fe}. L'épaule ${s.be} reste basse.`,
+    cues:["Le nez descend vers l'aisselle, le dos reste droit",s=>`Pousse doucement l'épaule ${s.be} vers le sol`,"L'étirement doit rester léger, jamais douloureux","Expire longuement pour relâcher"],cueEvery:12},
+  neckIso:{name:"Isométriques de la nuque",view:"face",
+    entry:"Assis ou debout, tête droite, menton légèrement rentré. Une main contre le front : tu pousses la tête dans la main, sans que la tête bouge. Puis main sur le côté, et derrière la tête.",
+    rhythm:{inn:4,out:6,inTxt:"Relâche, change de côté : front, tempe gauche, tempe droite, arrière du crâne",outTxt:"Pousse la tête dans la main, environ un tiers de ta force, la tête ne bouge pas"}},
+  scapRetract:{name:"Serrage des omoplates (W)",view:"face",
+    entry:"Debout ou assis, coudes pliés à 90 degrés le long du corps, paumes vers l'avant. Tu vas ouvrir les avant-bras et rapprocher les omoplates.",
+    rhythm:{inn:3,out:3,inTxt:"Ouvre les avant-bras en arrière, serre les omoplates vers le bas",outTxt:"Relâche doucement"}},
+  wallAngel:{name:"Ange au mur",view:"face",
+    entry:"Dos contre un mur, pieds à un pas du mur, menton rentré, arrière du crâne contre le mur si possible. Bras en W, dos des mains vers le mur.",
+    rhythm:{inn:4,out:4,inTxt:"Fais glisser les bras vers le haut, en Y, sans décoller le bas du dos",outTxt:"Redescends en W, coudes vers les côtes"}},
+  pecDoor:{name:"Étirement des pectoraux à la porte",view:"profil",sided:true,
+    entry:s=>`Avant-bras ${s.fn} contre l'encadrement d'une porte, coude à hauteur d'épaule. Avance doucement le pied ${s.fn} et tourne un peu le buste vers la ${s.be}.`,
+    cues:["Garde l'épaule basse, loin de l'oreille","Ressens l'étirement devant l'épaule, pas dans l'articulation","Fourmillements dans la main : recule un peu","Respire lentement"],cueEvery:12},
   // ---- gainage doux, inspiré des principes de B. de Gasquet ----
   gqElong:{name:"Auto-grandissement",view:"sol",
     entry:"Assis en tailleur ou sur une chaise, dos droit. Imagine un fil qui tire le sommet du crâne vers le plafond.",
@@ -1489,6 +1518,14 @@ const POSES={
 };
 // Analyse caméra ajoutée aux postures de yoga, Pilates et renforcement les plus fréquentes
 const MORE_RULES={
+  neckChin:{best:1,rules:s=>[ang("Oreille au-dessus de l'épaule",s.fEar,s.fS,s.fH,160,200,"Rentre le menton et ramène l'oreille au-dessus de l'épaule, sans baisser la tête","")]},
+  neckRot:{rules:s=>[level("Épaules immobiles",P.LS,P.RS,0.035,"Garde les épaules basses et à la même hauteur, seule la tête tourne")]},
+  neckSide:{rules:s=>[tilt("Inclinaison de la tête",P.LEar,P.REar,15,55,"Incline un peu plus l'oreille vers l'épaule, en douceur","Diminue un peu l'inclinaison, sans forcer"),level("Épaules basses",P.LS,P.RS,0.04,`Relâche l'épaule ${s.be}, ne la monte pas vers l'oreille`)]},
+  levator:{rules:s=>[level("Épaules basses",P.LS,P.RS,0.04,`Garde l'épaule ${s.be} basse, loin de l'oreille`)]},
+  neckIso:{rules:s=>[tilt("Tête droite",P.LEar,P.REar,0,10,"","Garde la tête droite, elle ne doit pas bouger pendant la poussée")]},
+  shoulderRoll:{rules:s=>[ang("Bras relâchés (gauche)",P.LH,P.LS,P.LE,0,30,"","Laisse les bras pendre le long du corps"),ang("Bras relâchés (droit)",P.RH,P.RS,P.RE,0,30,"","Laisse les bras pendre le long du corps")]},
+  scapRetract:{rules:s=>[ang("Coude gauche à 90°",P.LS,P.LE,P.LW,60,120,"Ouvre un peu le coude, à angle droit","Plie le coude à angle droit"),ang("Coude droit à 90°",P.RS,P.RE,P.RW,60,120,"Ouvre un peu le coude, à angle droit","Plie le coude à angle droit"),level("Épaules basses",P.LS,P.RS,0.035,"Garde les deux épaules basses et à la même hauteur")]},
+  wallAngel:{rules:s=>[level("Épaules à la même hauteur",P.LS,P.RS,0.04,"Monte les deux bras ensemble, épaules à la même hauteur")]},
   chairTwist:{rules:s=>[ang("Genou",s.fH,s.fK,s.fA,85,135,"Remonte un peu","Fléchis davantage les genoux, fesses vers l'arrière")]},
   lungeTwist:{rules:s=>[ang(`Genou avant (${s.fn})`,s.fH,s.fK,s.fA,75,125,"Avance un peu le pied avant, genou au-dessus de la cheville","Fléchis davantage le genou avant")]},
   revTriangle:{rules:s=>[ang(`Jambe avant (${s.fe})`,s.fH,s.fK,s.fA,155,195,"","Tends la jambe avant, sans verrouiller le genou"),ang(`Jambe arrière (${s.be})`,s.bH,s.bK,s.bA,150,195,"","Tends la jambe arrière")]},
@@ -1519,6 +1556,13 @@ const MORE_RULES={
 for(const [k,v] of Object.entries(MORE_RULES))if(POSES[k]&&!POSES[k].rules)Object.assign(POSES[k],v);
 // Consignes selon le niveau (1 débutant, 3 avancé), ajoutées à la mise en place
 const LVN={
+  neckChin:{1:"Fais-le allongé sur le dos, tête posée : glisse l'arrière du crâne sur le sol en rentrant le menton.",3:"Tiens 10 secondes à chaque rentré, sans serrer la mâchoire."},
+  neckRot:{1:"Amplitude réduite : tourne seulement jusqu'à la première gêne.",3:"En fin de rotation, rentre légèrement le menton pour gagner un peu d'amplitude."},
+  neckSide:{1:"Sans la main sur la tête : le poids de la tête suffit."},
+  levator:{1:"Sans la main sur la tête.",3:"Pose la main sur l'arrière du crâne, son seul poids augmente l'étirement."},
+  neckIso:{1:"Pousse très légèrement, un quart de ta force.",3:"Tiens 8 à 10 secondes à chaque poussée."},
+  scapRetract:{3:"Avec une bande élastique entre les mains pour plus de résistance."},
+  wallAngel:{1:"Sans le mur, debout : garde juste le menton rentré.",3:"Arrière du crâne, omoplates et bas du dos restent collés au mur tout le long."},
   chairTwist:{1:"Garde les mains jointes devant la poitrine, sans accrocher le coude.",3:"Ouvre les bras : main basse vers le sol à l'extérieur du pied, main haute vers le ciel."},
   lungeTwist:{1:"Pose le genou arrière au sol.",3:"Ouvre les bras : main basse au sol à l'extérieur du pied, main haute vers le ciel."},
   revTriangle:{1:"Main sur une brique ou haut sur le tibia, pas de raccourci par le dos rond.",3:"Main au sol à l'extérieur du pied avant."},
@@ -1580,6 +1624,18 @@ const NOTES={
 };
 // Transitions spécifiques (sinon : transition générique)
 const FLOW={
+  "shoulderRoll>neckChin":"Laisse les épaules se poser, mets-toi de profil à la caméra, et grandis-toi.",
+  "neckChin>neckRot":"Remets-toi face à la caméra, garde le menton légèrement rentré.",
+  "neckRot>neckSide":s=>`Reviens au centre, regard droit devant, puis laisse doucement l'oreille ${s.fe} descendre vers l'épaule.`,
+  "neckSide>levator":s=>`Remonte la tête lentement, en t'aidant de la main si besoin, puis tourne le nez vers l'aisselle ${s.fe}.`,
+  "pecDoor>gqElong":"Quitte la porte, assieds-toi sur ta chaise ou reste debout, bras relâchés.",
+  "levator>neckSide":s=>`Remonte la tête lentement, reviens au centre, puis laisse l'oreille ${s.fe} descendre vers l'épaule.`,
+  "neckSide>neckIso":"Remonte la tête lentement, en t'aidant de la main si besoin, et pose une main sur le front.",
+  "levator>neckIso":"Remonte la tête lentement, toujours en douceur, et pose une main sur le front.",
+  "neckIso>scapRetract":"Relâche les mains, plie les coudes à angle droit le long du corps.",
+  "scapRetract>wallAngel":"Approche-toi d'un mur et pose le dos contre lui, bras en W.",
+  "wallAngel>pecDoor":s=>`Éloigne-toi du mur et place l'avant-bras ${s.fn} dans l'encadrement d'une porte.`,
+  "scapRetract>pecDoor":s=>`Place l'avant-bras ${s.fn} dans l'encadrement d'une porte, coude à hauteur d'épaule.`,
   "catcow>child":"À l'expiration, recule doucement les fesses vers les talons et allonge les bras devant toi.",
   "catcow>dog":"Depuis quatre pattes, rentre les orteils et soulève doucement le bassin vers le haut et vers l'arrière.",
   "child>dog":"Reviens tranquillement à quatre pattes, rentre les orteils, puis pousse le bassin vers le haut.",
@@ -1647,7 +1703,7 @@ const FLOW={
 // Position de départ de chaque posture, pour guider le passage de l'une à l'autre
 const POSBASE={};
 for(const [b,ks] of Object.entries({
-  debout:"mountain upSalute fold halfLift chair chairTwist lungeTwist revTriangle warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop boundHold splitJump restPlyo highKnees buttKicks ankleHops kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
+  debout:"shoulderRoll neckChin neckRot neckSide levator neckIso scapRetract wallAngel pecDoor mountain upSalute fold halfLift chair chairTwist lungeTwist revTriangle warrior1 warrior2 revWarrior triangle tree crescent sideAngle pyramid eagle warrior3 halfMoon curl heavySquat bulgarian rdl calfStraight calfBent restSet plyoPogo plyoRope slHop boundHold splitJump restPlyo highKnees buttKicks ankleHops kbSwing kbDeadlift kbGoblet kbRow kbPress kbHalo goblet row press revlunge airSquat altLunge jacks jump pogo legSwings ankleMob calfRaise slBalance slRDL wallsit bandpull bandshoulder monster extRot burpee pullup invRow deadHang dips ballFoot",
   fente:"lowlunge lizard",
   accroupi:"malasana",
   genoux:"camel",
@@ -1820,6 +1876,17 @@ const TYPES={
     {k:"rollQuads",hold:75,eq:"rouleau"},{k:"rollGlute",hold:60,eq:"rouleau"},{k:"ballGlute",hold:60,eq:"balle"},
     {k:"rollBack",hold:75,eq:"rouleau"},{k:"ballBack",hold:60,eq:"balle"},{k:"gunUpper",hold:75,eq:"pistolet"},
     {k:"catcow",hold:45,opt:1},{k:"child",hold:60,opt:1},{k:"savasana",hold:120,rest:1}]},
+  cervicales:{name:"Cervicales : soulager la nuque",desc:"Cervicalgie commune : mobilité douce, fléchisseurs profonds du cou, muscles des omoplates et ouverture de la poitrine.",
+    warn:"Ni la douleur ni l'étirement ne doivent dépasser 3 sur 10. Arrête et consulte en cas de traumatisme récent, de douleur qui descend dans le bras avec fourmillements ou faiblesse, de vertiges ou troubles visuels, de fièvre, ou de mal de tête brutal et inhabituel.",items:[
+    {k:"breath",hold:45,opt:1},{k:"shoulderRoll",hold:40},{k:"neckChin",hold:60,core:1},{k:"neckRot",hold:48},
+    {k:"neckSide",hold:30},{k:"levator",hold:30,opt:1},{k:"neckIso",hold:60,core:1},
+    {k:"scapRetract",hold:45,core:1,alt:["wallAngel"]},{k:"bandpull",hold:40,eq:"bande",opt:1},{k:"pecDoor",hold:30,opt:1},
+    {k:"catcow",hold:45},{k:"threadNeedle",hold:30,opt:1},{k:"ytw",hold:45,opt:1},{k:"rollBack",hold:60,eq:"rouleau",opt:1},{k:"ballBack",hold:60,eq:"balle",opt:1},{k:"gunUpper",hold:60,eq:"pistolet",opt:1},
+    {k:"savasana",hold:90,rest:1}]},
+  bureauNuque:{name:"Pause nuque au bureau",desc:"Six minutes debout ou assis, sans tapis : relâcher la nuque et les épaules après des heures d'écran.",
+    warn:"Ni la douleur ni l'étirement ne doivent dépasser 3 sur 10. Une douleur qui descend dans le bras, avec fourmillements ou faiblesse, doit être vue par un médecin.",items:[
+    {k:"shoulderRoll",hold:30},{k:"neckChin",hold:45,core:1},{k:"neckRot",hold:32},{k:"neckSide",hold:25},{k:"levator",hold:25,opt:1},
+    {k:"scapRetract",hold:40,core:1,alt:["wallAngel"]},{k:"pecDoor",hold:25,opt:1},{k:"gqElong",hold:40,rest:1}]},
   reveil:{name:"Réveil en douceur",desc:"Mobiliser tout le corps et s'activer progressivement.",items:[
     {k:"breath",hold:30,opt:1},{k:"catcow",hold:40},{k:"dog",hold:40,core:1},{k:"lowlunge",hold:30,core:1},{k:"plank",hold:20,opt:1},
     {k:"cobra",hold:30},{k:"child",hold:30},{k:"mountain",hold:30},{k:"bandshoulder",hold:40,eq:"bande",opt:1},{k:"jump",hold:40,eq:"corde",opt:1},
@@ -1993,7 +2060,7 @@ const FIGB={
   swimming:{e1:[22,86],w1:[10,88],e2:[21,73],w2:[8,68],k1:[84,84],a1:[104,78],k2:[84,88],a2:[104,89]},
   saw:{n:[60,56],h:[60,46],e1:[46,56],w1:[34,54],e2:[74,56],w2:[86,54]},
 };
-Object.assign(FIG,{heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,ankleHops:FIG.pogo,highKnees:FIG.slBalance,buttKicks:FIG.slBalance,slHop:FIG.slBalance,boundHold:FIG.slBalance,splitJump:FIG.altLunge||FIG.revlunge,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
+Object.assign(FIG,{shoulderRoll:FIG.mountain,neckChin:FIG.mountain,neckRot:FIG.mountain,neckSide:FIG.mountain,levator:FIG.mountain,neckIso:FIG.mountain,scapRetract:FIG.mountain,wallAngel:FIG.bandshoulder,pecDoor:FIG.mountain,heavySquat:FIG.goblet,bulgarian:FIG.revlunge,rdl:{...FIG.kbDeadlift,props:["db:w1"]},calfStraight:FIG.calfRaise,calfBent:FIG.calfRaise,restSet:FIG.mountain,plyoPogo:FIG.pogo,plyoRope:FIG.jump,ankleHops:FIG.pogo,highKnees:FIG.slBalance,buttKicks:FIG.slBalance,slHop:FIG.slBalance,boundHold:FIG.slBalance,splitJump:FIG.altLunge||FIG.revlunge,restPlyo:FIG.mountain,kbGoblet:{...FIG.goblet,props:["kb:w1"]},kbRow:{...FIG.row,props:["kb:w1"]},kbPress:{...FIG.press,props:["kb:w1"]},gqElong:FIG.breath,gqBridge:FIG.bridge,gqChild:FIG.child,
   sphinx:FIG.cobra,puppy:FIG.child,lizard:FIG.lowlunge,malasana:FIG.airSquat,warrior3:FIG.slRDL,sideAngle:FIG.warrior2,pyramid:FIG.fold,eagle:FIG.chair,locust:FIG.superman,boat:FIG.teaser,figure4:FIG.hamstring,crescent:FIG.warrior1,chairTwist:FIG.chair,lungeTwist:FIG.warrior1,revTriangle:FIG.triangle,halfLord:FIG.saw,threadNeedle:FIG.child,dolphin:FIG.dog,halfMoon:FIG.triangle,
   scissors:FIG.slStretch,crissCross:FIG.dlStretch,rollingBall:FIG.teaser,corkscrew:FIG.legsWall,slKick:FIG.cobra,swan:FIG.cobra,legPullFront:FIG.plank,mermaid:FIG.saw,spineTwist:FIG.saw,shoulderBridge:FIG.slBridge,sideLift:FIG.sideKick,
   camel:{h:[76,30],n:[66,40],c:[50,46],e1:[72,60],w1:[78,84],e2:[73,61],w2:[79,85],p:[54,64],k1:[52,90],a1:[76,90],k2:[53,90],a2:[77,90]}});FIGB.gqBridge=FIGB.bridge;
@@ -2142,7 +2209,7 @@ function pickVariants(items,lvl,seed,type,eq=[]){
   return items.map(x=>{if(!x.alt)return x;
     const c=[x.k,...x.alt].filter(k=>POSES[k]&&(!POSES[k].need||eq.includes(POSES[k].need))&&(PMIN[k]||1)<=lvl&&(k===x.k||!used.has(k)));
     const k=c[Math.floor(r()*c.length)];used.add(k);return k===x.k?x:{...x,k,swap:null}})}
-const MAXH={plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
+const MAXH={shoulderRoll:60,neckChin:90,neckRot:90,neckSide:45,levator:45,neckIso:90,scapRetract:60,wallAngel:60,pecDoor:45,plank:60,chair:60,bridge:60,cobra:60,mountain:90,warrior2:90,tree:90,triangle:90,dog:90,lowlunge:120,fold:120,
   jump:60,goblet:60,row:60,press:60,revlunge:60,bandpull:60,monster:60,clam:60,bandshoulder:90,
   rollCalves:120,rollQuads:120,rollGlute:120,rollBack:120,ballFoot:120,ballGlute:120,ballBack:120,gunLegs:150,gunUpper:120,
   legSwings:60,ankleMob:60,calfRaise:75,slBridge:60,sideplank:45,deadbug:60,birddog:60,wallsit:60,pogo:30,slBalance:60,slRDL:60,ytw:60,extRot:60,gqPlankKnees:40,gqQuadLeg:75,chaturanga:20,upDog:45,upSalute:60,halfLift:45,warrior1:90,revWarrior:75,hundred:100,rollUp:90,slStretch:60,dlStretch:60,spineStretch:75,legCircles:75,sideKick:60,swimming:60,teaser:45,saw:75,
@@ -2230,7 +2297,7 @@ for(const b of $("sMqStyle").children)b.onclick=()=>{MQSTYLE=b.dataset.st;store.
 applyMqStyle();
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn){stopSpeech();notify("Voix coupée")}else say("Voix activée",{force:1})};
 
-const ICON={force:"🏔️",plyo:"⚡",kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
+const ICON={force:"🏔️",plyo:"⚡",kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",cervicales:"🦒",bureauNuque:"💻",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
 // Familles de séances : on choisit d'abord l'activité, puis la séance
 const CATS=[
   {k:"yoga",ic:"🧘",name:"Yoga",types:{flow:"Flow (salutations)",hatha:"Doux (hatha)",yin:"Yin (postures longues)",reveil:"Réveil en douceur",soir:"Détente du soir"}},
@@ -2238,7 +2305,7 @@ const CATS=[
   {k:"gainage",ic:"🎯",name:"Gainage",types:{gainage:"Express",gasquet:"Doux, inspiré de Gasquet",pilatesCore:"Pilates gainage profond"}},
   {k:"renfo",ic:"💪",name:"Renforcement",types:{renfo:"Renforcement et gainage",kettlebell:"Kettlebell",calisthenie:"Callisthénie"}},
   {k:"sport",ic:"🏃",name:"Prépa sport",types:{force:"Force coureur (économie)",plyo:"Pliométrie coureur",activation:"Activation avant course",renfoRun:"Renfo coureur et trail",renfoTri:"Renfo triathlète",ski:"Prépa ski de rando",recup:"Récupération course / ski"}},
-  {k:"mobilite",ic:"🌿",name:"Mobilité",types:{mobilite:"Mobilité hanches et dos",equilibre:"Équilibre et ancrage",massage:"Auto-massage et relâchement"}}
+  {k:"mobilite",ic:"🌿",name:"Mobilité",types:{cervicales:"Cervicales (nuque)",bureauNuque:"Pause nuque au bureau",mobilite:"Mobilité hanches et dos",equilibre:"Équilibre et ancrage",massage:"Auto-massage et relâchement"}}
 ];
 for(const t of Object.keys(TYPES))if(!CATS.some(c=>t in c.types))CATS[CATS.length-1].types[t]=TYPES[t].name;
 for(const [k,t] of Object.entries(TYPES))$("sType").add(new Option(t.name,k));
@@ -2284,7 +2351,7 @@ for(const [id,e] of Object.entries(EQUIP)){
 function planPreview(){
   const type=$("sType").value, min=Math.min(60,Math.max(5,+$("sMin").value||20)), TR=+$("sTr").value;
   store.set("sType",type);store.set("sMin",min);store.set("sTr",TR);store.set("sCam",$("sCam").checked?"1":"0");
-  $("sDesc").textContent=TYPES[type].desc;
+  $("sDesc").textContent=TYPES[type].desc+(TYPES[type].warn?" ⚠️ "+TYPES[type].warn:"");
   renderCats();
   for(const c of $("sDur").querySelectorAll("button"))c.classList.toggle("on",+c.dataset.m===min);
   for(const c of $("sTrSeg").children)c.classList.toggle("on",c.dataset.tr===String(TR));
@@ -2296,7 +2363,7 @@ function planPreview(){
   const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
   $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
   const missing=TYPES[type].needAny&&!TYPES[type].needAny.some(x=>myEq.includes(x));
-  $("sDesc").textContent=TYPES[type].desc+(missing?` ⚠️ Coche ${TYPES[type].needAny.length>1?"au moins un de ces outils":"cet outil"} dans le matériel : ${TYPES[type].needAny.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
+  $("sDesc").textContent=TYPES[type].desc+(TYPES[type].warn?" ⚠️ "+TYPES[type].warn:"")+(missing?` ⚠️ Coche ${TYPES[type].needAny.length>1?"au moins un de ces outils":"cet outil"} dans le matériel : ${TYPES[type].needAny.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
   fillPlan($("sPlan"),steps,-1);
   return {type,min,TR,steps,lvl:LVL};
 }
@@ -2596,6 +2663,8 @@ function evalPose(lm,k,side){
     if(r.type==="angle"){const v=sm(key,angle(...r.pts.map(i=>lm[i])));const ok=v>=r.min&&v<=r.max;
       return {r,v,ok,msg:ok?"":((v<r.min?r.low:r.high)||r.low||r.high)}}
     if(r.type==="level"){const d=Math.abs(lm[r.pts[0]].y-lm[r.pts[1]].y);return {r,v:d,ok:d<=r.tol,msg:r.msg}}
+    if(r.type==="tilt"){const a=lm[r.pts[0]],b=lm[r.pts[1]],t=Math.abs(Math.atan2(b.y-a.y,Math.abs(b.x-a.x)*cv.width/cv.height))*180/Math.PI,v=sm(key,t),ok=v>=r.min&&v<=r.max;
+      return {r,v,ok,msg:ok?"":((v<r.min?r.low:r.high)||r.low||r.high)}}
     const a=lm[r.pts[0]],b=lm[r.pts[1]],dx=(b.x-a.x)*cv.width/cv.height,dy=b.y-a.y;
     const dev=sm(key,Math.acos(Math.max(-1,Math.min(1,-dy/(Math.hypot(dx,dy)||1))))*180/Math.PI);
     return {r,v:dev,ok:dev<=r.tol,msg:r.msg};
@@ -2632,7 +2701,7 @@ function renderChecks(ul,ev){
   ul.innerHTML="";if(!ev)return;
   for(const x of ev.results){const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span");
     a.textContent=x.r.label;b.className="v "+(x.missing!==undefined||x.hidden?"mut":x.ok?"ok":"bad");
-    b.textContent=x.missing!==undefined?"hors cadre":x.hidden?"caché, tourne-toi un peu":x.r.type==="angle"?`${Math.round(x.v)}° ${x.ok?"✔":"✘"}`:(x.ok?"✔":"✘");
+    b.textContent=x.missing!==undefined?"hors cadre":x.hidden?"caché, tourne-toi un peu":/angle|tilt/.test(x.r.type)?`${Math.round(x.v)}° ${x.ok?"✔":"✘"}`:(x.ok?"✔":"✘");
     li.append(a,b);ul.append(li)}
 }
 const FREE_ANGLES=[["Genou G",P.LH,P.LK,P.LA],["Genou D",P.RH,P.RK,P.RA],["Hanche G",P.LS,P.LH,P.LK],["Hanche D",P.RS,P.RH,P.RK],
@@ -2712,6 +2781,7 @@ function transitionText(prev,st){
   else{const mv=prev?moveText(prev,st,s):"";
     t=(prev&&prev.side&&st.side&&prev.side!==st.side?`Même enchaînement, côté ${s.fn}. `:"")+(prev?(mv||"Relâche doucement, prends ton temps.")+" ":"")+txt(p.entry,s)}
   t+=note;
+  if(!prev&&TYPES[SES?.type]?.warn)t=TYPES[SES.type].warn+" "+t;
   if(prev&&prev.eq&&POSES[prev.k].need&&prev.eq!==st.eq)t=(EQUIP[prev.eq].drop||`Pose ${EQUIP[prev.eq].take}.`)+" "+t;
   if(SES?.cam&&(p.view!=="sol"||p.rules)&&(!prev||POSES[prev.k].view!==p.view||!POSES[prev.k].rules))t+=p.view==="face"?" Place-toi de face par rapport à l'écran.":" Place-toi de profil par rapport à l'écran.";
   return t;
@@ -2906,12 +2976,12 @@ function tickSession(now,ev,lm){
       if(ev.missing)m="Recule un peu, je ne te vois pas entièrement";
       if(!ev.missing){const b=ev.bad;fn=SES.lastFault===b.r.label?(SES.faultN||0)+1:1;lab=b.r.label;m=b.msg;
         // si le défaut persiste : on précise de combien corriger
-        if(fn>=2){if(b.r.type==="angle"&&b.v!=null){const d=b.v<b.r.min?b.r.min-b.v:b.v-b.r.max;m+=`. Encore environ ${Math.min(60,Math.max(5,Math.round(d/5)*5))} degrés.`}else m+=". Encore un peu."}
+        if(fn>=2){if(/angle|tilt/.test(b.r.type)&&b.v!=null){const d=b.v<b.r.min?b.r.min-b.v:b.v-b.r.max;m+=`. Encore environ ${Math.min(60,Math.max(5,Math.round(d/5)*5))} degrés.`}else m+=". Encore un peu."}
         if(fn>=4)m+=" Prends ton temps, ajuste doucement.";}
       if(say(m)){SES.lastCorr=now;corrected=true;if(lab){SES.faultN=fn;SES.lastFault=lab}}
     }
     else if(ev.allOk&&!SES.badSince&&el>8&&now-SES.lastPraise>25000&&now-SES.lastCorr>8000&&!p.reps){if(say("Très bien, garde cette position."))SES.lastPraise=now}
-    if(ev.bad)cueShown=ev.bad.msg+(ev.bad.r.type==="angle"&&ev.bad.v!=null?` (${Math.round(ev.bad.v)}° → ${ev.bad.v<ev.bad.r.min?ev.bad.r.min:ev.bad.r.max}°)`:"");else if(ev.missing)cueShown=ev.missing.nolm?"Je ne te vois plus : reste dans le cadre":`${nmIs(ev.missing.missing)} hors du cadre`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
+    if(ev.bad)cueShown=ev.bad.msg+(/angle|tilt/.test(ev.bad.r.type)&&ev.bad.v!=null?` (${Math.round(ev.bad.v)}° → ${ev.bad.v<ev.bad.r.min?ev.bad.r.min:ev.bad.r.max}°)`:"");else if(ev.missing)cueShown=ev.missing.nolm?"Je ne te vois plus : reste dans le cadre":`${nmIs(ev.missing.missing)} hors du cadre`;else if(!p.rhythm)cueShown="✔ Bon alignement, respire";
   }
   if(SES.cam&&lm&&p.hops){
     const h=hopTrack(lm,now),x=SES.stats[SES.i];
