@@ -118,7 +118,7 @@ function clipPos(C, n, m) {
 }
 export function render(k, t = 0, w = 480, h = 360, m = null) {
   const { A, B, view } = postures(k);
-  const cl = m && clipOf(k);
+  const cl = m && !POSE3D[k].photo && clipOf(k);
   if (cl) {
     const { C, P, frame } = cl, n = P.length, x = clipPos(C, n, m), i = Math.floor(x) % n, j = C.mode === "loop" ? (i + 1) % n : Math.min(i + 1, n - 1), f = x - Math.floor(x);
     const lift = C.y ? (C.y[i] + (C.y[j] - C.y[i]) * f) * LEG : 0;
@@ -133,3 +133,69 @@ export function renderMorph(from, to, t = 0, w = 480, h = 360) {
   const d0 = [0, 1, 2].map((i) => d1[i] + (d2[i] - d1[i]) * t);
   return draw(t <= 0 ? P.A : t >= 1 ? end : blend(P.A, end, t), d0, t < 0.5 ? POSE3D[from].db : POSE3D[to].db, w, h);
 }
+
+// ---- calage sur une photo : points 3D « monde » de MediaPipe (33 points) → angles du mannequin ----
+// Même principe que tools/mocap/fit.html : on cherche les angles dont les segments (cuisse, tibia, bras…)
+// pointent dans la même direction que ceux de la personne, par descente coordonnée, avec plusieurs départs.
+const FIT_VARS = ["body.bend", "body.tilt", "body.turn", "torso.bend", "torso.tilt", "torso.turn", "head.nod", "head.turn"];
+for (const s of ["l", "r"]) FIT_VARS.push(s + "_leg.raise", s + "_leg.straddle", s + "_leg.turn", s + "_knee.bend", s + "_ankle.bend", s + "_arm.raise", s + "_arm.straddle", s + "_arm.turn", s + "_elbow.bend");
+const FIT_W = { spine: 3, head: 0.6, hips: 2, sh: 1.5, lth: 2, rth: 2, lsh: 2, rsh: 2, lft: 0.6, rft: 0.6, lua: 1.2, rua: 1.2, lfa: 1, rfa: 1 };
+// bornes anatomiques (degrés) : l'optimisation ne sort pas de ces plages
+const FIT_LIM = { "torso.bend": [-45, 95], "torso.tilt": [-45, 45], "torso.turn": [-70, 70], "head.nod": [-50, 50], "head.turn": [-80, 80] };
+for (const s of ["l", "r"]) Object.assign(FIT_LIM, { [s + "_leg.raise"]: [-60, 170], [s + "_leg.straddle"]: [-30, 95], [s + "_leg.turn"]: [-70, 90], [s + "_knee.bend"]: [0, 160], [s + "_ankle.bend"]: [-60, 60],
+  [s + "_arm.raise"]: [-120, 190], [s + "_arm.straddle"]: [-40, 180], [s + "_arm.turn"]: [-90, 90], [s + "_elbow.bend"]: [0, 160] });
+const fget = (k) => { const [o, p] = k.split("."); return fig[o][p]; }, fset = (k, v) => { const [o, p] = k.split("."); fig[o][p] = v; };
+const fP = (j, x = 0) => fig[j].point(x, 0, 0), fd = (a, b) => b.clone().sub(a).normalize();
+function fitDirs() {
+  fig.updateMatrixWorld(true); const m = {};
+  m.spine = fd(fP("pelvis"), fP("neck")); m.head = fd(fP("neck"), fig.head.point(0, 3, 0)); m.hips = fd(fP("r_leg"), fP("l_leg")); m.sh = fd(fP("r_arm"), fP("l_arm"));
+  for (const s of ["l", "r"]) { m[s + "th"] = fd(fP(s + "_leg"), fP(s + "_knee")); m[s + "sh"] = fd(fP(s + "_knee"), fP(s + "_ankle")); m[s + "ft"] = fd(fP(s + "_ankle"), fP(s + "_ankle", 5));
+    m[s + "ua"] = fd(fP(s + "_arm"), fP(s + "_elbow")); m[s + "fa"] = fd(fP(s + "_elbow"), fP(s + "_wrist")); }
+  return m;
+}
+export function fitWorld(lm) {
+  // repère de la caméra (x vers la droite de l'image, y vers le haut, z vers la caméra) → repère du mannequin
+  // la caméra de la photo est placée comme celle de la vue « profil » : le mannequin s'affiche comme sur la photo
+  const U = new THREE.Vector3(0, 1, 0), F = new THREE.Vector3(DIRS.side[0], 0, DIRS.side[2]).normalize(), L = new THREE.Vector3().crossVectors(U, F);
+  const W = (i) => { const q = lm[i]; return new THREE.Vector3().addScaledVector(L, q.x).addScaledVector(U, -q.y).addScaledVector(F, -q.z); };
+  const mid = (a, b) => W(a).add(W(b)).multiplyScalar(0.5), sg = (a, b) => b.clone().sub(a).normalize();
+  // confiance de chaque segment (points peu visibles : moins de poids)
+  const vis = (...ii) => Math.max(0.15, Math.min(...ii.map((i) => lm[i].visibility ?? 1)));
+  const CW = { spine: vis(11, 12, 23, 24), head: vis(7, 8, 11, 12), hips: vis(23, 24), sh: vis(11, 12) };
+  for (const [s, o] of [["l", 0], ["r", 1]]) Object.assign(CW, { [s + "th"]: vis(23 + o, 25 + o), [s + "sh"]: vis(25 + o, 27 + o), [s + "ft"]: vis(27 + o, 31 + o), [s + "ua"]: vis(11 + o, 13 + o), [s + "fa"]: vis(13 + o, 15 + o) });
+  const t = { spine: sg(mid(23, 24), mid(11, 12)), head: sg(mid(11, 12), mid(7, 8)), hips: sg(W(24), W(23)), sh: sg(W(12), W(11)) };
+  for (const [s, o] of [["l", 0], ["r", 1]]) { t[s + "th"] = sg(W(23 + o), W(25 + o)); t[s + "sh"] = sg(W(25 + o), W(27 + o)); t[s + "ft"] = sg(W(27 + o), W(31 + o));
+    t[s + "ua"] = sg(W(11 + o), W(13 + o)); t[s + "fa"] = sg(W(13 + o), W(15 + o)); }
+  const D0 = JSON.parse(JSON.stringify(DEF));
+  const loss = (x) => { fig.posture = D0; for (let i = 0; i < FIT_VARS.length; i++) fset(FIT_VARS[i], x[i]); const m = fitDirs(); let e = 0;
+    for (const k in FIT_W) e += FIT_W[k] * CW[k] * (1 - m[k].dot(t[k]));
+    for (let i = 0; i < FIT_VARS.length; i++) { const k = FIT_VARS[i]; if (k.endsWith("turn") && i !== 2) e += 2e-5 * x[i] * x[i]; else if (/elbow|knee|ankle/.test(k)) e += 3e-6 * x[i] * x[i]; }
+    return e; };
+  const LIM = FIT_VARS.map((k) => FIT_LIM[k] || [-1e9, 1e9]);
+  const descend = (x, steps, only = null) => { let e = loss(x); for (const st of steps) { let imp = true, it = 0; while (imp && it++ < 12) { imp = false;
+    for (let i = 0; i < x.length; i++) { if (only && !only.includes(i)) continue; for (const s of [1, -1]) { const y = x.slice(); y[i] += s * st; if (y[i] < LIM[i][0] || y[i] > LIM[i][1]) continue; const ey = loss(y); if (ey < e - 1e-7) { e = ey; x = y; imp = true; break; } } } } } return { x, e }; };
+  fig.posture = D0; const base = FIT_VARS.map(fget);
+  let best = null;
+  for (const turn of [0, 90, 180, -90]) for (const bend of [0, 85]) for (const tilt of [0, 80, -80]) {
+    if (bend && tilt) continue;
+    const x = base.slice(); x[2] = turn; x[0] = bend; x[1] = tilt;
+    const r = descend(x, [24, 12, 6]); if (!best || r.e < best.e) best = r; }
+  // chaque membre : plusieurs départs (bras levés, écartés, jambe fléchie…), on garde ce qui améliore
+  const ix = (n) => FIT_VARS.indexOf(n);
+  for (const s of ["l", "r"]) {
+    const arm = [ix(s + "_arm.raise"), ix(s + "_arm.straddle"), ix(s + "_arm.turn"), ix(s + "_elbow.bend")];
+    for (const [ra, st] of [[170, 0], [90, 0], [0, 80], [-40, 0], [60, 60], [120, 30]]) { const x = best.x.slice(); x[arm[0]] = ra; x[arm[1]] = st; x[arm[2]] = 0; x[arm[3]] = 5; const r = descend(x, [12, 6], arm); if (r.e < best.e) best = r; }
+    const leg = [ix(s + "_leg.raise"), ix(s + "_leg.straddle"), ix(s + "_leg.turn"), ix(s + "_knee.bend")];
+    for (const [ra, st, kn] of [[0, 0, 0], [90, 0, 90], [90, 0, 0], [-30, 0, 0], [30, 60, 120], [140, 0, 140]]) { const x = best.x.slice(); x[leg[0]] = ra; x[leg[1]] = st; x[leg[2]] = 0; x[leg[3]] = kn; const r = descend(x, [12, 6], leg); if (r.e < best.e) best = r; }
+  }
+  best = descend(best.x, [6, 3, 1]);
+  // on garde les angles qui s'écartent de la position neutre ; l'orientation (body.turn) est laissée à la vue choisie
+  fig.posture = D0; const j = {};
+  FIT_VARS.forEach((k, i) => { const v = Math.round(best.x[i]), d = Math.round(fget(k)); if (i === 2 || Math.abs(v - d) >= 2) j[k] = v; });
+  fig.postureString = JSON.stringify(DEF);
+  return { j, err: +best.e.toFixed(3), turn: Math.round(best.x[2]) };
+}
+// remplace la posture d'une clé (atelier photo, réglages enregistrés sur l'appareil)
+const ORIG = {};
+export function setPose(k, j, view) { if (!(k in ORIG)) ORIG[k] = POSE3D[k] || null; POSE3D[k] = { ...(POSE3D[k] || {}), j, photo: true, ...(view ? { view } : {}) }; delete cache[k]; }
+export function resetPose(k) { if (k in ORIG) { if (ORIG[k]) POSE3D[k] = ORIG[k]; else delete POSE3D[k]; delete ORIG[k]; delete cache[k]; } }

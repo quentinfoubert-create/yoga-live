@@ -577,6 +577,11 @@
   .ttfslot.on>.ttfmis{display:flex}
   .ttfmis button{font:inherit;font-size:var(--fs-xs);padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a3a3f);background:transparent;color:var(--mut);cursor:pointer}
   .ttfmis button.on{background:var(--acc,#f2a541);color:#1a1004;border-color:transparent}
+  .fitbox{margin-top:16px;border:1px solid var(--line2);border-radius:var(--r-md);padding:10px 14px}
+  .fitbox summary{cursor:pointer;font-weight:700}
+  .fitbox button{margin:6px 6px 0 0}
+  .fitrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .fitrow canvas{width:100%;height:auto;border-radius:10px;background:#e9eef0}
   .vcap{display:block;margin-top:8px;font-size:var(--fs-xs);color:var(--mut);text-align:center}
 
   /* Silhouettes */
@@ -935,6 +940,18 @@
       </div>
       <ul id="fChecks" style="margin-top:10px"></ul>
       <p id="fTip" class="desc mut"></p>
+      <details id="fit" class="fitbox">
+        <summary>📷 Caler le mannequin sur une photo</summary>
+        <p class="desc mut">Photo de quelqu'un dans la posture choisie ci-dessus : corps entier visible, de profil de préférence, sans membre caché. Le mannequin se cale sur son squelette et tu valides si le résultat te convient. La photo reste sur ton appareil.</p>
+        <input type="file" id="fitFile" accept="image/*" hidden>
+        <button type="button" id="fitPick">Choisir ou prendre une photo…</button>
+        <button type="button" id="fitReset" hidden>Revenir au mannequin d'origine</button>
+        <div id="fitOut" hidden>
+          <div class="fitrow"><canvas id="fitImg" width="480" height="360"></canvas><canvas id="fitMq" class="mqfit" width="480" height="360"></canvas></div>
+          <p id="fitMsg" class="desc"></p>
+          <div class="fitbtns"><button type="button" id="fitOk" class="primary">Utiliser pour cette posture</button><button type="button" id="fitCopy">Copier le code</button></div>
+        </div>
+      </details>
     </section>
   </aside>
 </main>
@@ -2116,7 +2133,7 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
   for(let i=0;i<70;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";e.style.background=C[i%C.length];
     e.style.setProperty("--dx",(Math.random()*30-15)+"vw");e.style.setProperty("--r",(Math.random()*900-450)+"deg");e.style.animationDelay=(Math.random()*0.6)+"s";box.append(e)}
   document.body.append(box);setTimeout(()=>box.remove(),3600)}
-setTimeout(()=>{import("./mq3d.js").then(async m=>{await m.ready;MQ=m;applyMqStyle();cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(e=>console.warn("Mannequin 3D indisponible :",e))},500);
+setTimeout(()=>{import("./mq3d.js").then(async m=>{await m.ready;MQ=m;applyPoseOv();applyMqStyle();cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(e=>console.warn("Mannequin 3D indisponible :",e))},500);
 // ---- Corps 3D réaliste : TalktoFit 3D Exercises (MIT, github.com/cihataykas/talktofit-3d-exercises) ----
 const TTFMAP={"neckChin":"seated-chin-tuck-neck-retraction","neckSide":"seated-lateral-neck-flexion-hold","shoulderRoll":"seated-shoulder-rolls-scapular-retraction","catcow":"cat-camel","birddog":"bird-dog","deadbug":"dead-bug","hollow":"hollow-body-hold","superman":"supermans","plank":"hand-plank","sideplank":"elbow-side-plank","bridge":"glute-bridge","slBridge":"single-leg-glute-bridge","jacks":"jumping-jack","airSquat":"bodyweight-squat","kbGoblet":"kettlebell-goblet-squat","goblet":"dumbbell-goblet-squat","kbSwing":"kettlebell-swing","kbHalo":"kettlebell-halo","pogo":"pogo-hops","plyoPogo":"pogo-hops","slHop":"single-leg-hop","wallsit":"wall-sit","pushup":"push-up","calfRaise":"eccentric-calf-lowers","slBalance":"single-leg-balance","legSwings":"leg-swings-front-to-back","revlunge":"dumbbell-reverse-lunge","altLunge":"forward-lunge","jump":"jump-rope","plyoRope":"jump-rope"};
 const TTF_FR={"Arms stop too early":"Bras qui s'arrêtent trop tôt","Back knee stays too high":"Genou arrière trop haut","Back leaves the wall":"Dos qui quitte le mur","Back moves only a little":"Dos qui bouge à peine","Back rounds":"Dos rond","Body rocks forward":"Corps qui bascule en avant","Chest falls forward":"Buste qui tombe en avant","Chest rolls forward":"Buste qui roule en avant","Chin is pulled to the chest":"Menton collé à la poitrine","Going up too far":"Monter trop haut","Head drops forward":"Tête qui tombe en avant","Head is thrown back":"Tête rejetée en arrière","Heels come off the floor":"Talons qui décollent","Heels sink only half of the way":"Talons qui ne descendent qu'à moitié","Hip drops to the side":"Hanche qui s'affaisse sur le côté","Hips are too high":"Bassin trop haut","Hips drop":"Bassin qui tombe","Hips roll open":"Bassin qui s'ouvre","Hips sag":"Bassin qui s'affaisse","Hips stop too low":"Bassin pas assez haut","Knee caves in":"Genou qui rentre","Knees cave in":"Genoux qui rentrent","Landing on stiff legs":"Réception jambes raides","Lower back arches":"Bas du dos creusé","Lower back lifts off the floor":"Bas du dos qui décolle du sol","Movement is too small":"Mouvement trop petit","Only half of the way down":"Descente à moitié seulement","Rushing the reps":"Répétitions trop rapides","Shoulders lift":"Épaules qui montent","Sitting too high":"Assis trop haut","Squatting instead of hinging":"Squatter au lieu de plier les hanches","Torso tips over the front leg":"Buste qui bascule sur la jambe avant","Upper back slouches":"Haut du dos avachi"};
@@ -2150,8 +2167,9 @@ function ttfSync(vis){
   const R=POSES[k]?.rhythm;if(R&&ttfP.frames)ttfP.speed=Math.max(0.3,Math.min(2.5,ttfP.frames/ttfP.fps/(R.inn+R.out)));else ttfP.speed=1;
   if(!ttfP.playing&&!RM)ttfP.play();
 }
+function poseOv(){try{return JSON.parse(localStorage.getItem("poseOv")||"{}")}catch{return {}}}
 function mediaHTML(k,side){
-  const v=VIDS[k];
+  const v=poseOv()[k]?null:VIDS[k]; // une posture calée sur photo passe avant la vidéo
   if(!v&&useTTF(k))return `<div class="ttfslot" data-k="${k}" data-side="${side||""}">${MQ&&MQ.has(k)?`<canvas class="mq" width="480" height="360" data-k="${k}" data-side="${side||""}" aria-label="Mannequin 3D"></canvas>`:""}<div class="ttfmis"></div></div><span class="vcap">Corps 3D TalktoFit · fais-le pivoter du doigt</span>`;
   if(!v&&MQ&&MQ.has(k))return `<canvas class="mq" width="480" height="360" data-k="${k}" data-side="${side||""}" aria-label="Mannequin 3D"></canvas><span class="vcap">Fais pivoter le mannequin du doigt</span>`;
   if(!v)return figSVG(k,side,"anim");
@@ -2445,7 +2463,46 @@ const fUpd=()=>{const p=POSES[$("fPose").value];$("fSideL").hidden=!(p&&p.sided)
   $("fFig").innerHTML=p?mediaHTML($("fPose").value,p.sided?$("fSide").value:null):"";kick($("fFig"));$("fFig").hidden=!p;
   $("fTip").textContent=p?`${p.view==="face"?"Place-toi de face.":"Place-toi de profil."} ${txt(p.entry,S($("fSide").value))}`:"Affiche les angles des principales articulations.";
   store.set("fPose",$("fPose").value);store.set("fSide",$("fSide").value);fHold=null;fBest=0;resetSmooth()};
-$("fPose").onchange=fUpd;$("fSide").onchange=fUpd;
+$("fPose").onchange=()=>{fUpd();fitUi()};$("fSide").onchange=fUpd;
+// ---- Atelier photo : caler le mannequin 3D sur la photo d'une posture (MediaPipe + mq3d.fitWorld) ----
+let imgLm=null,fitRes=null;
+function applyPoseOv(){if(!MQ)return;for(const [k,o] of Object.entries(poseOv()))MQ.setPose(k,o.j,o.view)}
+function fitUi(){$("fitReset").hidden=!poseOv()[$("fPose").value];$("fitOut").hidden=true;fitRes=null}
+async function imgLandmarker(){
+  if(imgLm)return imgLm;
+  const {PoseLandmarker,FilesetResolver}=await import(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/vision_bundle.mjs`);
+  const fs=await FilesetResolver.forVisionTasks(`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}/wasm`);
+  const o=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",delegate:d},runningMode:"IMAGE",numPoses:1});
+  try{imgLm=await PoseLandmarker.createFromOptions(fs,o("GPU"))}catch{imgLm=await PoseLandmarker.createFromOptions(fs,o("CPU"))}
+  return imgLm;
+}
+$("fitPick").onclick=()=>$("fitFile").click();
+$("fitFile").onchange=async()=>{
+  const f=$("fitFile").files[0];$("fitFile").value="";if(!f)return;
+  const k=$("fPose").value;$("fitOut").hidden=false;$("fitMsg").textContent="Analyse de la photo…";$("fitOk").disabled=true;
+  try{
+    const bmp=await createImageBitmap(f,{imageOrientation:"from-image"});
+    const c=$("fitImg"),sc=Math.min(960/bmp.width,960/bmp.height,1);c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    const g=c.getContext("2d");g.drawImage(bmp,0,0,c.width,c.height);
+    const lmk=await imgLandmarker(),r=lmk.detect(c);
+    if(!r.worldLandmarks?.length){$("fitMsg").textContent="Je ne trouve personne sur cette photo : corps entier visible, bien éclairé.";return}
+    const L=r.landmarks[0];g.strokeStyle="#f2a541";g.lineWidth=Math.max(2,c.width/180);
+    for(const [a,b] of EDGES){g.beginPath();g.moveTo(L[a].x*c.width,L[a].y*c.height);g.lineTo(L[b].x*c.width,L[b].y*c.height);g.stroke()}
+    if(!MQ){$("fitMsg").textContent="Le mannequin 3D n'est pas encore chargé, réessaie dans un instant.";return}
+    await new Promise(ok=>setTimeout(ok,30));
+    fitRes={k,...MQ.fitWorld(r.worldLandmarks[0])};
+    MQ.setPose("__fit",fitRes.j,"side");const m=$("fitMq");m.getContext("2d").drawImage(MQ.render("__fit",0,m.width,m.height),0,0);
+    const hid=[13,14,15,16,25,26,27,28].filter(i=>(r.worldLandmarks[0][i].visibility??1)<0.5).map(i=>NAMES[i]);
+    $("fitMsg").textContent=(fitRes.err<0.35?"Bon calage.":fitRes.err<0.9?"Calage correct, vérifie les bras et les jambes.":"Calage douteux : un membre est peut-être caché ou mal vu.")+(hid.length?` Peu visibles : ${hid.join(", ")}.`:"")+" Compare avec la photo avant de valider.";
+    $("fitOk").disabled=false;
+  }catch(e){$("fitMsg").textContent="Analyse impossible : "+(e.message||e)}
+};
+$("fitOk").onclick=()=>{if(!fitRes)return;const {k,j}=fitRes,ov=poseOv();ov[k]={j,view:"side"};store.set("poseOv",JSON.stringify(ov));
+  MQ.setPose(k,j,"side");mqDirty=true;cardFigKey="";fUpd();fitUi();notify("Mannequin mis à jour pour « "+POSES[k].name+" » (sur cet appareil)")};
+$("fitCopy").onclick=()=>{if(!fitRes)return;const t=`  ${fitRes.k}: ${JSON.stringify({view:"side",j:fitRes.j})},`;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>notify("Code copié : envoie-le moi pour l'intégrer à l'appli pour tout le monde")).catch(()=>prompt("Copie ce code :",t))};
+$("fitReset").onclick=()=>{const k=$("fPose").value,ov=poseOv();delete ov[k];store.set("poseOv",JSON.stringify(ov));MQ.resetPose(k);mqDirty=true;cardFigKey="";fUpd();fitUi();notify("Mannequin d'origine rétabli")};
+fitUi();
 
 function setLive(on){document.body.classList.toggle("live",!!on)}
 function showSection(id){for(const s of ["plan","setup","run","done","free"]) $(s).hidden=s!==id}
