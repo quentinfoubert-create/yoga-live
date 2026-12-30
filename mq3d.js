@@ -195,6 +195,16 @@ export function fitWorld(lm) {
   fig.postureString = JSON.stringify(DEF);
   return { j, err: +best.e.toFixed(3), turn: Math.round(best.x[2]) };
 }
+// ressemblance de deux jeux d'angles (orientation globale ignorée) : moyenne des cosinus entre segments, 1 = identiques
+export function poseSim(ja, jb) {
+  const dirs = (j) => { fig.postureString = JSON.stringify(DEF); setJoints(j); fig.body.turn = 0; return fitDirs(); };
+  const a = dirs(ja), b = dirs(jb); let s = 0, n = 0;
+  for (const k of ["spine", "lth", "rth", "lsh", "rsh", "lua", "rua", "lfa", "rfa"]) { s += a[k].dot(b[k]); n++; }
+  fig.postureString = JSON.stringify(DEF); return s / n;
+}
+export const poseOf = (k) => POSE3D[k];
+// orientation de la caméra de chaque vue autour de la verticale (degrés)
+export const viewYaw = (v) => { const d = DIRS[v] || DIRS.side; return (Math.atan2(d[0], d[2]) * 180) / Math.PI; };
 // remplace la posture d'une clé (atelier photo, réglages enregistrés sur l'appareil)
 const ORIG = {};
 export function setPose(k, j, view) { if (!(k in ORIG)) ORIG[k] = POSE3D[k] || null; POSE3D[k] = { ...(POSE3D[k] || {}), j, photo: true, ...(view ? { view } : {}) }; delete cache[k]; }

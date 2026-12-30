@@ -1,5 +1,6 @@
 // Postures du mannequin 3D (angles en degrés, voir le guide de mannequin.js).
 // j = position principale ; b = seconde position pour les exercices en mouvement (l'animation va de j à b) ;
+// photo: 1 = calée sur une photo (atelier photo, angles seulement, aucune image conservée).
 // view = side (profil), front (face) ou three (trois-quarts). Côté « gauche » = membre l_ ; le côté droit est obtenu en miroir.
 const STAND = { "l_leg.raise": 0, "r_leg.raise": 0, "l_knee.bend": 0, "r_knee.bend": 0, "l_ankle.bend": 0, "r_ankle.bend": 0, "torso.bend": 0 };
 const QUAD = { "body.bend": 90, "l_leg.raise": 90, "r_leg.raise": 90, "l_knee.bend": 90, "r_knee.bend": 90, "l_arm.raise": 90, "r_arm.raise": 90, "head.nod": -25 };
@@ -22,7 +23,7 @@ export const POSE3D = {
   mountainCl: { j: { ...PLANK, "l_leg.raise": 95, "l_knee.bend": 110 }, b: { "l_leg.raise": 0, "l_knee.bend": 0, "r_leg.raise": 95, "r_knee.bend": 110 } },
   catcow: { j: { ...QUAD, "torso.bend": -18, "head.nod": -40 }, b: { "torso.bend": 22, "head.nod": 20 } },
   birddog: { view: "three", j: { ...QUAD, "l_arm.raise": 180, "r_leg.raise": 0, "r_knee.bend": 0 }, b: { "l_arm.raise": 90, "r_arm.raise": 180, "r_leg.raise": 90, "r_knee.bend": 90, "l_leg.raise": 0, "l_knee.bend": 0 } },
-  child: { j: { "l_leg.raise": 95, "r_leg.raise": 95, "l_knee.bend": 172, "r_knee.bend": 172, "l_ankle.bend": -60, "r_ankle.bend": -60, "torso.bend": 95, "l_arm.raise": 175, "r_arm.raise": 175, "head.nod": 10 } },
+  child: { view: "side", photo: 1, j: {"body.bend": -24, "body.tilt": 8, "body.turn": 79, "torso.bend": 86, "torso.tilt": -3, "torso.turn": -12, "head.nod": 50, "head.turn": -21, "l_leg.raise": 75, "l_leg.turn": -14, "l_knee.bend": 132, "l_ankle.bend": -60, "l_arm.raise": 176, "l_arm.straddle": 178, "l_elbow.bend": 5, "r_leg.raise": 76, "r_leg.straddle": -14, "r_leg.turn": 15, "r_knee.bend": 140, "r_ankle.bend": -49, "r_arm.raise": 183, "r_arm.straddle": 172, "r_arm.turn": -8} },
   cobra: { j: { ...PRONE, "torso.bend": -35, "l_arm.raise": 60, "r_arm.raise": 60, "l_elbow.bend": 40, "r_elbow.bend": 40, "head.nod": -15, "l_ankle.bend": 60, "r_ankle.bend": 60 } },
   superman: { j: { ...PRONE, "torso.bend": -15, "l_arm.raise": 170, "r_arm.raise": 170, "l_leg.raise": -15, "r_leg.raise": -15, "l_ankle.bend": 60, "r_ankle.bend": 60 }, b: { "torso.bend": 0, "l_leg.raise": 0, "r_leg.raise": 0 } },
   savasana: { j: { ...SUPINE, "l_arm.straddle": 20, "r_arm.straddle": 20, "l_ankle.bend": -30, "r_ankle.bend": -30 } },
@@ -30,7 +31,7 @@ export const POSE3D = {
   slBridge: { j: { "body.bend": -118, "l_knee.bend": 105, "l_ankle.bend": 20, "r_leg.raise": 28, "l_arm.raise": -28, "r_arm.raise": -28, "head.nod": 30 },
 },
   deadbug: { j: { ...SUPINE, "l_arm.raise": 90, "r_arm.raise": 90, "l_leg.raise": 90, "r_leg.raise": 90, "l_knee.bend": 90, "r_knee.bend": 90 }, b: { "l_arm.raise": 180, "r_leg.raise": 20, "r_knee.bend": 0 } },
-  hamstring: { j: { ...SUPINE, "l_leg.raise": 85, "l_arm.raise": 75, "r_arm.raise": 75, "l_elbow.bend": 30, "r_elbow.bend": 30 } },
+  hamstring: { view: "side", photo: 1, j: {"body.bend": 43, "body.tilt": 176, "body.turn": 131, "torso.bend": 56, "torso.tilt": -19, "torso.turn": -15, "head.nod": -17, "head.turn": 7, "l_leg.raise": -46, "l_leg.straddle": 22, "l_leg.turn": -11, "l_knee.bend": 2, "l_ankle.bend": -20, "l_arm.raise": 52, "l_arm.turn": -45, "l_elbow.bend": 32, "r_leg.raise": 43, "r_leg.straddle": 34, "r_leg.turn": 2, "r_knee.bend": 9, "r_ankle.bend": -32, "r_arm.raise": 42, "r_arm.straddle": 4, "r_arm.turn": -3, "r_elbow.bend": 37} },
   twist: { j: { ...SUPINE, "l_leg.raise": 90, "l_knee.bend": 90, "l_leg.straddle": -60, "l_arm.straddle": 85, "r_arm.straddle": 85, "head.turn": 40 } },
   fold: { j: { "torso.bend": 105, "l_knee.bend": 15, "r_knee.bend": 15, "l_arm.raise": 100, "r_arm.raise": 100, "head.nod": 20 } },
   breath: { view: "front", j: { "l_leg.raise": 90, "r_leg.raise": 90, "l_leg.straddle": 40, "r_leg.straddle": 40, "l_leg.turn": 60, "r_leg.turn": 60, "l_knee.bend": 145, "r_knee.bend": 145, "l_arm.raise": 30, "r_arm.raise": 30, "l_elbow.bend": 40, "r_elbow.bend": 40 } },
@@ -38,7 +39,7 @@ export const POSE3D = {
   jacks: { view: "front", j: { "l_arm.straddle": 160, "r_arm.straddle": 160, "l_leg.straddle": 22, "r_leg.straddle": 22 }, b: { "l_arm.straddle": 6, "r_arm.straddle": 6, "l_leg.straddle": 0, "r_leg.straddle": 0 } },
   press: { db: "hands", view: "front", j: { "l_arm.straddle": 170, "r_arm.straddle": 170 }, b: { "l_arm.straddle": 80, "r_arm.straddle": 80, "l_arm.turn": -90, "r_arm.turn": -90, "l_elbow.bend": 120, "r_elbow.bend": 120 } },
   altLunge: { j: { "l_leg.raise": 90, "l_knee.bend": 90, "r_leg.raise": -25, "r_knee.bend": 100 }, b: { ...STAND } },
-  warrior2: { view: "front", j: { "l_leg.straddle": 48, "l_leg.turn": 90, "l_knee.bend": 95, "l_ankle.turn": 0, "r_leg.straddle": 38, "l_arm.straddle": 88, "r_arm.straddle": 88, "head.turn": 70 } },
+  warrior2: { view: "side", photo: 1, j: {"body.bend": 4, "body.tilt": -33, "body.turn": -6, "torso.bend": 53, "torso.tilt": 3, "torso.turn": 20, "head.nod": 50, "head.turn": 4, "l_leg.raise": 35, "l_leg.straddle": 58, "l_leg.turn": 4, "l_knee.bend": 81, "l_ankle.bend": -13, "l_arm.raise": 61, "l_arm.straddle": 66, "l_elbow.bend": 27, "r_leg.raise": -16, "r_leg.straddle": 53, "r_leg.turn": -15, "r_knee.bend": 23, "r_ankle.bend": 19, "r_arm.raise": -79, "r_arm.straddle": 107, "r_arm.turn": -3, "r_elbow.bend": 8} },
   tree: { view: "front", j: { "r_leg.raise": 25, "r_leg.straddle": 55, "r_leg.turn": 70, "r_knee.bend": 140, "l_arm.raise": 45, "r_arm.raise": 45, "l_arm.straddle": -10, "r_arm.straddle": -10, "l_elbow.bend": 115, "r_elbow.bend": 115 } },
   triangle: { view: "front", j: { "l_leg.straddle": 35, "r_leg.straddle": 35, "l_leg.turn": 80, "torso.tilt": 60, "l_arm.straddle": 95, "r_arm.straddle": 95, "head.turn": 60 } },
   lowlunge: { j: { "l_leg.raise": 95, "l_knee.bend": 95, "r_leg.raise": -40, "r_knee.bend": 70, "r_ankle.bend": 40, "l_arm.raise": 170, "r_arm.raise": 170, "torso.bend": -8 } },
@@ -54,7 +55,7 @@ export const POSE3D = {
   upSalute: { j: { "l_arm.raise": 172, "r_arm.raise": 172, "torso.bend": -8, "head.nod": -15 } },
   halfLift: { j: { "torso.bend": 72, "l_arm.raise": 75, "r_arm.raise": 75, "l_knee.bend": 10, "r_knee.bend": 10, "head.nod": -35 } },
   chaturanga: { j: { ...PLANK, "body.bend": 88, "l_arm.raise": 20, "r_arm.raise": 20, "l_elbow.bend": 95, "r_elbow.bend": 95 } },
-  upDog: { j: { ...PRONE, "torso.bend": -55, "l_arm.raise": 80, "r_arm.raise": 80, "head.nod": -20, "l_ankle.bend": 60, "r_ankle.bend": 60 } },
+  upDog: { view: "side", photo: 1, j: {"body.bend": -25, "body.tilt": -6, "body.turn": 93, "torso.bend": 6, "torso.tilt": -12, "torso.turn": 5, "head.nod": -45, "head.turn": -2, "l_leg.raise": -53, "l_leg.straddle": 11, "l_leg.turn": -7, "l_knee.bend": 21, "l_ankle.bend": -60, "l_arm.raise": 19, "l_arm.straddle": -2, "l_arm.turn": 4, "l_elbow.bend": 18, "r_leg.raise": -60, "r_leg.straddle": -22, "r_leg.turn": 61, "r_knee.bend": 5, "r_ankle.bend": -57, "r_arm.raise": 18, "r_arm.straddle": 11, "r_arm.turn": -10, "r_elbow.bend": 13} },
   warrior1: { j: { "l_leg.raise": 85, "l_knee.bend": 90, "r_leg.raise": -38, "r_ankle.bend": 25, "l_arm.raise": 175, "r_arm.raise": 175 } },
   revWarrior: { view: "front", j: { "l_leg.straddle": 48, "l_leg.turn": 90, "l_knee.bend": 95, "r_leg.straddle": 38, "torso.tilt": -28, "l_arm.straddle": 165, "r_arm.straddle": 25, "head.turn": 30 } },
   seatedFold: { j: { "l_leg.raise": 90, "r_leg.raise": 90, "torso.bend": 60, "l_arm.raise": 120, "r_arm.raise": 120, "head.nod": 10 } },
@@ -85,7 +86,7 @@ export const POSE3D = {
   puppy: { j: { ...QUAD, "torso.bend": 30, "l_arm.raise": 170, "r_arm.raise": 170, "head.nod": 0, "l_ankle.bend": -40, "r_ankle.bend": -40 } },
   lizard: { j: { "l_leg.raise": 115, "l_knee.bend": 115, "r_leg.raise": -40, "r_knee.bend": 70, "r_ankle.bend": 40, "torso.bend": 50, "l_arm.raise": 50, "r_arm.raise": 50, "head.nod": -20 } },
   warrior3: { j: { "torso.bend": 88, "r_leg.raise": -88, "l_knee.bend": 5, "l_arm.raise": 175, "r_arm.raise": 175, "head.nod": -40 } },
-  sideAngle: { view: "front", j: { "l_leg.straddle": 48, "l_leg.turn": 90, "l_knee.bend": 95, "l_ankle.turn": 0, "r_leg.straddle": 38, "torso.tilt": 45, "l_arm.straddle": 10, "r_arm.straddle": 150, "head.turn": 20 } },
+  sideAngle: { view: "side", photo: 1, j: {"body.bend": -10, "body.tilt": -10, "body.turn": 3, "torso.bend": 36, "torso.tilt": 45, "torso.turn": -7, "head.nod": 44, "head.turn": -8, "l_leg.raise": 90, "l_leg.straddle": -10, "l_leg.turn": -5, "l_knee.bend": 78, "l_ankle.bend": -5, "l_arm.raise": 43, "l_arm.straddle": 52, "l_arm.turn": 6, "l_elbow.bend": 17, "r_leg.straddle": 39, "r_leg.turn": -28, "r_knee.bend": 29, "r_ankle.bend": -16, "r_arm.raise": 8, "r_arm.straddle": 173, "r_arm.turn": -6} },
   pyramid: { j: { "l_leg.raise": 35, "r_leg.raise": -30, "torso.bend": 85, "l_arm.raise": 90, "r_arm.raise": 90, "head.nod": 20 } },
   eagle: { view: "three", j: { "l_leg.raise": 40, "r_leg.raise": 50, "l_knee.bend": 45, "r_knee.bend": 60, "r_leg.straddle": -20, "torso.bend": 15, "l_arm.raise": 85, "r_arm.raise": 85, "l_arm.straddle": -25, "r_arm.straddle": -25, "l_elbow.bend": 90, "r_elbow.bend": 90 } },
   locust: { j: { ...PRONE, "torso.bend": -20, "l_arm.raise": -20, "r_arm.raise": -20, "l_leg.raise": -20, "r_leg.raise": -20, "head.nod": -10, "l_ankle.bend": 60, "r_ankle.bend": 60 } },
@@ -121,6 +122,9 @@ export const POSE3D = {
            b: { "l_arm.raise": 20, "l_elbow.bend": 100 } },
   kbPress: { db: "kb", view: "front", j: { "l_arm.straddle": 172, "r_arm.straddle": 8 }, b: { "l_arm.straddle": 75, "l_arm.turn": -90, "l_elbow.bend": 125 } },
   kbHalo: { db: "kb", view: "three", j: { "l_arm.raise": 150, "r_arm.raise": 150, "l_elbow.bend": 110, "r_elbow.bend": 110 }, b: { "l_arm.raise": 120, "r_arm.raise": 165, "l_elbow.bend": 130, "r_elbow.bend": 80, "torso.turn": 10 } },
+  happyBaby: { view: "side", photo: 1, j: {"body.tilt": -159, "body.turn": -157, "torso.bend": 90, "torso.tilt": -21, "torso.turn": -8, "head.nod": 31, "l_leg.raise": 84, "l_leg.straddle": -11, "l_leg.turn": -30, "l_knee.bend": 93, "l_ankle.bend": -12, "l_arm.raise": 68, "l_arm.straddle": 54, "l_elbow.bend": 1, "r_leg.raise": 90, "r_leg.straddle": -25, "r_leg.turn": -19, "r_knee.bend": 100, "r_ankle.bend": -11, "r_arm.raise": 77, "r_arm.straddle": 43, "r_arm.turn": 8, "r_elbow.bend": 13} },
+  malasana: { view: "side", photo: 1, j: {"body.bend": 193, "body.tilt": 59, "body.turn": 12, "torso.bend": 86, "torso.tilt": -5, "torso.turn": -25, "head.nod": 23, "head.turn": -2, "l_leg.raise": 68, "l_leg.straddle": 18, "l_leg.turn": -44, "l_knee.bend": 141, "l_ankle.bend": -59, "l_arm.raise": 36, "l_arm.straddle": 31, "l_arm.turn": -60, "l_elbow.bend": 110, "r_leg.raise": 82, "r_leg.straddle": 12, "r_leg.turn": -28, "r_knee.bend": 151, "r_arm.raise": 43, "r_arm.straddle": -7, "r_arm.turn": -42, "r_elbow.bend": 96} },
+  fish: { view: "side", photo: 1, j: {"body.bend": 60, "body.turn": 89, "torso.bend": -21, "torso.tilt": 3, "torso.turn": 12, "head.nod": -50, "l_leg.raise": 27, "l_leg.straddle": -2, "l_knee.bend": 2, "l_ankle.bend": -19, "l_arm.raise": -26, "l_arm.straddle": 18, "l_elbow.bend": 25, "r_leg.raise": 25, "r_leg.turn": 23, "r_knee.bend": 6, "r_arm.raise": 146, "r_arm.straddle": -7, "r_arm.turn": -5, "r_elbow.bend": 25} },
 };
 // Économie de course : force lourde et pliométrie
 Object.assign(POSE3D, {
