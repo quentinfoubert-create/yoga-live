@@ -257,6 +257,12 @@
     padding:14px;
   }
   #card.center .body{max-width:56%}
+  /* sans caméra (ordinateur, tablette) : une seule grande figure, au centre */
+  @media(min-width:621px){
+    body:has(#stage.solo) #rFig{display:none}
+    #stage.solo #card.center .cfig{width:min(52%,560px)}
+    #stage.solo #card.center .body{max-width:44%}
+  }
   #card.banner{
     top:0;display:flex;align-items:baseline;justify-content:space-between;gap:16px;
     background:linear-gradient(180deg, rgba(5,12,14,.86) 0%, rgba(5,12,14,.45) 70%, rgba(5,12,14,0) 100%);
@@ -563,6 +569,13 @@
   canvas.mq{display:block;width:100%;height:auto;touch-action:pan-y;cursor:grab;border-radius:12px}
   canvas.mq:active{cursor:grabbing}
   #card.center .cfig canvas.mq{max-width:100%}
+  .ttfslot{position:relative}
+  .ttfslot.on>canvas.mq{display:none}
+  canvas.ttfc{display:block;width:100%;aspect-ratio:4/3;height:auto;touch-action:pan-y;border-radius:12px;background:radial-gradient(circle at 50% 40%,#f7f9fa,#e3e9ec)}
+  .ttfmis{display:none;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+  .ttfslot.on>.ttfmis{display:flex}
+  .ttfmis button{font:inherit;font-size:var(--fs-xs);padding:5px 10px;border-radius:999px;border:1px solid var(--line,#2a3a3f);background:transparent;color:var(--mut);cursor:pointer}
+  .ttfmis button.on{background:var(--acc,#f2a541);color:#1a1004;border-color:transparent}
   .vcap{display:block;margin-top:8px;font-size:var(--fs-xs);color:var(--mut);text-align:center}
 
   /* Silhouettes */
@@ -840,7 +853,9 @@
       </div>
       <div id="persoInfo" class="desc mut">Ta voix reste uniquement sur cet appareil : elle n'est jamais envoyée ni publiée.</div>
       <div class="lbl">Mannequin 3D</div>
-      <div class="seg" id="sMqStyle"><button type="button" data-st="toon">Dessin animé</button><button type="button" data-st="classic">Classique</button></div>
+      <div class="seg" id="sMqStyle"><button type="button" data-st="toon">Dessin animé</button><button type="button" data-st="classic">Classique</button><button type="button" data-st="ttf">Corps réaliste</button></div>
+      <div class="seg" id="sTtfSex" hidden><button type="button" data-sx="male">Homme</button><button type="button" data-sx="female">Femme</button></div>
+      <div id="sTtfInfo" class="desc mut" hidden>Corps réaliste (TalktoFit, licence MIT) pour une trentaine d'exercices : nuque, gainage, squats, kettlebell, pogos, fentes, pompes. Les muscles qui travaillent sont colorés, et tu peux afficher les erreurs fréquentes. Les autres postures gardent le mannequin.</div>
       <div id="sVoiceTip" class="desc mut" hidden>Pour une voix plus naturelle sur iPhone : Réglages › Accessibilité › Contenu énoncé › Voix › Français, télécharge « Amélie » ou « Audrey » en version <b>améliorée</b> ou <b>premium</b>, puis recharge la page.</div>
 
       <label class="camtg">
@@ -2088,8 +2103,8 @@ fetch("videos/manifest.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(
 let MQ=null;
 // Style du mannequin : « dessin animé » (par défaut) ou « classique »
 let MQSTYLE="toon";try{MQSTYLE=localStorage.getItem("mqStyle")||"toon"}catch{}
-function applyMqStyle(){document.body.classList.toggle("mqtoon",MQSTYLE==="toon");for(const b of $("sMqStyle").children)b.classList.toggle("on",b.dataset.st===MQSTYLE);
-  if(MQ){MQ.setStyle(MQSTYLE);if(MQSTYLE!=="toon")MQ.setAuto(0);mqDirty=true}}
+function applyMqStyle(){document.body.classList.toggle("mqtoon",MQSTYLE!=="classic");$("sTtfSex").hidden=$("sTtfInfo").hidden=MQSTYLE!=="ttf";for(const b of $("sTtfSex").children)b.classList.toggle("on",b.dataset.sx===TTFSEX);cardFigKey="";if(SES)SES.figKey="";for(const b of $("sMqStyle").children)b.classList.toggle("on",b.dataset.st===MQSTYLE);
+  if(MQ){MQ.setStyle(MQSTYLE==="classic"?"classic":"toon");if(MQSTYLE==="classic")MQ.setAuto(0);mqDirty=true}}
 // Confettis de fin de séance
 function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const box=document.createElement("div");box.className="confetti";
   const C=["#e23b3b","#2f6fd6","#f2a541","#2ecc71","#ffd23f","#ef8fb5"];
@@ -2097,8 +2112,42 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
     e.style.setProperty("--dx",(Math.random()*30-15)+"vw");e.style.setProperty("--r",(Math.random()*900-450)+"deg");e.style.animationDelay=(Math.random()*0.6)+"s";box.append(e)}
   document.body.append(box);setTimeout(()=>box.remove(),3600)}
 setTimeout(()=>{import("./mq3d.js").then(async m=>{await m.ready;MQ=m;applyMqStyle();cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(e=>console.warn("Mannequin 3D indisponible :",e))},500);
+// ---- Corps 3D réaliste : TalktoFit 3D Exercises (MIT, github.com/cihataykas/talktofit-3d-exercises) ----
+const TTFMAP={"neckChin":"seated-chin-tuck-neck-retraction","neckSide":"seated-lateral-neck-flexion-hold","shoulderRoll":"seated-shoulder-rolls-scapular-retraction","catcow":"cat-camel","birddog":"bird-dog","deadbug":"dead-bug","hollow":"hollow-body-hold","superman":"supermans","plank":"hand-plank","sideplank":"elbow-side-plank","bridge":"glute-bridge","slBridge":"single-leg-glute-bridge","jacks":"jumping-jack","airSquat":"bodyweight-squat","kbGoblet":"kettlebell-goblet-squat","goblet":"dumbbell-goblet-squat","kbSwing":"kettlebell-swing","kbHalo":"kettlebell-halo","pogo":"pogo-hops","plyoPogo":"pogo-hops","slHop":"single-leg-hop","wallsit":"wall-sit","pushup":"push-up","calfRaise":"eccentric-calf-lowers","slBalance":"single-leg-balance","legSwings":"leg-swings-front-to-back","revlunge":"dumbbell-reverse-lunge","altLunge":"forward-lunge","jump":"jump-rope","plyoRope":"jump-rope"};
+const TTF_FR={"Arms stop too early":"Bras qui s'arrêtent trop tôt","Back knee stays too high":"Genou arrière trop haut","Back leaves the wall":"Dos qui quitte le mur","Back moves only a little":"Dos qui bouge à peine","Back rounds":"Dos rond","Body rocks forward":"Corps qui bascule en avant","Chest falls forward":"Buste qui tombe en avant","Chest rolls forward":"Buste qui roule en avant","Chin is pulled to the chest":"Menton collé à la poitrine","Going up too far":"Monter trop haut","Head drops forward":"Tête qui tombe en avant","Head is thrown back":"Tête rejetée en arrière","Heels come off the floor":"Talons qui décollent","Heels sink only half of the way":"Talons qui ne descendent qu'à moitié","Hip drops to the side":"Hanche qui s'affaisse sur le côté","Hips are too high":"Bassin trop haut","Hips drop":"Bassin qui tombe","Hips roll open":"Bassin qui s'ouvre","Hips sag":"Bassin qui s'affaisse","Hips stop too low":"Bassin pas assez haut","Knee caves in":"Genou qui rentre","Knees cave in":"Genoux qui rentrent","Landing on stiff legs":"Réception jambes raides","Lower back arches":"Bas du dos creusé","Lower back lifts off the floor":"Bas du dos qui décolle du sol","Movement is too small":"Mouvement trop petit","Only half of the way down":"Descente à moitié seulement","Rushing the reps":"Répétitions trop rapides","Shoulders lift":"Épaules qui montent","Sitting too high":"Assis trop haut","Squatting instead of hinging":"Squatter au lieu de plier les hanches","Torso tips over the front leg":"Buste qui bascule sur la jambe avant","Upper back slouches":"Haut du dos avachi"};
+let TTFSEX="male";try{TTFSEX=localStorage.getItem("ttfSex")||"male"}catch{}
+let TTF=null,ttfP=null,ttfCanvas=null,ttfCat=null,ttfKey="",ttfErr=false;
+const useTTF=k=>MQSTYLE==="ttf"&&!!TTFMAP[k]&&!ttfErr;
+function ttfInit(){
+  return TTF??=import("./ttf/player.js").then(async m=>{
+    ttfCat=await (await fetch("./ttf/data/catalog.json")).json();
+    ttfCanvas=document.createElement("canvas");ttfCanvas.className="ttfc";ttfCanvas.setAttribute("aria-label","Corps 3D");
+    ttfP=new m.ExercisePlayer(ttfCanvas,{data:"./ttf/data",accent:0xf2a541});return ttfP;
+  }).catch(e=>{console.warn("Corps 3D réaliste indisponible :",e);ttfErr=true;cardFigKey="";if(SES)SES.figKey=""});
+}
+function ttfMistakes(slot,e){
+  const box=slot.querySelector(".ttfmis");if(!box)return;box.textContent="";
+  const mk=(txt,on,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=txt;b.classList.toggle("on",on);b.onclick=ev=>{ev.stopPropagation();for(const x of box.children)x.classList.remove("on");b.classList.add("on");fn()};box.append(b)};
+  mk("✔ Bonne forme",true,()=>ttfP.compare(null));
+  for(const x of e.mistakes.filter(x=>x.id!=="tempo"&&!/Rushing/.test(x.label)))mk("✘ "+(TTF_FR[x.label]||x.label),false,()=>ttfP.compare({id:x.id,region:x.region}));
+}
+function ttfSync(vis){
+  const slots=[...document.querySelectorAll(".ttfslot")].filter(vis);
+  if(!slots.length){if(ttfP&&ttfP.playing)ttfP.pause();return}
+  if(!ttfP){ttfInit();return}
+  const slot=slots.sort((a,b)=>b.clientWidth-a.clientWidth)[0];
+  for(const o of document.querySelectorAll(".ttfslot.on"))if(o!==slot)o.classList.remove("on");
+  if(ttfCanvas.parentNode!==slot){slot.prepend(ttfCanvas);slot.classList.add("on");ttfKey=""}
+  const k=slot.dataset.k,id=TTFMAP[k],key=id+"/"+TTFSEX+"/"+slot.dataset.side;
+  ttfCanvas.style.transform=slot.dataset.side==="R"?"scaleX(-1)":"";
+  if(key!==ttfKey){ttfKey=key;const e=ttfCat.find(x=>x.id===id);
+    ttfP.load(id,TTFSEX,e.muscles.map(m=>m.share)).then(()=>{if(ttfKey!==key)return;ttfP.compare(null);ttfMistakes(slot,e);ttfP.seek(0);RM?ttfP.pause():ttfP.play()}).catch(err=>console.warn(err))}
+  const R=POSES[k]?.rhythm;if(R&&ttfP.frames)ttfP.speed=Math.max(0.3,Math.min(2.5,ttfP.frames/ttfP.fps/(R.inn+R.out)));else ttfP.speed=1;
+  if(!ttfP.playing&&!RM)ttfP.play();
+}
 function mediaHTML(k,side){
   const v=VIDS[k];
+  if(!v&&useTTF(k))return `<div class="ttfslot" data-k="${k}" data-side="${side||""}">${MQ&&MQ.has(k)?`<canvas class="mq" width="480" height="360" data-k="${k}" data-side="${side||""}" aria-label="Mannequin 3D"></canvas>`:""}<div class="ttfmis"></div></div><span class="vcap">Corps 3D TalktoFit · fais-le pivoter du doigt</span>`;
   if(!v&&MQ&&MQ.has(k))return `<canvas class="mq" width="480" height="360" data-k="${k}" data-side="${side||""}" aria-label="Mannequin 3D"></canvas><span class="vcap">Fais pivoter le mannequin du doigt</span>`;
   if(!v)return figSVG(k,side,"anim");
   return `<div class="vidwrap"><video class="vid" src="${v.v}" poster="${v.poster}" ${RM?"":"autoplay "}muted loop playsinline preload="auto"${side==="R"?' style="transform:scaleX(-1)"':""}></video></div><span class="vcap">Vidéo générée par IA, personne fictive</span>`;
@@ -2121,6 +2170,7 @@ function cycInfo(k,now){ // pour les mouvements capturés : avancement du cycle 
 let mqDirty=true;
 function animFigs(now){
   const vis=el=>el.isConnected&&!el.closest("[hidden]")&&el.getClientRects().length>0;
+  if(MQSTYLE==="ttf")ttfSync(vis);
   // mannequin 3D : un rendu par posture visible, recopié (en miroir pour le côté droit) dans chaque canevas
   if(MQ){
     const groups={};
@@ -2132,7 +2182,7 @@ function animFigs(now){
         let src;
         if(k.includes(">")){const [f,to]=k.split(">"),el=(now-SES.t0)/1000,span=Math.max(2,Math.min(7,SES.dur*0.6)),x=Math.min(1,Math.max(0,(el-0.5)/span));
           src=MQ.renderMorph(f,to,0.5-0.5*Math.cos(Math.PI*x),480,360)}
-        else{if(MQSTYLE==="toon"&&!mqDrag&&!RM)MQ.setAuto(0.38*Math.sin(now/3800));src=MQ.render(k,RM?0:phaseT(k,now),480,360,RM?null:cycInfo(k,now))}
+        else{if(MQSTYLE!=="classic"&&!mqDrag&&!RM)MQ.setAuto(0.38*Math.sin(now/3800));src=MQ.render(k,RM?0:phaseT(k,now),480,360,RM?null:cycInfo(k,now))}
         for(const c of cs){const g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);g.save();if(c.dataset.side==="R"){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,0,0,c.width,c.height);g.restore();c.dataset.drawn=1}
       }
       mqDirty=false;
@@ -2294,6 +2344,7 @@ $("persoDel").onclick=async()=>{if(!(await askConfirm("Supprimer ma voix ?","Ta 
 idbGet().then(v=>{if(v&&v.buf)usePerso(v)});
 $("sVoiceTest").onclick=()=>{unlockAudio();say("Bonjour. Installe-toi confortablement, et prends une grande inspiration.",{cancel:1})};
 for(const b of $("sMqStyle").children)b.onclick=()=>{MQSTYLE=b.dataset.st;store.set("mqStyle",MQSTYLE);applyMqStyle()};
+for(const b of $("sTtfSex").children)b.onclick=()=>{TTFSEX=b.dataset.sx;store.set("ttfSex",TTFSEX);ttfKey="";applyMqStyle()};
 applyMqStyle();
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn){stopSpeech();notify("Voix coupée")}else say("Voix activée",{force:1})};
 
