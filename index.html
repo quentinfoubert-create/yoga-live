@@ -13,7 +13,7 @@
 <title>Coach Yoga Live</title>
 <meta name="theme-color" content="#091518">
 <!-- Coach Yoga Live, sous licence GPL-3.0 (voir LICENSE). Mannequin 3D : mannequin.js de Pavel Boytchev, GPL-3.0 (vendor/mannequin). -->
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -234,6 +234,7 @@
   .qfoot b{color:var(--txt2)}
   .qtiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
   .qtiles:empty{display:none}
+  .jlist{list-style:none;padding:0;margin:10px 0 18px}.jlist li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line2)}.jlist .v{text-align:right;white-space:nowrap;color:var(--txt2)}
   .qtile{background:var(--bg-elev);border:1px solid var(--line2);border-radius:var(--r-md);padding:12px 14px}
   .qtile .v{font-size:1.6rem;font-weight:800;letter-spacing:-.03em}.qtile .v small{font-size:.95rem;color:var(--mut);font-weight:700}
   .qtile .l{font-size:var(--fs-xs);color:var(--mut);margin-top:2px}
@@ -636,8 +637,10 @@
     header{position:static;flex-wrap:wrap;padding:12px 14px;gap:10px}
     .tabs{order:3;width:100%}.tabs button{flex:1;padding:9px 4px}
     #big{display:none}
-    .tools{margin-left:auto;overflow-x:auto;max-width:calc(100% - 50px)}
-    .tools button{padding:7px 10px;white-space:nowrap}
+    header .sp{display:none}
+    .tools{flex:1 1 0;min-width:0;flex-wrap:nowrap;justify-content:flex-end;overflow-x:auto;scrollbar-width:none;margin-left:0;max-width:none}
+    .tools::-webkit-scrollbar{display:none}
+    .tools button{padding:7px 10px;white-space:nowrap;flex:none}
     aside{padding:18px;border-radius:16px}
     .tiles{grid-template-columns:1fr}
     .figbox .fig,.figbox .vidwrap{max-width:230px}
@@ -786,6 +789,8 @@
     <!-- Recommandations personnalisées -->
     <section id="plan" hidden>
       <h2>Pour moi</h2>
+      <h3>Mon journal</h3>
+      <div id="pJournal"></div>
       <div id="pData" class="desc mut"></div>
       <div class="lbl">Mes objectifs</div>
       <div id="pObj" class="eq"></div>
@@ -2304,7 +2309,9 @@ function buildSession(type,minutes,TR,eq=[],lvl=LVL,seed=0){
     return {k:x.k,side:POSES[x.k].sided?x.side:null,rest:!!x.rest,fix:!!x.fix,hold:x.rest?0:x.fix?x.hold:capH(x.k,x.hold*f),eq:e?.id||null,note}});
   // la relaxation prend le temps restant pour tomber juste (entre 30 s et 15 min)
   const r=steps.find(x=>x.rest);
-  if(r){const left=T-trDur(steps,TR)-steps.reduce((a,b)=>a+b.hold,0);r.hold=Math.min(900,Math.max(30,Math.round(left/5)*5))}
+  // (plafonnée : si le matériel manque, mieux vaut une séance un peu plus courte qu'une relaxation de 10 min)
+  if(r){const left=T-trDur(steps,TR)-steps.reduce((a,b)=>a+b.hold,0),rh=st.find(x=>x.rest)?.hold||90,cap=Math.min(900,Math.max(120,2*rh*T/1200));
+    r.hold=Math.min(cap,Math.max(30,Math.round(left/5)*5))}
   return steps;
 }
 const sessTotal=(steps,TR)=>trDur(steps,TR)+steps.reduce((a,b)=>a+b.hold,0);
@@ -2442,10 +2449,32 @@ $("fPose").onchange=fUpd;$("fSide").onchange=fUpd;
 
 function setLive(on){document.body.classList.toggle("live",!!on)}
 function showSection(id){for(const s of ["plan","setup","run","done","free"]) $(s).hidden=s!==id}
+// ---- Journal des séances (reste sur l'appareil) ----
+const journalGet=()=>{try{return JSON.parse(localStorage.getItem("journal")||"[]")}catch{return []}};
+function journalAdd(e){const j=journalGet();j.push(e);try{localStorage.setItem("journal",JSON.stringify(j.slice(-500)))}catch{}}
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const weekStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+function renderJournal(){
+  const box=$("pJournal");if(!box)return;const j=journalGet();
+  if(!j.length){box.innerHTML='<p class="desc mut">Tes séances terminées apparaîtront ici : durée, régularité et qualité des mouvements. Rien ne quitte ton appareil.</p>';return}
+  const now=Date.now(),w0=weekStart(now),thisW=j.filter(e=>e.d>=w0),days=new Set(j.map(e=>dayKey(e.d)));
+  let streak=0;const d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);while(days.has(dayKey(d))){streak++;d.setDate(d.getDate()-1)}
+  const weeks=[];for(let i=7;i>=0;i--){const a=w0-i*7*864e5,b=a+7*864e5;weeks.push(Math.round(j.filter(e=>e.d>=a&&e.d<b).reduce((x,e)=>x+e.sec,0)/60))}
+  const mx=Math.max(30,...weeks),W=280,H=70,bw=W/8;
+  const bars=weeks.map((m,i)=>`<rect x="${i*bw+4}" y="${H-14-(H-22)*m/mx}" width="${bw-8}" height="${Math.max(1,(H-22)*m/mx)}" rx="3" fill="${i===7?"var(--acc)":"rgba(242,165,65,.45)"}"><title>${m} min</title></rect><text x="${i*bw+bw/2}" y="${H-2}" text-anchor="middle" font-size="9" fill="currentColor" opacity=".6">${i===7?"auj.":"S-"+(7-i)}</text>`).join("");
+  const tile=(v,l)=>`<div class="qtile"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  const fmtD=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
+  const last=j.slice(-6).reverse().map(e=>{const T=TYPES[e.type],q=e.reps?` · ${e.reps[0]}/${e.reps[1]} rép.`:e.align!=null?` · ${e.align} % aligné`:"";
+    return `<li><span>${ICON[e.type]||"•"} ${T?T.name:e.type}<br><small class="mut">${fmtD(e.d)}</small></span><span class="v">${fmtMin(e.sec)}${q}</span></li>`}).join("");
+  box.innerHTML=`<div class="qtiles">${tile(Math.round(thisW.reduce((x,e)=>x+e.sec,0)/60)+"<small> min</small>",`cette semaine · ${thisW.length} séance${thisW.length>1?"s":""}`)}${tile(streak+"<small> j</small>","jours d'affilée")}${tile(j.length,"séances au total")}</div>
+<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:420px;display:block;color:var(--txt2)" role="img" aria-label="Minutes par semaine, 8 dernières semaines">${bars}</svg>
+<ul class="jlist">${last}</ul>`;
+}
 function setTab(t){
   if(SES&&!confirm("Arrêter la séance en cours ?"))return false;
   stopSession();mode=t==="free"?"free":"session";
   for(const [id,n] of [["tabP","plan"],["tabS","session"],["tabF","free"]])$(id).classList.toggle("on",n===t);
+  if(t==="plan")renderJournal();
   showSection(t==="plan"?"plan":t==="free"?"free":"setup");$("stage").hidden=t==="plan";setLive(t==="free"&&camOn);
   if(t==="free")fUpd(); if(t==="plan")renderCoach();
   idleStage();store.set("tab",t);return true;
@@ -2867,7 +2896,8 @@ function finish(){
    if(t)tiles.push(`<div class="qtile"><div class="v" style="color:${qCol(g/t)}">${g}<small> / ${t}</small></div><div class="l">validés · ${Math.round(100*g/t)} %</div></div>`);
    if(hopsTot)tiles.push(`<div class="qtile"><div class="v">${hopsTot}</div><div class="l">appuis au sol</div></div>`);
    if(sn)tiles.push(`<div class="qtile"><div class="v" style="color:${qCol(so/sn)}">${Math.round(100*so/sn)}<small> %</small></div><div class="l">du temps en bon alignement</div></div>`);
-   $("dStats").innerHTML=s.cam&&tiles.length>1?tiles.join(""):"";}
+   $("dStats").innerHTML=s.cam&&tiles.length>1?tiles.join(""):"";
+   if(real>=60)journalAdd({d:Date.now(),type:s.type,sec:Math.round(real),reps:t?[g,t]:null,align:sn?Math.round(100*so/sn):null,hops:hopsTot||null});}
   $("qPanel").hidden=true;
   $("dTxt").textContent=`${TYPES[s.type].name} · ${fmtMin(real)}.`+(hopsTot?` ${hopsTot} appuis au sol au total.`:"")+(s.cam?" Détail par exercice : répétitions validées, appuis, ou part du temps en bon alignement.":"");
   const ul=$("dList");ul.innerHTML="";
@@ -3186,5 +3216,6 @@ $("shSend").hidden=false;
   history.replaceState(null,"",location.pathname+location.hash);window.__sharedSession=true;planPreview()})();
 setTab(window.__sharedSession?"session":(COACH?"plan":(store.get("tab","session")==="plan"?"plan":"session")));
 </script>
+<script>if("serviceWorker" in navigator&&!window.Capacitor&&(location.protocol==="https:"||/[?&]sw=1/.test(location.search)))addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))</script>
 </body>
 </html>
