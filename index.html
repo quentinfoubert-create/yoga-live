@@ -1293,6 +1293,29 @@ const POSES={
   ytw:{name:"Y-T-W au sol",view:"sol",
     entry:"Allongé sur le ventre, front posé sur une serviette. Lève les bras en Y, puis en T, puis en W, pouces vers le ciel.",
     rhythm:{inn:2,out:2,inTxt:"Lève les bras, omoplates serrées",outTxt:"Repose doucement"}},
+  dbFly:{name:"Écarté couché aux haltères",view:"sol",need:"halteres",
+    entry:"Allongé sur le dos, genoux pliés, un haltère dans chaque main, bras tendus au-dessus de la poitrine, coudes légèrement fléchis.",
+    rhythm:{inn:3,out:2,inTxt:"Ouvre les bras lentement",outTxt:"Referme au-dessus de la poitrine"}},
+  floorPress:{name:"Développé couché au sol",view:"sol",need:"halteres",
+    entry:"Allongé sur le dos, genoux pliés, un haltère dans chaque main, coudes posés au sol à 45 degrés du corps.",
+    rhythm:{inn:1,out:2,inTxt:"Pousse vers le plafond",outTxt:"Redescends jusqu'à effleurer le sol"}},
+  facePull:{name:"Face pull à la bande",view:"profil",need:"bande",
+    entry:"Bande fixée à hauteur du visage, une extrémité dans chaque main, bras tendus devant toi, pouces vers l'arrière.",
+    rhythm:{inn:2,out:2,inTxt:"Tire vers le front, coudes hauts, omoplates serrées",outTxt:"Reviens lentement"}},
+  renegade:{name:"Rowing renegade",view:"profil",sided:true,need:"halteres",
+    entry:s=>`En planche sur les haltères, pieds écartés pour la stabilité. Tire l'haltère ${s.fe} vers la hanche sans tourner le bassin.`,
+    rhythm:{inn:2,out:2,inTxt:"Tire le coude vers la hanche",outTxt:"Repose sans bruit"},
+    rules:s=>[ang("Corps gainé",s.fS,s.fH,s.fA,150,200,"Aligne le bassin avec les épaules et les talons","")]},
+  pallof:{name:"Pallof press (anti-rotation)",view:"face",sided:true,need:"bande",
+    entry:s=>`De profil par rapport à l'ancrage, bande côté ${s.fn}, mains jointes contre la poitrine. Pousse les bras devant toi sans laisser le buste tourner.`,
+    rhythm:{inn:2,out:2,inTxt:"Pousse devant, tiens",outTxt:"Ramène à la poitrine"}},
+  nordic:{name:"Nordic ischios (excentrique)",view:"profil",
+    entry:"À genoux, talons bloqués sous un meuble lourd ou tenus par quelqu'un, corps droit des genoux aux épaules.",
+    rhythm:{inn:4,out:2,inTxt:"Bascule vers l'avant le plus lentement possible",outTxt:"Rattrape-toi avec les mains et remonte"},
+    rules:s=>[ang("Hanches tendues",s.fS,s.fH,s.fK,150,200,"Ne casse pas aux hanches : corps droit","")]},
+  boxJump:{name:"Saut sur une marche",view:"profil",hops:true,
+    entry:"Face à une marche stable de 30 à 50 cm. Saute à deux pieds, réception souple et silencieuse, redescends en marchant.",
+    rhythm:{inn:1,out:2,inTxt:"Saute",outTxt:"Redescends en marchant"}},
   extRot:{name:"Rotation externe à la bande",view:"face",sided:true,need:"bande",
     entry:s=>`Coude ${s.fn} collé au corps, plié à 90 degrés, la bande fixée devant toi. Ouvre l'avant-bras vers l'extérieur.`,
     rhythm:{inn:2,out:2,inTxt:"Ouvre vers l'extérieur",outTxt:"Reviens lentement"}},
@@ -1862,6 +1885,48 @@ const TYPES={
     {k:"catcow",hold:40},{k:"ytw",hold:40,core:1,alt:["swimming","locust"]},{k:"extRot",hold:40,core:1,eq:"bande",opt:1},{k:"bandpull",hold:40,core:1,eq:"bande",opt:1},
     {k:"plank",hold:30,core:1,alt:["legPullFront"]},{k:"sideplank",hold:30,core:1,alt:["sideLift"]},{k:"slBridge",hold:40,core:1,alt:["shoulderBridge"]},{k:"calfRaise",hold:40,opt:1},{k:"deadbug",hold:40,opt:1,alt:["birddog"]},
     {k:"child",hold:40,alt:["puppy"]},{k:"savasana",hold:60,rest:1}]},
+  coNat:{needAll:["halteres","bande"],min:38,name:"Coros · Renfo natation",sets:1,plan:1,desc:"Ta séance Coros « Renfo natation », reconstruite d'après tes séances enregistrées par la montre : écarté et développé aux haltères, stabilité d'épaule, face pull, Y au sol, pompes, rowing renegade et Pallof press.",items:[
+    {k:"catcow",hold:60},
+    {k:"dbFly",hold:40,eq:"halteres"},{k:"restSet",hold:60},{k:"dbFly",hold:40,eq:"halteres"},{k:"restSet",hold:60},{k:"dbFly",hold:40,eq:"halteres"},{k:"restSet",hold:60},
+    {k:"extRot",hold:30,eq:"bande"},{k:"restSet",hold:30},{k:"extRot",hold:30,eq:"bande"},{k:"restSet",hold:30},{k:"extRot",hold:30,eq:"bande"},{k:"restSet",hold:30},
+    {k:"facePull",hold:35,eq:"bande"},{k:"restSet",hold:45},{k:"facePull",hold:35,eq:"bande"},{k:"restSet",hold:45},{k:"facePull",hold:35,eq:"bande"},{k:"restSet",hold:45},
+    {k:"ytw",hold:40},{k:"restSet",hold:45},{k:"ytw",hold:40},{k:"restSet",hold:45},
+    {k:"floorPress",hold:45,eq:"halteres"},{k:"restSet",hold:60},{k:"floorPress",hold:45,eq:"halteres"},{k:"restSet",hold:60},{k:"floorPress",hold:45,eq:"halteres"},{k:"restSet",hold:60},
+    {k:"pushup",hold:25},{k:"restSet",hold:45},{k:"pushup",hold:25},{k:"restSet",hold:45},{k:"pushup",hold:25},{k:"restSet",hold:45},
+    {k:"renegade",hold:30,eq:"halteres"},{k:"restSet",hold:45},{k:"renegade",hold:30,eq:"halteres"},{k:"restSet",hold:45},{k:"renegade",hold:30,eq:"halteres"},{k:"restSet",hold:45},
+    {k:"pallof",hold:30,eq:"bande"},{k:"restSet",hold:30},{k:"pallof",hold:30,eq:"bande"},{k:"restSet",hold:30},
+    {k:"pecDoor",hold:45},{k:"child",hold:45}]},
+  coRenfoA:{needAll:["halteres","elastique"],min:34,name:"Coros · Renfo A excentrique",sets:1,plan:1,desc:"Ta séance Coros « Renfo A excentrique » : stabilité de hanche, squat goblet, fente bulgare, nordic ischios en excentrique, coquillages et mollets excentriques.",items:[
+    {k:"legSwings",hold:45},
+    {k:"sideLift",hold:40},{k:"restSet",hold:10},{k:"sideLift",hold:40},{k:"restSet",hold:10},{k:"sideLift",hold:40},{k:"restSet",hold:10},
+    {k:"goblet",hold:40,eq:"halteres"},{k:"restSet",hold:40},{k:"goblet",hold:40,eq:"halteres"},{k:"restSet",hold:40},{k:"goblet",hold:40,eq:"halteres"},{k:"restSet",hold:40},{k:"goblet",hold:40,eq:"halteres"},{k:"restSet",hold:40},
+    {k:"bulgarian",hold:40},{k:"restSet",hold:25},{k:"bulgarian",hold:40},{k:"restSet",hold:25},{k:"bulgarian",hold:40},{k:"restSet",hold:25},
+    {k:"nordic",hold:30},{k:"restSet",hold:50},{k:"nordic",hold:30},{k:"restSet",hold:50},{k:"nordic",hold:30},{k:"restSet",hold:50},{k:"nordic",hold:30},{k:"restSet",hold:50},
+    {k:"clam",hold:40,eq:"elastique"},{k:"restSet",hold:10},{k:"clam",hold:40,eq:"elastique"},{k:"restSet",hold:10},{k:"clam",hold:40,eq:"elastique"},{k:"restSet",hold:10},
+    {k:"calfRaise",hold:45},{k:"restSet",hold:30},{k:"calfRaise",hold:45},{k:"restSet",hold:30},
+    {k:"lowlunge",hold:45},{k:"hamstring",hold:45}]},
+  coRenfoB:{min:57,name:"Coros · Renfo B stabilité",sets:1,plan:1,desc:"Ta séance Coros « Renfo B stabilité » : échauffement, pogos, soulevé de terre sur une jambe, équilibre, gainage, dead bug, sauts sur une jambe et sur une marche.",items:[
+    {k:"legSwings",hold:60},{k:"ankleMob",hold:45},{k:"highKnees",hold:30},{k:"buttKicks",hold:30},{k:"airSquat",hold:45},{k:"monster",hold:45,eq:"elastique"},
+    {k:"pogo",hold:25},{k:"restSet",hold:45},{k:"pogo",hold:25},{k:"restSet",hold:45},{k:"pogo",hold:25},{k:"restSet",hold:45},
+    {k:"slRDL",hold:40},{k:"restSet",hold:45},{k:"slRDL",hold:40},{k:"restSet",hold:45},{k:"slRDL",hold:40},{k:"restSet",hold:45},
+    {k:"slBalance",hold:30},{k:"restSet",hold:15},{k:"slBalance",hold:30},{k:"restSet",hold:15},{k:"slBalance",hold:30},{k:"restSet",hold:15},
+    {k:"plank",hold:40},{k:"restSet",hold:30},{k:"plank",hold:40},{k:"restSet",hold:30},{k:"plank",hold:40},{k:"restSet",hold:30},{k:"plank",hold:30},{k:"restSet",hold:30},
+    {k:"sideplank",hold:25},{k:"restSet",hold:20},{k:"sideplank",hold:25},{k:"restSet",hold:20},{k:"sideplank",hold:25},{k:"restSet",hold:20},
+    {k:"deadbug",hold:40},{k:"restSet",hold:40},{k:"deadbug",hold:40},{k:"restSet",hold:40},{k:"deadbug",hold:40},{k:"restSet",hold:40},
+    {k:"slHop",hold:15},{k:"restSet",hold:45},{k:"slHop",hold:15},{k:"restSet",hold:45},{k:"slHop",hold:15},{k:"restSet",hold:45},
+    {k:"boxJump",hold:20},{k:"restSet",hold:60},{k:"boxJump",hold:20},{k:"restSet",hold:60},{k:"boxJump",hold:20},{k:"restSet",hold:60},
+    {k:"hamstring",hold:60},{k:"pigeon",hold:60},{k:"breath",hold:60,rest:1}]},
+  coExpress:{needAll:["halteres","elastique"],min:18,name:"Coros · Renfo express",sets:1,plan:1,desc:"Ta séance Coros « Renfo express » : planche, mini-bande, pompes, dead bug, écarté aux haltères et coquillages.",items:[
+    {k:"plank",hold:45},{k:"restSet",hold:20},{k:"plank",hold:45},{k:"restSet",hold:20},{k:"plank",hold:45},{k:"restSet",hold:20},
+    {k:"monster",hold:40,eq:"elastique"},{k:"restSet",hold:20},{k:"monster",hold:40,eq:"elastique"},{k:"restSet",hold:20},
+    {k:"pushup",hold:20},{k:"restSet",hold:30},{k:"pushup",hold:20},{k:"restSet",hold:30},{k:"pushup",hold:20},{k:"restSet",hold:30},
+    {k:"deadbug",hold:50},{k:"restSet",hold:20},{k:"deadbug",hold:50},{k:"restSet",hold:20},
+    {k:"dbFly",hold:40,eq:"halteres"},{k:"restSet",hold:30},{k:"dbFly",hold:40,eq:"halteres"},{k:"restSet",hold:30},
+    {k:"clam",hold:40,eq:"elastique"},{k:"restSet",hold:20},{k:"clam",hold:40,eq:"elastique"}]},
+  coMobi:{min:18,name:"Coros · Récup mobilité",plan:1,desc:"Ta séance Coros « Récup mobilité » : six postures longues de 1 min 30, le pigeon 2 min de chaque côté, puis des mobilisations courtes.",items:[
+    {k:"catcow",hold:90},{k:"child",hold:90},{k:"dog",hold:90},{k:"lowlunge",hold:90},{k:"butterfly",hold:90},
+    {k:"pigeon",hold:120},
+    {k:"legSwings",hold:30},{k:"ankleMob",hold:30},{k:"threadNeedle",hold:30},{k:"bandshoulder",hold:30,eq:"bande"},{k:"breath",hold:30,rest:1}]},
   gainage:{name:"Gainage express",desc:"Un tronc solide en peu de temps, sans fatiguer les jambes.",items:[
     {k:"catcow",hold:30,opt:1},{k:"plank",hold:30,core:1,alt:["legPullFront","mountainCl"]},{k:"sideplank",hold:25,core:1,alt:["sideLift"]},{k:"deadbug",hold:40,core:1,alt:["hollow","scissors"]},{k:"birddog",hold:40,core:1,alt:["swimming"]},
     {k:"bridge",hold:30,core:1,alt:["slBridge","shoulderBridge"]},{k:"child",hold:40},{k:"breath",hold:30,rest:1}]},
@@ -1943,6 +2008,13 @@ const TYPES={
 // h tête, n épaules, p bassin, c point de courbure du dos (facultatif), e coude, w poignet, k genou, a cheville.
 // ======================================================================
 const FIG={
+  dbFly:{h:[20,82],n:[29,85],e1:[30,72],w1:[34,62],e2:[26,74],w2:[22,64],p:[64,87],k1:[80,72],a1:[94,90],k2:[81,73],a2:[95,90],props:["db:w1"]},
+  floorPress:{h:[20,82],n:[29,85],e1:[38,82],w1:[37,70],e2:[36,83],w2:[35,71],p:[64,87],k1:[80,72],a1:[94,90],k2:[81,73],a2:[95,90],props:["db:w1"]},
+  facePull:{h:[56,12],n:[56,22],e1:[64,18],w1:[74,14],e2:[62,20],w2:[72,16],p:[56,52],k1:[58,71],a1:[56,90],k2:[60,71],a2:[60,90],props:["anchor:w1:106,14"]},
+  renegade:{h:[21,63],n:[30,67],e1:[31,80],w1:[31,90],e2:[40,64],w2:[38,76],p:[66,72],k1:[84,80],a1:[102,88],k2:[85,81],a2:[103,89],props:["db:w1","db:w2"]},
+  pallof:{h:[60,12],n:[60,22],e1:[55,37],w1:[60,42],e2:[65,37],w2:[60,42],p:[60,53],k1:[55,72],a1:[53,90],k2:[65,72],a2:[67,90],props:["anchor:w1:8,42"]},
+  nordic:{h:[40,38],n:[45,46],e1:[40,58],w1:[36,70],e2:[42,59],w2:[38,71],p:[60,64],k1:[72,86],a1:[96,88],k2:[73,87],a2:[97,89]},
+  boxJump:{h:[50,14],n:[50,24],e1:[42,34],w1:[36,26],e2:[44,35],w2:[38,27],p:[54,52],k1:[66,62],a1:[62,78],k2:[68,63],a2:[64,79],props:[]},
   mountain:{h:[60,12],n:[60,22],e1:[53,36],w1:[50,50],e2:[67,36],w2:[70,50],p:[60,53],k1:[57,72],a1:[56,90],k2:[63,72],a2:[64,90]},
   breath:{h:[60,40],n:[60,50],e1:[50,63],w1:[45,75],e2:[70,63],w2:[75,75],p:[60,78],k1:[42,84],a1:[66,89],k2:[78,84],a2:[54,89]},
   catcow:{h:[28,45],n:[38,56],c:[58,64],e1:[38,73],w1:[38,90],e2:[41,73],w2:[41,90],p:[80,56],k1:[80,90],a1:[102,90],k2:[83,90],a2:[105,90]},
@@ -2063,6 +2135,12 @@ function figProps(f){
 }
 // Position B des exercices en mouvement (articulations qui changent) : l'animation va de A (FIG) à B et revient
 const FIGB={
+  dbFly:{e1:[14,80],w1:[4,86],e2:[14,82],w2:[4,88]},
+  floorPress:{e1:[36,72],w1:[36,60],e2:[34,73],w2:[34,61]},
+  facePull:{e1:[50,16],w1:[60,12],e2:[48,18],w2:[58,14]},
+  renegade:{e2:[38,78],w2:[36,90]},
+  pallof:{e1:[52,30],w1:[44,30],e2:[54,31],w2:[44,30]},
+  nordic:{h:[20,70],n:[28,73],e1:[24,82],w1:[20,90],e2:[26,83],w2:[22,90],p:[52,76]},
   catcow:{h:[33,60],c:[58,40]},
   airSquat:{h:[60,10],n:[60,20],e1:[72,22],w1:[86,22],e2:[71,24],w2:[85,24],p:[58,50],k1:[60,70],a1:[62,90],k2:[62,70],a2:[64,90]},
   curl:{e1:[57,38],w1:[58,53],e2:[59,38],w2:[60,54]},
@@ -2142,7 +2220,7 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
   document.body.append(box);setTimeout(()=>box.remove(),3600)}
 setTimeout(()=>{import("./mq3d.js").then(async m=>{await m.ready;MQ=m;applyPoseOv();applyMqStyle();cardFigKey="";if(SES)SES.figKey="";try{if(mode==="free")fUpd()}catch{}}).catch(e=>console.warn("Mannequin 3D indisponible :",e))},500);
 // ---- Corps 3D réaliste : TalktoFit 3D Exercises (MIT, github.com/cihataykas/talktofit-3d-exercises) ----
-const TTFMAP={"neckChin":"seated-chin-tuck-neck-retraction","neckSide":"seated-lateral-neck-flexion-hold","shoulderRoll":"seated-shoulder-rolls-scapular-retraction","catcow":"cat-camel","birddog":"bird-dog","deadbug":"dead-bug","hollow":"hollow-body-hold","superman":"supermans","plank":"hand-plank","sideplank":"elbow-side-plank","bridge":"glute-bridge","slBridge":"single-leg-glute-bridge","jacks":"jumping-jack","airSquat":"bodyweight-squat","kbGoblet":"kettlebell-goblet-squat","goblet":"dumbbell-goblet-squat","kbSwing":"kettlebell-swing","kbHalo":"kettlebell-halo","pogo":"pogo-hops","plyoPogo":"pogo-hops","slHop":"single-leg-hop","wallsit":"wall-sit","pushup":"push-up","calfRaise":"eccentric-calf-lowers","slBalance":"single-leg-balance","legSwings":"leg-swings-front-to-back","revlunge":"dumbbell-reverse-lunge","altLunge":"forward-lunge","jump":"jump-rope","plyoRope":"jump-rope","row":"dumbbell-row-bilateral","press":"standing-dumbbell-overhead-press","curl":"dumbbell-curl","heavySquat":"barbell-squat","bulgarian":"bulgarian-split-squat","rdl":"kettlebell-romanian-deadlift","calfStraight":"single-leg-standing-calf-raise","calfBent":"bent-knee-soleus-raise","highKnees":"high-knees-running","kbDeadlift":"kettlebell-sumo-deadlift","kbRow":"kettlebell-single-arm-row","kbPress":"single-arm-kettlebell-military-press-to-side","bandshoulder":"band-shoulder-dislocates","monster":"banded-monster-walk","clam":"banded-clamshell","rollBack":"thoracic-extension-over-foam-roller","ankleMob":"knee-to-wall-ankle-dorsiflexion-test","slRDL":"single-legged-romanian-deadlifts","ytw":"prone-y-t-raises","extRot":"band-external-rotation","pullup":"pull-ups","invRow":"inverted-row","dips":"bench-dips","pikePush":"pike-push-up","mountainCl":"mountain-climber","burpee":"burpee","deadHang":"dead-hang","crissCross":"bicycle-crunches","mermaid":"pilates-mermaid","teaser":"v-up","locust":"supermans","gqBridge":"glute-bridge","shoulderBridge":"single-leg-glute-bridge","threadNeedle":"quadruped-thoracic-rotation","sideLift":"bodyweight-hip-abduction","lowlunge":"half-kneeling-hip-flexor-rock","lizard":"spiderman-stretch","cobra":"prone-press-up-spinal-extension","boundHold":"skater-bound","pecDoor":"standing-wall-shoulder-opening-stretch"};
+const TTFMAP={"neckChin":"seated-chin-tuck-neck-retraction","neckSide":"seated-lateral-neck-flexion-hold","shoulderRoll":"seated-shoulder-rolls-scapular-retraction","catcow":"cat-camel","birddog":"bird-dog","deadbug":"dead-bug","hollow":"hollow-body-hold","superman":"supermans","plank":"hand-plank","sideplank":"elbow-side-plank","bridge":"glute-bridge","slBridge":"single-leg-glute-bridge","jacks":"jumping-jack","airSquat":"bodyweight-squat","kbGoblet":"kettlebell-goblet-squat","goblet":"dumbbell-goblet-squat","kbSwing":"kettlebell-swing","kbHalo":"kettlebell-halo","pogo":"pogo-hops","plyoPogo":"pogo-hops","slHop":"single-leg-hop","wallsit":"wall-sit","pushup":"push-up","calfRaise":"eccentric-calf-lowers","slBalance":"single-leg-balance","legSwings":"leg-swings-front-to-back","revlunge":"dumbbell-reverse-lunge","altLunge":"forward-lunge","jump":"jump-rope","plyoRope":"jump-rope","row":"dumbbell-row-bilateral","press":"standing-dumbbell-overhead-press","curl":"dumbbell-curl","heavySquat":"barbell-squat","bulgarian":"bulgarian-split-squat","rdl":"kettlebell-romanian-deadlift","calfStraight":"single-leg-standing-calf-raise","calfBent":"bent-knee-soleus-raise","highKnees":"high-knees-running","kbDeadlift":"kettlebell-sumo-deadlift","kbRow":"kettlebell-single-arm-row","kbPress":"single-arm-kettlebell-military-press-to-side","bandshoulder":"band-shoulder-dislocates","monster":"banded-monster-walk","clam":"banded-clamshell","rollBack":"thoracic-extension-over-foam-roller","ankleMob":"knee-to-wall-ankle-dorsiflexion-test","slRDL":"single-legged-romanian-deadlifts","ytw":"prone-y-t-raises","extRot":"band-external-rotation","pullup":"pull-ups","invRow":"inverted-row","dips":"bench-dips","pikePush":"pike-push-up","mountainCl":"mountain-climber","burpee":"burpee","deadHang":"dead-hang","crissCross":"bicycle-crunches","mermaid":"pilates-mermaid","teaser":"v-up","locust":"supermans","gqBridge":"glute-bridge","shoulderBridge":"single-leg-glute-bridge","threadNeedle":"quadruped-thoracic-rotation","sideLift":"bodyweight-hip-abduction","lowlunge":"half-kneeling-hip-flexor-rock","lizard":"spiderman-stretch","cobra":"prone-press-up-spinal-extension","boundHold":"skater-bound","pecDoor":"standing-wall-shoulder-opening-stretch","dbFly":"dumbbell-chest-fly","floorPress":"floor-press","facePull":"band-high-face-pull","renegade":"kettlebell-renegade-rows","pallof":"pallof-press","nordic":"nordic-hamstring-curl","boxJump":"box-jump"};
 const TTF_FR={"Arms stop short":"Bras pas tendus jusqu'en haut","Body jerks up":"Buste qui donne un coup","Body leans away":"Corps qui se penche","Body swings to help":"Corps qui se balance pour aider","Chest stays far from the bar":"Poitrine loin de la barre","Chin reaches for the bar":"Menton qui cherche la barre","Chin stays below the bar":"Menton sous la barre","Elbow leaves the side":"Coude qui quitte le flanc","Elbows bend into a row":"Coudes qui plient (rowing)","Elbows drift forward":"Coudes qui avancent","Elbows flare out":"Coudes trop écartés","Elbows stop too early":"Coudes pas assez reculés","Head hangs back":"Tête qui tombe en arrière","Head pokes forward":"Tête projetée en avant","Heel comes off the floor":"Talon qui décolle","Heels rise only half of the way":"Talons montés à moitié","Hips roll back":"Bassin qui part en arrière","Hips start too low":"Hanches trop basses au départ","Knees pull up":"Genoux qui remontent","Knees stay too low":"Genoux pas assez hauts","Leaning back at the top":"Penché en arrière en haut","Legs kick to help":"Jambes qui donnent un élan","Legs open only halfway":"Genou ouvert à moitié","Not far enough":"Amplitude insuffisante","Only half of the way":"Mouvement à moitié","Shoulders creep up to the ears":"Épaules qui montent","Shoulders sink to the ears":"Épaules qui s'affaissent","Squat is too shallow":"Squat pas assez profond","Weight drifts forward":"Charge qui part en avant","Wrists bend back":"Poignets cassés en arrière","Arms stop too early":"Bras qui s'arrêtent trop tôt","Back knee stays too high":"Genou arrière trop haut","Back leaves the wall":"Dos qui quitte le mur","Back moves only a little":"Dos qui bouge à peine","Back rounds":"Dos rond","Body rocks forward":"Corps qui bascule en avant","Chest falls forward":"Buste qui tombe en avant","Chest rolls forward":"Buste qui roule en avant","Chin is pulled to the chest":"Menton collé à la poitrine","Going up too far":"Monter trop haut","Head drops forward":"Tête qui tombe en avant","Head is thrown back":"Tête rejetée en arrière","Heels come off the floor":"Talons qui décollent","Heels sink only half of the way":"Talons qui ne descendent qu'à moitié","Hip drops to the side":"Hanche qui s'affaisse sur le côté","Hips are too high":"Bassin trop haut","Hips drop":"Bassin qui tombe","Hips roll open":"Bassin qui s'ouvre","Hips sag":"Bassin qui s'affaisse","Hips stop too low":"Bassin pas assez haut","Knee caves in":"Genou qui rentre","Knees cave in":"Genoux qui rentrent","Landing on stiff legs":"Réception jambes raides","Lower back arches":"Bas du dos creusé","Lower back lifts off the floor":"Bas du dos qui décolle du sol","Movement is too small":"Mouvement trop petit","Only half of the way down":"Descente à moitié seulement","Rushing the reps":"Répétitions trop rapides","Shoulders lift":"Épaules qui montent","Sitting too high":"Assis trop haut","Squatting instead of hinging":"Squatter au lieu de plier les hanches","Torso tips over the front leg":"Buste qui bascule sur la jambe avant","Upper back slouches":"Haut du dos avachi"};
 let TTFSEX="male";try{TTFSEX=localStorage.getItem("ttfSex")||"male"}catch{}
 let TTF=null,ttfP=null,ttfCanvas=null,ttfCat=null,ttfKey="",ttfErr=false;
@@ -2263,7 +2341,7 @@ window.__voiceCorpus=()=>{
 // Les postures latéralisées qui se suivent s'enchaînent tout le côté gauche, puis tout le côté droit
 const expand=its=>{const out=[];let run=[];
   const flush=()=>{if(run.length>1)for(const sd of ["L","R"])run.forEach(it=>out.push({...it,side:sd}));else run.forEach(it=>out.push({...it,side:"L"},{...it,side:"R"}));run=[]};
-  for(const it of its){if(POSES[it.k].sided)run.push(it);else{flush();out.push({...it})}}
+  for(const it of its){if(POSES[it.k].sided&&!it.solo)run.push(it);else if(POSES[it.k].sided){flush();run.push(it);flush()}else{flush();out.push({...it})}}
   flush();return out};
 // durée d'une transition : base choisie, + temps pour changer de matériel, et jamais moins que le temps de lire la consigne
 let LVL=2;try{LVL=+localStorage.getItem("sLvl")||2}catch{}
@@ -2271,6 +2349,7 @@ const PLYOREC=()=>LVL===1?30:LVL===3?20:25;
 function trSec(prev,st,TR,i){
   if(prev&&POSES[prev.k].hops&&POSES[st.k].hops)return prev.k===st.k?10:PLYOREC();
   if(prev&&POSES[prev.k].drill&&POSES[st.k].drill)return 12;
+  if(st.recov)return Math.max(st.recov,Math.ceil(transitionText(prev,st).split(/\s+/).length/2.3)+6);
   let d=i===0?Math.max(TR,20):(prev&&prev.k===st.k?Math.round(TR*0.75):TR);
   if(i>0)d=Math.max(10,d+(LVL===1?5:LVL===3?-3:0)); // plus de récupération en débutant, moins en avancé
   if(prev&&(prev.eq||st.eq)&&prev.eq!==st.eq&&(POSES[st.k].need||POSES[prev.k].need))d+=5;
@@ -2311,14 +2390,14 @@ function eqFor(k,eq){ // matériel utilisé par une étape (+ consigne de varian
 }
 function buildSession(type,minutes,TR,eq=[],lvl=LVL,seed=0){
   const T=minutes*60, base=pickVariants(TYPES[type].items.filter(x=>(!x.eq||eq.includes(x.eq))&&(x.min||1)<=lvl&&lvl<=(x.max||3)),lvl,seed,type,eq).map(x=>{
-    const sw=x.swap&&Object.keys(x.swap).find(e=>eq.includes(e));return sw?{...x,k:x.swap[sw]}:x});
+    const sw=x.swap&&Object.keys(x.swap).find(e=>eq.includes(e));const y=sw?{...x,k:x.swap[sw]}:x;return TYPES[type].plan?{...y,solo:1,fix:y.rest?0:1}:y});
   let items=base.map(x=>({...x})), reps=0;
   const plan=its=>{const st=expand(its),rest=st.find(x=>x.rest);
     const avail=T-trDur(st,TR)-(rest?Math.min(900,Math.max(60,rest.hold*T/1200)):0); // la relaxation grandit avec la séance
     return {st,avail,...fitHolds(st,avail)}};
   for(let guard=0;guard<60;guard++){
     const pl=plan(items);
-    if(pl.f<0.7){ // trop long : on retire d'abord les optionnelles, puis le reste (sauf bloc central et relaxation)
+    if(pl.f<0.7&&!TYPES[type].plan){ // séance du plan Coros : on garde tous les exercices, on raccourcit les durées // trop long : on retire d'abord les optionnelles, puis le reste (sauf bloc central et relaxation)
       let i=items.map(x=>!!x.opt).lastIndexOf(true);
       if(i<0)i=items.map((x,j)=>j>0&&!x.core&&!x.copy&&!x.rest).lastIndexOf(true);
       if(i>=0){items.splice(i,1);continue}
@@ -2337,6 +2416,8 @@ function buildSession(type,minutes,TR,eq=[],lvl=LVL,seed=0){
   // (plafonnée : si le matériel manque, mieux vaut une séance un peu plus courte qu'une relaxation de 10 min)
   if(r){const left=T-trDur(steps,TR)-steps.reduce((a,b)=>a+b.hold,0),rh=st.find(x=>x.rest)?.hold||90,cap=Math.min(900,Math.max(120,2*rh*T/1200));
     r.hold=Math.min(cap,Math.max(30,Math.round(left/5)*5))}
+  if(TYPES[type].plan){ // séance du plan Coros : la récupération entre les séries devient la transition (pas de temps en double)
+    const out=[];let rec=0;for(const x of steps){if(x.k==="restSet"){rec+=x.hold;continue}if(rec){x.recov=rec;rec=0}out.push(x)}return out}
   return steps;
 }
 const sessTotal=(steps,TR)=>trDur(steps,TR)+steps.reduce((a,b)=>a+b.hold,0);
@@ -2380,7 +2461,7 @@ for(const b of $("sTtfSex").children)b.onclick=()=>{TTFSEX=b.dataset.sx;store.se
 applyMqStyle();
 $("voice").onclick=()=>{voiceOn=!voiceOn;store.set("voice",voiceOn?"1":"0");setBtn();if(!voiceOn){stopSpeech();notify("Voix coupée")}else say("Voix activée",{force:1})};
 
-const ICON={force:"🏔️",plyo:"⚡",kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",cervicales:"🦒",bureauNuque:"💻",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
+const ICON={force:"🏔️",plyo:"⚡",kettlebell:"🫖",mobilite:"🌿",renfo:"💪",equilibre:"🌳",recup:"🏃",soir:"🌙",activation:"⚡",renfoRun:"👟",renfoTri:"🏊",coNat:"🏊",coRenfoA:"👟",coRenfoB:"🌳",coExpress:"🎯",coMobi:"🌿",gainage:"🎯",ski:"🎿",massage:"💆",reveil:"☀️",cervicales:"🦒",bureauNuque:"💻",calisthenie:"🤸",flow:"🌅",hatha:"🌸",yin:"☯️",pilates:"🩰",pilatesCore:"🔥",gasquet:"🌬️"};
 // Familles de séances : on choisit d'abord l'activité, puis la séance
 const CATS=[
   {k:"yoga",ic:"🧘",name:"Yoga",types:{flow:"Flow (salutations)",hatha:"Doux (hatha)",yin:"Yin (postures longues)",reveil:"Réveil en douceur",soir:"Détente du soir"}},
@@ -2388,6 +2469,7 @@ const CATS=[
   {k:"gainage",ic:"🎯",name:"Gainage",types:{gainage:"Express",gasquet:"Doux, inspiré de Gasquet",pilatesCore:"Pilates gainage profond"}},
   {k:"renfo",ic:"💪",name:"Renforcement",types:{renfo:"Renforcement et gainage",kettlebell:"Kettlebell",calisthenie:"Callisthénie"}},
   {k:"sport",ic:"🏃",name:"Prépa sport",types:{force:"Force coureur (économie)",plyo:"Pliométrie coureur",activation:"Activation avant course",renfoRun:"Renfo coureur et trail",renfoTri:"Renfo triathlète",ski:"Prépa ski de rando",recup:"Récupération course / ski"}},
+  {k:"coros",ic:"⌚",name:"Mon plan Coros",types:{coNat:"Renfo natation",coRenfoA:"Renfo A excentrique",coRenfoB:"Renfo B stabilité",coExpress:"Renfo express",coMobi:"Récup mobilité"}},
   {k:"mobilite",ic:"🌿",name:"Mobilité",types:{cervicales:"Cervicales (nuque)",bureauNuque:"Pause nuque au bureau",mobilite:"Mobilité hanches et dos",equilibre:"Équilibre et ancrage",massage:"Auto-massage et relâchement"}}
 ];
 for(const t of Object.keys(TYPES))if(!CATS.some(c=>t in c.types))CATS[CATS.length-1].types[t]=TYPES[t].name;
@@ -2444,9 +2526,10 @@ function planPreview(){
   for(const b of $("sVary").querySelectorAll("button[data-v]"))b.classList.toggle("on",+b.dataset.v===+VARY);$("sReroll").hidden=!VARY;
   const tot=sessTotal(steps,TR);
   const used=[...new Set(steps.map(x=>x.eq).filter(Boolean))];
-  $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60?` (maximum pour ce type)`:"");
+  $("sTotal").textContent=`Déroulé · ${steps.length} étapes · ${fmtMin(tot)}`+(tot<min*60-60&&!TYPES[type].plan?` (maximum pour ce type)`:"");
   const missing=TYPES[type].needAny&&!TYPES[type].needAny.some(x=>myEq.includes(x));
-  $("sDesc").textContent=TYPES[type].desc+(TYPES[type].warn?" ⚠️ "+TYPES[type].warn:"")+(missing?` ⚠️ Coche ${TYPES[type].needAny.length>1?"au moins un de ces outils":"cet outil"} dans le matériel : ${TYPES[type].needAny.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
+  const miss2=(TYPES[type].needAll||[]).filter(x=>!myEq.includes(x));
+  $("sDesc").textContent=TYPES[type].desc+(TYPES[type].warn?" ⚠️ "+TYPES[type].warn:"")+(miss2.length?` ⚠️ Coche dans le matériel : ${miss2.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}, sinon les exercices correspondants sont retirés.`:"")+(missing?` ⚠️ Coche ${TYPES[type].needAny.length>1?"au moins un de ces outils":"cet outil"} dans le matériel : ${TYPES[type].needAny.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:"")+(used.length?` Matériel utilisé : ${used.map(x=>EQUIP[x].name.toLowerCase()).join(", ")}.`:(myEq.length?" Pas de matériel nécessaire pour ce type.":""));
   fillPlan($("sPlan"),steps,-1);
   return {type,min,TR,steps,lvl:LVL};
 }
@@ -2594,11 +2677,11 @@ function dayInfo(d){
           garde:w.some(x=>RX.garde.test(x.t)),strength:w.find(x=>RX.strength.test(x.t)&&!(x.l>0)),mob:w.find(x=>RX.mob.test(x.t)&&!(x.l>0)),activ:w.some(x=>/activation/i.test(x.t)&&(x.l||0)>0)};
 }
 // Séances nommées du plan Coros → séance guidée équivalente dans l'appli (durée reprise de Coros)
-const CMAP=[[/claire/i,null],[/activation/i,"activation"],[/r[ée]cup.*mobilit|mobilit/i,"mobilite"],[/renfo\s*express/i,"gainage"],[/excentr/i,"renfoRun"],
-  [/stabilit/i,"equilibre"],[/natation|nage/i,"renfoTri"],[/v[ée]lo/i,"renfo"],[/muscu|force/i,"force"],[/gainage/i,"gainage"],[/yoga/i,"hatha"],[/renfo/i,"renfoRun"]];
+const CMAP=[[/claire/i,null],[/activation/i,"activation"],[/r[ée]cup.*mobilit|mobilit/i,"coMobi"],[/renfo\s*express/i,"coExpress"],[/excentr/i,"coRenfoA"],
+  [/stabilit/i,"coRenfoB"],[/natation|nage/i,"coNat"],[/v[ée]lo/i,"renfo"],[/muscu|force/i,"force"],[/gainage/i,"gainage"],[/yoga/i,"hatha"],[/renfo/i,"renfoRun"]];
 function corosMatch(w){
   for(const x of w){if(x.l>0)continue;for(const [re,type] of CMAP)if(re.test(x.t)){if(!type)break;
-    return {type,min:Math.min(60,Math.max(10,Math.round((x.m||TYPES[type].min||20)/5)*5)),t:x.t}}}
+    const m=x.m||TYPES[type].min||20;return {type,min:TYPES[type].plan?Math.min(60,Math.max(10,Math.round(m))):Math.min(60,Math.max(10,Math.round(m/5)*5)),t:x.t}}}
   return null;
 }
 const planCovers=d=>!!COACH?.to&&isoD(d)<=COACH.to;
@@ -2613,7 +2696,7 @@ function recommend(d,isToday){
   if(Pv.race)return {type:massageOk?"massage":"recup",min:20,why:"Lendemain de course : relâchement et mobilité pour récupérer."};
   if((rec!=null&&rec<60)||(ratio!=null&&ratio>1.3))return {type:"soir",min:15,why:`Récupération ${rec} %, ratio de charge ${ratio} : on privilégie le relâchement aujourd'hui.`};
   if(D.garde&&!M)return {type:"soir",min:15,why:"Jour de garde : séance courte et apaisante, priorité au sommeil."};
-  if(M)return {type:M.type,min:M.min,coros:M.t,why:`C'est ta séance du plan Coros « ${M.t} » : version guidée ici, à la même durée, avec correction par la caméra.`+(D.hard?" Fais-la après ta séance intense, ou décale-la si tu es cuit.":"")};
+  if(M)return {type:M.type,min:M.min,coros:M.t,why:(TYPES[M.type].plan?`C'est ta séance Coros « ${M.t} », exercice par exercice, à la même durée, avec correction par la caméra.`:`C'est ta séance du plan Coros « ${M.t} » : version guidée ici, à la même durée, avec correction par la caméra.`)+(D.hard?" Fais-la après ta séance intense, ou décale-la si tu es cuit.":"")};
   if(D.hard)return {type:"mobilite",min:15,why:"Séance intense prévue : mobilité douce, idéalement après."};
   if(D.strength)return {type:"mobilite",min:15,why:`« ${D.strength.t} » est prévu sur Coros : en complément, 15 min de mobilité après ta séance, pas de second renforcement.`};
   if(D.mob)return {type:"recup",min:20,why:`Coros prévoit « ${D.mob.t} » : voici une séance guidée de récupération et mobilité.`};
@@ -2969,10 +3052,10 @@ function nextStep(){if(SES.i+1>=SES.steps.length)finish();else enterTransition(S
 // MET indicatifs : récupération/relaxation 1,3 ; étirements, yoga doux 2,3-2,5 ; Pilates, gainage 3-3,8 ;
 // renforcement 5 ; kettlebell, pliométrie, cardio 8. Estimation à ±20-30 %, comme une montre.
 const MET_SETS=[[1.3,"savasana breath gqBreath restSet restPlyo legsWall gqChild"],[2,"rollCalves rollQuads rollGlute rollBack ballFoot ballGlute ballBack gunLegs gunUpper fish neckRot neckIso levator neckSide neckChin shoulderRoll gqElong"],
- [8,"burpee jump plyoRope plyoPogo pogo slHop splitJump boundHold ankleHops highKnees buttKicks jacks mountainCl kbSwing"],
- [5,"row press curl heavySquat bulgarian rdl goblet airSquat pushup pullup invRow dips pikePush revlunge altLunge slRDL kbDeadlift kbGoblet kbRow kbPress kbHalo wallsit calfStraight calfBent calfRaise monster"],
+ [8,"burpee jump plyoRope plyoPogo pogo slHop splitJump boundHold ankleHops highKnees buttKicks jacks mountainCl kbSwing boxJump"],
+ [5,"row press curl heavySquat bulgarian rdl goblet airSquat pushup pullup invRow dips pikePush revlunge altLunge slRDL kbDeadlift kbGoblet kbRow kbPress kbHalo wallsit calfStraight calfBent calfRaise monster dbFly floorPress renegade nordic"],
  [3.8,"plank sideplank hollow deadbug birddog superman bridge slBridge legPullFront chaturanga teaser boat gqPlankKnees deadHang crissCross"],
- [3,"hundred rollUp slStretch dlStretch legCircles sideKick swimming scissors rollingBall corkscrew slKick swan shoulderBridge sideLift clam gqQuad gqQuadLeg gqWall gqBridge ytw extRot bandpull bandshoulder scapRetract wallAngel"],
+ [3,"hundred rollUp slStretch dlStretch legCircles sideKick swimming scissors rollingBall corkscrew slKick swan shoulderBridge sideLift clam gqQuad gqQuadLeg gqWall gqBridge ytw extRot bandpull bandshoulder scapRetract wallAngel facePull pallof"],
  [3.3,"warrior1 warrior2 warrior3 triangle revTriangle sideAngle revWarrior halfMoon tree eagle chair chairTwist crescent lungeTwist pyramid upSalute slBalance legSwings dolphin upDog"]];
 const METK={};for(const [m,l] of MET_SETS)for(const k of l.split(" "))METK[k]=m;
 const metOf=k=>METK[k]??2.5;
