@@ -1971,12 +1971,12 @@ const TYPES={
     {k:"breath",hold:90,opt:1},{k:"butterfly",hold:180,core:1,alt:["malasana"]},{k:"pigeon",hold:180,core:1,alt:["figure4","lizard"]},{k:"child",hold:150,alt:["puppy"]},{k:"seatedFold",hold:180,core:1},
     {k:"threadNeedle",hold:120,opt:1,alt:["halfLord"]},{k:"twist",hold:150},{k:"happyBaby",hold:120,opt:1,alt:["sphinx"]},{k:"legsWall",hold:180,opt:1},{k:"savasana",hold:240,rest:1}]},
   pilates:{name:"Pilates fondamentaux",desc:"Les exercices classiques au tapis : centre, contrôle et respiration.",items:[
-    {k:"breath",hold:45,opt:1},{k:"hundred",hold:60,core:1},{k:"rollUp",hold:50,core:1,alt:["rollingBall"]},{k:"slStretch",hold:45,core:1,alt:["scissors"]},{k:"dlStretch",hold:40,core:1,min:2,alt:["crissCross"]},
-    {k:"spineStretch",hold:45,core:1,alt:["spineTwist"]},{k:"saw",hold:45,min:2,alt:["mermaid"]},{k:"teaser",hold:30,min:3,alt:["boat"]},{k:"legCircles",hold:40,alt:["corkscrew","shoulderBridge"]},{k:"sideKick",hold:40,opt:1,alt:["sideLift"]},{k:"swimming",hold:40,alt:["swan","slKick"]},
-    {k:"legPullFront",hold:30,min:2,opt:1},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+    {k:"breath",hold:45,opt:1},{k:"hundred",hold:60,core:1,alt:["deadbug","hollow","scissors"]},{k:"rollUp",hold:50,core:1,alt:["rollingBall","spineStretch","saw"]},{k:"slStretch",hold:45,core:1,alt:["scissors","crissCross","hollow"]},{k:"dlStretch",hold:40,core:1,min:2,alt:["crissCross","teaser","boat","scissors"]},
+    {k:"spineStretch",hold:45,core:1,alt:["spineTwist","mermaid","rollingBall","saw"]},{k:"saw",hold:45,min:2,alt:["mermaid","spineTwist","corkscrew"]},{k:"teaser",hold:30,min:3,alt:["boat","hollow"]},{k:"legCircles",hold:40,alt:["corkscrew","shoulderBridge","bridge"]},{k:"sideKick",hold:40,opt:1,alt:["sideLift","sideplank"]},{k:"swimming",hold:40,alt:["swan","slKick","locust","superman"]},
+    {k:"legPullFront",hold:30,min:2,opt:1,alt:["plank","birddog"]},{k:"child",hold:45,alt:["puppy"]},{k:"savasana",hold:90,rest:1}]},
   pilatesCore:{name:"Pilates gainage profond",desc:"Stabilité du tronc, du bassin et des épaules, en douceur et avec précision.",items:[
-    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1},{k:"hundred",hold:45,core:1,alt:["scissors"]},{k:"hollow",hold:30,core:1,min:2,alt:["boat"]},{k:"bridge",hold:40,alt:["shoulderBridge"]},
-    {k:"sideplank",hold:30,core:1,alt:["sideLift"]},{k:"swimming",hold:40,alt:["swan","locust"]},{k:"birddog",hold:45,core:1},{k:"plank",hold:30,min:2,alt:["legPullFront"]},{k:"child",hold:45},{k:"savasana",hold:90,rest:1}]},
+    {k:"breath",hold:40,opt:1},{k:"deadbug",hold:45,core:1,alt:["hollow","scissors","slStretch"]},{k:"hundred",hold:45,core:1,alt:["scissors","crissCross","slStretch","dlStretch"]},{k:"hollow",hold:30,core:1,min:2,alt:["boat","teaser","dlStretch"]},{k:"bridge",hold:40,alt:["shoulderBridge","legCircles"]},
+    {k:"sideplank",hold:30,core:1,alt:["sideLift","sideKick"]},{k:"swimming",hold:40,alt:["swan","locust","superman","slKick"]},{k:"birddog",hold:45,core:1,alt:["superman","legPullFront"]},{k:"plank",hold:30,min:2,alt:["legPullFront","mountainCl"]},{k:"child",hold:45,alt:["puppy"]},{k:"savasana",hold:90,rest:1}]},
   gasquet:{name:"Gainage doux (inspiré de Gasquet)",desc:"Abdominaux sans pression sur le périnée ni sur le dos : auto-grandissement et expiration active, jamais en apnée ni en poussant le ventre.",items:[
     {k:"gqElong",hold:60},{k:"gqBreath",hold:90,core:1},{k:"gqWall",hold:60,core:1},{k:"gqBridge",hold:60,core:1},{k:"gqQuad",hold:60,core:1},
     {k:"gqQuadLeg",hold:45,core:1},{k:"gqPlankKnees",hold:30,core:1,min:2},{k:"gqChild",hold:60},{k:"savasana",hold:90,rest:1}]},
@@ -2359,7 +2359,7 @@ function trSec(prev,st,TR,i){
 const trDur=(steps,TR)=>steps.reduce((a,st,i)=>a+trSec(steps[i-1],st,TR,i),0);
 // durée maximale de tenue selon la posture (s)
 // Niveau minimum des variantes tirées au sort
-const PMIN={revTriangle:2,kbSwing:2,warrior3:2,halfMoon:2,eagle:2,camel:3,dolphin:2,boat:2,crissCross:2,corkscrew:2,legPullFront:2,scissors:2,rollingBall:1,shoulderBridge:2};
+const PMIN={teaser:3,revTriangle:2,kbSwing:2,warrior3:2,halfMoon:2,eagle:2,camel:3,dolphin:2,boat:2,crissCross:2,corkscrew:2,legPullFront:2,scissors:2,rollingBall:1,shoulderBridge:2};
 // Tirage reproductible (graine) : même graine = même séance, utile pour le partage
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 let VSEED=Math.floor(Math.random()*1e6)+1;
@@ -3002,6 +3002,7 @@ $("rCamBtn").onclick=async()=>{
 $("sGo").onclick=async()=>{
   unlockAudio();
   const plan=planPreview();
+  if(VARY)VSEED=Math.floor(Math.random()*1e6)+1; // mode aléatoire : la prochaine séance sera tirée à nouveau
   const wantCam=$("sCam").checked;
   if(wantCam&&!camOn)await startCamForSession();
   $("overlay").style.display="none";
