@@ -802,6 +802,7 @@
       <div id="pJournal"></div>
       <label class="wlbl">Mon poids <input type="number" id="pWeight" min="25" max="250" step="1" inputmode="numeric" placeholder="70"> kg <span class="mut">· pour estimer les calories, reste sur l'appareil</span></label>
       <div id="pData" class="desc mut"></div>
+      <button type="button" id="pImport">📋 Coller mon lien Coros</button>
       <div class="lbl">Mes objectifs</div>
       <div id="pObj" class="eq"></div>
       <div id="pToday" class="reco"></div>
@@ -2558,17 +2559,22 @@ idleStage();
 // ======================================================================
 const OBJ={route:{name:"Course sur route",type:"renfoRun"},trail:{name:"Trail",type:"renfoRun"},tri:{name:"Triathlon",type:"renfoTri"},ski:{name:"Ski de rando",type:"ski"},cali:{name:"Callisthénie",type:"calisthenie"},yoga:{name:"Yoga",type:"flow"},pil:{name:"Pilates",type:"pilates"}};
 let COACH=null;try{COACH=JSON.parse(store.get("coach","null"))}catch{}
-function importHash(){ // import des données via le lien #coach=... (reste sur l'appareil, jamais envoyé à un serveur)
+function importCode(code){ // données Coros encodées (reste sur l'appareil, jamais envoyé à un serveur)
+  try{let b=code.replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
+    COACH=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));store.set("coach",JSON.stringify(COACH));setTimeout(()=>notify("Données Coros importées"),300);return true}
+  catch(e){notify("Le lien de données Coros est illisible.");return false}
+}
+function importHash(){ // import via le lien #coach=...
   const m=location.hash.match(/^#coach=([A-Za-z0-9_-]+)/);if(!m)return false;
-  let ok=false;
-  try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";
-    COACH=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))));store.set("coach",JSON.stringify(COACH));ok=true;setTimeout(()=>notify("Données Coros importées"),300)}
-  catch(e){notify("Le lien de données Coros est illisible.")}
-  history.replaceState(null,"",location.pathname+location.search);
-  return ok;
+  const ok=importCode(m[1]);history.replaceState(null,"",location.pathname+location.search);return ok;
 }
 importHash();
 window.addEventListener("hashchange",()=>{if(importHash())setTab("plan")});
+// dans l'appli installée, le lien s'ouvre dans le navigateur (données séparées) : on colle le lien ici
+$("pImport").onclick=async()=>{let t="";try{t=await navigator.clipboard.readText()}catch{}
+  if(!/coach=/.test(t))t=prompt("Colle ici le lien Coros que Claude t'a envoyé :")||"";
+  const m=t.match(/coach=([A-Za-z0-9_-]+)/);if(!m){if(t)notify("Ce n'est pas un lien de données Coros.");return}
+  if(importCode(m[1]))renderCoach()};
 let myObj=(store.get("obj","tri,route,trail")||"").split(",").filter(x=>OBJ[x]);
 for(const [id,o] of Object.entries(OBJ)){
   const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.value=id;c.checked=myObj.includes(id);
